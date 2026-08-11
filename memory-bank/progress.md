@@ -1,5 +1,11 @@
 # progress — CLI AGENT-FIRST
 
+## 2026-08-11 (sessão 3, noite) — N2: Onda 2 de pesquisa concluída (5 frentes)
+
+- `[sucesso]` Onda 2 (`metodologia/pesquisas/2026-08-11-nucleo2/`, commit `d742c6c`): **(D)** erro — modelo MCP 2 canais detalhado, Anthropic prescreve 2–3 retries→HITL, `retentar_com` tem precedente (SERF, rustc `MachineApplicable`); **(E)** ER/HITL — **"confirmação única" promovida de inferência a padrão validado** (terraform plan→apply, CloudFormation change sets, GOV.UK, LangGraph interrupt), Platt p/ amostra pequena, reversibilidade OWASP 4 níveis funde com Helland; **(F)** Arazzo — **correção à Onda 1: 1.1 TEM retry e branch nativos**; faltam HITL/compensação/pivot → estratégia Arazzo 1.1 + extensões `x-n2-*`; **(G)** trajetória — "logar rico, render tarde" (Salesforce), function-calling nativo > ReAct p/ ≤1B, outcome obrigatório via read-after-write, PII: log local, dataset derivado anonimizado; **(H)** descobribilidade — clispec permite `additionalProperties` (extensão oficial p/ metadados N1/N2), gws já gera SKILLs do contrato, **llms.txt descartado** (97% zero requests), ninguém gera tools de tarefa de negócio (gap nosso).
+- `[triagem]` Prontas para spec [N]: 2 canais de erro, retries→HITL, confirmação única, Platt, OWASP×Helland, Arazzo 1.1 + `x-n2-*`, log-rico-render-tarde, clispec + additionalProperties. Para bancada [E]: formato exato do erro (quíntupla), piso de rótulos ER, budgets numéricos, function-calling vs ReAct A/B.
+- `[próximo]` Onda 3 (engenharia reversa do caso `pedido.criar` + desenho da bancada 0.8B) → triagem → spec v1 do N2.
+
 ## 2026-08-11 (fim de sessão 3) — N2 iniciado: pesquisa de 3 frentes concluída
 
 - `[marco]` Gouve deu partida no **Núcleo 2 — Workflow do agente**: de endpoints para tarefas de negócio, com meta explícita — uma **LLM ~0.8B** deve usar o CLI resultante com perfeição.
