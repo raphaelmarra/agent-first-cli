@@ -12,10 +12,7 @@
 
 ## Próximo passo (ao retomar)
 
-Decisão do Gouve entre:
-1. **Destravar o veredito:** skill v3.2 (8 achados) + bancada "mesma fonte, dois métodos" (pipeline novo sobre a doc antiga do Tiny, com as 15 notas) — isola método do confundidor.
-2. **Retomar pipeline de escala** (agent-9) no Tiny v3, agora com a spec v3.1.
-3. **Formalizar macroestrutura** N1/N2/N3 (orquestração sai da Etapa 2 e vira Núcleo 2?) — implica revisar ADR 0005/nomenclatura de novo.
+Desenhar a **bancada de escala** (5–10 endpoints de um domínio do Tiny, medindo consistência entre artefatos + custo marginal + degradação + auditabilidade) — a bancada mesma-fonte reprovou a hipótese no caso feliz (Postmortem 0001): o valor do Núcleo 1 precisa ser provado em escala e/ou como insumo do N2. Decisões do Gouve pendentes: aprovar o post do LinkedIn (rascunho entregue na sessão); destino dos artefatos parciais do pipeline pausado (agent-9, working tree).
 
 ## Decisões abertas
 
