@@ -12,7 +12,7 @@
 
 ## Próximo passo (ao retomar)
 
-Desenhar a **bancada de escala** (5–10 endpoints de um domínio do Tiny, medindo consistência entre artefatos + custo marginal + degradação + auditabilidade) — a bancada mesma-fonte reprovou a hipótese no caso feliz (Postmortem 0001): o valor do Núcleo 1 precisa ser provado em escala e/ou como insumo do N2. Decisões do Gouve pendentes: aprovar o post do LinkedIn (rascunho entregue na sessão); destino dos artefatos parciais do pipeline pausado (agent-9, working tree).
+**N1 — curto prazo:** (1) v3.4 (regra cross-page + 9 gaps do braço B); (2) segunda API (Meli ou Inter) — critério de validação do projeto: mesma skill sem adaptar passos. **Endurecimento:** (3) `odg.yaml` real + linter nos 16 modelos; (4) pipeline determinístico (agent-9 pausado, resumível) + tokens instrumentados; (5) validação dinâmica (precisa credencial Tiny); (6) inventário completo v2 (129 links da nav vs. 92 olist-mcp). **Gate de saída do N1 (não é tarefa do N1):** teste de prontidão N1→N2 — desenhar `pedido.criar` só com o modelo — executar ao abrir o N2. Pendências do Gouve: post LinkedIn (deixou pra lá); artefatos parciais do pipeline pausado no working tree.
 
 ## Decisões abertas
 

@@ -49,4 +49,4 @@
 - `[pendente]` Custo por endpoint segue não medido (autorrelato inválido) — próxima bancada precisa instrumentar tokens.
 - `[pendente]` Post LinkedIn: rascunho aprovado? (Gouve decidir)
 
-**Próximo:** bancada N1→N2 (desenhar `pedido.criar` só com o modelo gerado) ou escala maior (outro domínio/API); v3.4 com regra cross-page quando houver segunda evidência.
+**Próximo:** N1 curto prazo = v3.4 (cross-page + 9 gaps) → segunda API (critério de validação: mesma skill, sem adaptar passos). Endurecimento: `odg.yaml` real + linter, pipeline determinístico (agent-9), validação dinâmica (credencial Tiny), inventário completo v2. Gate de saída do N1 (ao abrir o N2): desenhar `pedido.criar` só com o modelo — **é teste de prontidão, não tarefa do N1** (correção da sessão: desenhar workflow é N2).
