@@ -1,0 +1,198 @@
+id,method,path,operationId,domain,source,confidence
+1,GET,/categorias/{idCategoria},ObterCategoriaAction,Categorias,swagger.json v3 (oficial),alta
+2,PUT,/categorias/{idCategoria},AtualizarCategoriaAction,Categorias,swagger.json v3 (oficial),alta
+3,DELETE,/categorias/{idCategoria},ExcluirCategoriaAction,Categorias,swagger.json v3 (oficial),alta
+4,POST,/categorias,CriarCategoriaAction,Categorias,swagger.json v3 (oficial),alta
+5,GET,/categorias/todas,ListarArvoreCategoriasAction,Categorias,swagger.json v3 (oficial),alta
+6,GET,/categorias-receita-despesa,ListarCategoriasReceitaDespesaAction,Categorias de receita e despesa,swagger.json v3 (oficial),alta
+7,GET,/contas-pagar/{idContaPagar},ObterContaPagarAction,Contas a pagar,swagger.json v3 (oficial),alta
+8,PUT,/contas-pagar/{idContaPagar},AtualizarContaPagarAction,Contas a pagar,swagger.json v3 (oficial),alta
+9,GET,/contas-pagar/{idContaPagar}/marcadores,ObterMarcadoresContaPagarAction,Contas a pagar,swagger.json v3 (oficial),alta
+10,PUT,/contas-pagar/{idContaPagar}/marcadores,AtualizarMarcadoresContaPagarAction,Contas a pagar,swagger.json v3 (oficial),alta
+11,POST,/contas-pagar/{idContaPagar}/marcadores,CriarMarcadoresContaPagarAction,Contas a pagar,swagger.json v3 (oficial),alta
+12,DELETE,/contas-pagar/{idContaPagar}/marcadores,ExcluirMarcadoresContaPagarAction,Contas a pagar,swagger.json v3 (oficial),alta
+13,POST,/contas-pagar/{idContaPagar}/baixar,BaixarContaPagarAction,Contas a pagar,swagger.json v3 (oficial),alta
+14,GET,/contas-pagar,ListarContasPagarAction,Contas a pagar,swagger.json v3 (oficial),alta
+15,POST,/contas-pagar,CriarContaPagarAction,Contas a pagar,swagger.json v3 (oficial),alta
+16,GET,/contas-pagar/{idContaPagar}/recebimentos,ObterRecebimentosContaPagarAction,Contas a pagar,swagger.json v3 (oficial),alta
+17,GET,/contas-receber/{idContaReceber},ObterContaReceberAction,Contas a receber,swagger.json v3 (oficial),alta
+18,PUT,/contas-receber/{idContaReceber},AtualizarContaReceberAction,Contas a receber,swagger.json v3 (oficial),alta
+19,GET,/contas-receber/{idContaReceber}/marcadores,ObterMarcadoresContaReceberAction,Contas a receber,swagger.json v3 (oficial),alta
+20,PUT,/contas-receber/{idContaReceber}/marcadores,AtualizarMarcadoresContaReceberAction,Contas a receber,swagger.json v3 (oficial),alta
+21,POST,/contas-receber/{idContaReceber}/marcadores,CriarMarcadoresContaReceberAction,Contas a receber,swagger.json v3 (oficial),alta
+22,DELETE,/contas-receber/{idContaReceber}/marcadores,ExcluirMarcadoresContaReceberAction,Contas a receber,swagger.json v3 (oficial),alta
+23,POST,/contas-receber/{idContaReceber}/baixar,BaixarContaReceberAction,Contas a receber,swagger.json v3 (oficial),alta
+24,GET,/contas-receber,ListarContasReceberAction,Contas a receber,swagger.json v3 (oficial),alta
+25,POST,/contas-receber,CriarContaReceberAction,Contas a receber,swagger.json v3 (oficial),alta
+26,GET,/contas-receber/{idContaReceber}/recebimentos,ObterRecebimentosContaReceberAction,Contas a receber,swagger.json v3 (oficial),alta
+27,GET,/contatos/{idContato},ObterContatoAction,Contatos,swagger.json v3 (oficial),alta
+28,PUT,/contatos/{idContato},AtualizarContatoAction,Contatos,swagger.json v3 (oficial),alta
+29,GET,/contatos/{idContato}/pessoas/{idPessoa},ObterContatoContatoAction,Contatos,swagger.json v3 (oficial),alta
+30,PUT,/contatos/{idContato}/pessoas/{idPessoa},AtualizarContatoContatoAction,Contatos,swagger.json v3 (oficial),alta
+31,DELETE,/contatos/{idContato}/pessoas/{idPessoa},ExcluirContatoContatoAction,Contatos,swagger.json v3 (oficial),alta
+32,PUT,/contatos/{idContato}/status-crm,AtualizarContatoStatusCrmAction,Contatos,swagger.json v3 (oficial),alta
+33,GET,/contatos,ListarContatosAction,Contatos,swagger.json v3 (oficial),alta
+34,POST,/contatos,CriarContatoAction,Contatos,swagger.json v3 (oficial),alta
+35,GET,/contatos/{idContato}/pessoas,ListarContatosContatoAction,Contatos,swagger.json v3 (oficial),alta
+36,POST,/contatos/{idContato}/pessoas,CriarContatoContatoAction,Contatos,swagger.json v3 (oficial),alta
+37,GET,/contatos/tipos,ListarTiposDeContatosAction,Contatos,swagger.json v3 (oficial),alta
+38,PUT,/crm/assuntos/{idAssunto}/arquivar,ArquivarCrmAssuntoAction,CRM,swagger.json v3 (oficial),alta
+39,GET,/crm/assuntos/{idAssunto}/acoes/{idAcao},ObterCrmAssuntoAcaoAction,CRM,swagger.json v3 (oficial),alta
+40,PUT,/crm/assuntos/{idAssunto}/acoes/{idAcao},AtualizarCrmAssuntoAcaoAction,CRM,swagger.json v3 (oficial),alta
+41,DELETE,/crm/assuntos/{idAssunto}/acoes/{idAcao},DeletarCrmAssuntoAcaoAction,CRM,swagger.json v3 (oficial),alta
+42,GET,/crm/assuntos/{idAssunto},ObterCrmAssuntoAction,CRM,swagger.json v3 (oficial),alta
+43,PUT,/crm/assuntos/{idAssunto},AtualizarCrmAssuntoAction,CRM,swagger.json v3 (oficial),alta
+44,DELETE,/crm/assuntos/{idAssunto},DeletarCrmAssuntoAction,CRM,swagger.json v3 (oficial),alta
+45,PUT,/crm/assuntos/{idAssunto}/anotacoes/{idAnotacao},AtualizarCrmAssuntoAnotacaoAction,CRM,swagger.json v3 (oficial),alta
+46,DELETE,/crm/assuntos/{idAssunto}/anotacoes/{idAnotacao},DeletarCrmAssuntoAnotacaoAction,CRM,swagger.json v3 (oficial),alta
+47,PUT,/crm/assuntos/{idAssunto}/estrela,AtualizarCrmAssuntoEstrelaAction,CRM,swagger.json v3 (oficial),alta
+48,GET,/crm/estagios/{idEstagio},ObterCrmEstagioAction,CRM,swagger.json v3 (oficial),alta
+49,PUT,/crm/estagios/{idEstagio},AtualizarCrmEstagioAction,CRM,swagger.json v3 (oficial),alta
+50,DELETE,/crm/estagios/{idEstagio},DeletarCrmEstagioAction,CRM,swagger.json v3 (oficial),alta
+51,GET,/crm/assuntos/{idAssunto}/marcadores,ListarCrmAssuntoMarcadoresAction,CRM,swagger.json v3 (oficial),alta
+52,PUT,/crm/assuntos/{idAssunto}/marcadores,AtualizarMarcadoresAssuntoAction,CRM,swagger.json v3 (oficial),alta
+53,POST,/crm/assuntos/{idAssunto}/marcadores,CriarMarcadoresAssuntoAction,CRM,swagger.json v3 (oficial),alta
+54,DELETE,/crm/assuntos/{idAssunto}/marcadores,RemoverMarcadoresAssuntoAction,CRM,swagger.json v3 (oficial),alta
+55,GET,/crm/assuntos/{idAssunto}/acoes,ListarCrmAssuntoAcoesAction,CRM,swagger.json v3 (oficial),alta
+56,POST,/crm/assuntos/{idAssunto}/acoes,CriarCrmAssuntoAcaoAction,CRM,swagger.json v3 (oficial),alta
+57,GET,/crm/assuntos,ListarCrmAssuntosAction,CRM,swagger.json v3 (oficial),alta
+58,POST,/crm/assuntos,CriarCrmAssuntoAction,CRM,swagger.json v3 (oficial),alta
+59,GET,/crm/assuntos/{idAssunto}/anotacoes,ListarCrmAssuntoAnotacoesAction,CRM,swagger.json v3 (oficial),alta
+60,POST,/crm/assuntos/{idAssunto}/anotacoes,CriarCrmAssuntoAnotacaoAction,CRM,swagger.json v3 (oficial),alta
+61,GET,/crm/estagios,ListarCrmEstagiosAction,CRM,swagger.json v3 (oficial),alta
+62,POST,/crm/estagios,CriarCrmEstagioAction,CRM,swagger.json v3 (oficial),alta
+63,GET,/info,ObterInfoContaAction,Dados da empresa,swagger.json v3 (oficial),alta
+64,GET,/depositos,ListarDepositosAction,Depósitos,swagger.json v3 (oficial),alta
+65,GET,/depositos/{idDeposito},ObterDepositoAction,Depósitos,swagger.json v3 (oficial),alta
+66,GET,/estoque/{idProduto},ObterProdutoEstoqueAction,Estoque,swagger.json v3 (oficial),alta
+67,POST,/estoque/{idProduto},AtualizarProdutoEstoqueAction,Estoque,swagger.json v3 (oficial),alta
+68,GET,/estoque/{idProduto}/logs-movimentacao,ListarLogsMovimentacaoEstoqueAction,Estoque,swagger.json v3 (oficial),alta
+69,POST,/expedicao/{idAgrupamento}/origens,AdicionarOrigensAgrupamentoAction,Expedição,swagger.json v3 (oficial),alta
+70,PUT,/expedicao/{idAgrupamento}/expedicao/{idExpedicao},AlterarExpedicaoAgrupamentoAction,Expedição,swagger.json v3 (oficial),alta
+71,POST,/expedicao/{idAgrupamento}/concluir,ConcluirAgrupamentoAction,Expedição,swagger.json v3 (oficial),alta
+72,GET,/expedicao,ListarAgrupamentosAction,Expedição,swagger.json v3 (oficial),alta
+73,POST,/expedicao,CriarAgrupamentoAction,Expedição,swagger.json v3 (oficial),alta
+74,GET,/expedicao/{idAgrupamento},ObterAgrupamentoAction,Expedição,swagger.json v3 (oficial),alta
+75,GET,/expedicao/{idAgrupamento}/etiquetas,ObterEtiquetasAgrupamentoAction,Expedição,swagger.json v3 (oficial),alta
+76,GET,/expedicao/{idAgrupamento}/expedicao/{idExpedicao}/etiquetas,ObterEtiquetasExpedicaoAgrupamentoAction,Expedição,swagger.json v3 (oficial),alta
+77,GET,/formas-envio,ListarFormasEnvioAction,Logistica,swagger.json v3 (oficial),alta
+78,GET,/formas-envio/{idFormaEnvio},ObterFormaEnvioAction,Logistica,swagger.json v3 (oficial),alta
+79,GET,/formas-pagamento,ListarFormasPagamentoAction,Formas de pagamento,swagger.json v3 (oficial),alta
+80,GET,/formas-pagamento/{idFormaPagamento},ObterFormaPagamentoAction,Formas de pagamento,swagger.json v3 (oficial),alta
+81,GET,/formas-recebimento,ListarFormasRecebimentoAction,Formas de recebimento,swagger.json v3 (oficial),alta
+82,GET,/formas-recebimento/{idFormaRecebimento},ObterFormaRecebimentoAction,Formas de recebimento,swagger.json v3 (oficial),alta
+83,GET,/grupos-tags,ListarGruposTagsAction,Grupos de Tags,swagger.json v3 (oficial),alta
+84,GET,/intermediadores,ListarIntermediadoresAction,Intermediadores,swagger.json v3 (oficial),alta
+85,GET,/intermediadores/{idIntermediador},ObterIntermediadorAction,Intermediadores,swagger.json v3 (oficial),alta
+86,GET,/listas-precos/{idListaDePreco},ObterListaDePrecosAction,Lista de Preços,swagger.json v3 (oficial),alta
+87,PUT,/listas-precos/{idListaDePreco},AtualizarListaDePrecosAction,Lista de Preços,swagger.json v3 (oficial),alta
+88,GET,/listas-precos,ListarListasDePrecosAction,Lista de Preços,swagger.json v3 (oficial),alta
+89,POST,/listas-precos,CriarListaDePrecosAction,Lista de Preços,swagger.json v3 (oficial),alta
+90,DELETE,/listas-precos/{idListaDePreco}/produtos/{idProduto},ExcluirProdutoListaDePrecosAction,Lista de Preços,swagger.json v3 (oficial),alta
+91,PUT,/marcas/{idMarca},AtualizarMarcaAction,Marcas,swagger.json v3 (oficial),alta
+92,GET,/marcas,ListarMarcasAction,Marcas,swagger.json v3 (oficial),alta
+93,POST,/marcas,CriarMarcaAction,Marcas,swagger.json v3 (oficial),alta
+94,PUT,/notas/{idNota}/despacho,AtualizarInfoRastreamentoNotaFiscalAction,Notas,swagger.json v3 (oficial),alta
+95,GET,/notas/{idNota}/marcadores,ObterMarcadoresNotaFiscalAction,Notas,swagger.json v3 (oficial),alta
+96,PUT,/notas/{idNota}/marcadores,AtualizarMarcadoresNotaFiscalAction,Notas,swagger.json v3 (oficial),alta
+97,POST,/notas/{idNota}/marcadores,CriarMarcadoresNotaFiscalAction,Notas,swagger.json v3 (oficial),alta
+98,DELETE,/notas/{idNota}/marcadores,ExcluirMarcadoresNotaFiscalAction,Notas,swagger.json v3 (oficial),alta
+99,POST,/notas/{idNota}/emitir,AutorizarNotaFiscalAction,Notas,swagger.json v3 (oficial),alta
+100,POST,/notas/xml/cancelar,CancelarXmlNotaFiscalAction,Notas,swagger.json v3 (oficial),alta
+101,POST,/notas/xml,IncluirXmlNotaFiscalAction,Notas,swagger.json v3 (oficial),alta
+102,POST,/notas/nota-fiscal-consumidor/xml,IncluirXmlNotaFiscalConsumidorAction,Notas,swagger.json v3 (oficial),alta
+103,POST,/notas/xml/fornecedor,IncluirXmlNotaFiscalFornecedorAction,Notas,swagger.json v3 (oficial),alta
+104,POST,/notas/{idNota}/lancar-contas,LancarContasNotaFiscalAction,Notas,swagger.json v3 (oficial),alta
+105,POST,/notas/{idNota}/lancar-estoque,LancarEstoqueNotaFiscalAction,Notas,swagger.json v3 (oficial),alta
+106,GET,/notas,ListarNotasFiscaisAction,Notas,swagger.json v3 (oficial),alta
+107,GET,/notas/{idNota}/itens/{idItem},ObterItemNotaFiscalAction,Notas,swagger.json v3 (oficial),alta
+108,GET,/notas/{idNota}/link,ObterLinkNotaFiscalAction,Notas,swagger.json v3 (oficial),alta
+109,GET,/notas/{idNota},ObterNotaFiscalAction,Notas,swagger.json v3 (oficial),alta
+110,GET,/notas/{idNota}/xml,ObterXmlNotaFiscalAction,Notas,swagger.json v3 (oficial),alta
+111,GET,/orcamentos/{idOrcamento},ObterOrcamentoAction,Orcamentos,swagger.json v3 (oficial),alta
+112,PUT,/orcamentos/{idOrcamento},AtualizarOrcamentoAction,Orcamentos,swagger.json v3 (oficial),alta
+113,DELETE,/orcamentos/{idOrcamento},ExcluirOrcamentoAction,Orcamentos,swagger.json v3 (oficial),alta
+114,PUT,/orcamentos/{idOrcamento}/situacao,AtualizarSituacaoOrcamentoAction,Orcamentos,swagger.json v3 (oficial),alta
+115,GET,/orcamentos/{idOrcamento}/marcadores,ListarMarcadoresOrcamentoAction,Orcamentos,swagger.json v3 (oficial),alta
+116,POST,/orcamentos/{idOrcamento}/marcadores,CriarMarcadoresOrcamentoAction,Orcamentos,swagger.json v3 (oficial),alta
+117,DELETE,/orcamentos/{idOrcamento}/marcadores,ExcluirMarcadoresOrcamentoAction,Orcamentos,swagger.json v3 (oficial),alta
+118,GET,/orcamentos,ListarOrcamentosAction,Orcamentos,swagger.json v3 (oficial),alta
+119,POST,/orcamentos,CriarOrcamentoAction,Orcamentos,swagger.json v3 (oficial),alta
+120,POST,/orcamentos/{idOrcamento}/venda,GerarVendaDoOrcamentoAction,Orcamentos,swagger.json v3 (oficial),alta
+121,GET,/orcamentos/modelos,ListarModelosOrcamentoAction,Orcamentos,swagger.json v3 (oficial),alta
+122,GET,/ordem-compra/{idOrdemCompra}/marcadores,ObterMarcadoresOrdemCompraAction,Ordem de Compra,swagger.json v3 (oficial),alta
+123,PUT,/ordem-compra/{idOrdemCompra}/marcadores,AtualizarMarcadoresOrdemCompraAction,Ordem de Compra,swagger.json v3 (oficial),alta
+124,POST,/ordem-compra/{idOrdemCompra}/marcadores,CriarMarcadoresOrdemCompraAction,Ordem de Compra,swagger.json v3 (oficial),alta
+125,DELETE,/ordem-compra/{idOrdemCompra}/marcadores,ExcluirMarcadoresOrdemCompraAction,Ordem de Compra,swagger.json v3 (oficial),alta
+126,GET,/ordem-compra/{idOrdemCompra},ObterOrdemCompraAction,Ordem de Compra,swagger.json v3 (oficial),alta
+127,PUT,/ordem-compra/{idOrdemCompra},AtualizarOrdemCompraAction,Ordem de Compra,swagger.json v3 (oficial),alta
+128,PUT,/ordem-compra/{idOrdemCompra}/situacao,AtualizarSituacaoOrdemCompraAction,Ordem de Compra,swagger.json v3 (oficial),alta
+129,GET,/ordem-compra,ListarOrdensCompraAction,Ordem de Compra,swagger.json v3 (oficial),alta
+130,POST,/ordem-compra,CriarOrdemCompraAction,Ordem de Compra,swagger.json v3 (oficial),alta
+131,POST,/ordem-compra/{idOrdemCompra}/lancar-contas,LancarContasOrdemCompraAction,Ordem de Compra,swagger.json v3 (oficial),alta
+132,POST,/ordem-compra/{idOrdemCompra}/lancar-estoque,LancarEstoqueOrdemCompraAction,Ordem de Compra,swagger.json v3 (oficial),alta
+133,GET,/ordem-servico/{idOrdemServico}/marcadores,ObterMarcadoresOrdemServicoAction,Ordem de Serviço,swagger.json v3 (oficial),alta
+134,PUT,/ordem-servico/{idOrdemServico}/marcadores,AtualizarMarcadoresOrdemServicoAction,Ordem de Serviço,swagger.json v3 (oficial),alta
+135,POST,/ordem-servico/{idOrdemServico}/marcadores,CriarMarcadoresOrdemServicoAction,Ordem de Serviço,swagger.json v3 (oficial),alta
+136,DELETE,/ordem-servico/{idOrdemServico}/marcadores,ExcluirMarcadoresOrdemServicoAction,Ordem de Serviço,swagger.json v3 (oficial),alta
+137,GET,/ordem-servico/{idOrdemServico},ObterOrdemServicoAction,Ordem de Serviço,swagger.json v3 (oficial),alta
+138,PUT,/ordem-servico/{idOrdemServico},AtualizarOrdemServicoAction,Ordem de Serviço,swagger.json v3 (oficial),alta
+139,PUT,/ordem-servico/{idOrdemServico}/situacao,AtualizarSituacaoOrdemServicoAction,Ordem de Serviço,swagger.json v3 (oficial),alta
+140,GET,/ordem-servico,ListarOrdemServicoAction,Ordem de Serviço,swagger.json v3 (oficial),alta
+141,POST,/ordem-servico,CriarOrdemServicoAction,Ordem de Serviço,swagger.json v3 (oficial),alta
+142,POST,/ordem-servico/{idOrdemServico}/gerar-nota-fiscal,GerarNotaFiscalOrdemServicoAction,Ordem de Serviço,swagger.json v3 (oficial),alta
+143,POST,/ordem-servico/{idOrdemServico}/lancar-contas,LancarContasOrdemServicoAction,Ordem de Serviço,swagger.json v3 (oficial),alta
+144,POST,/ordem-servico/{idOrdemServico}/lancar-estoque,LancarEstoqueOrdemServicoAction,Ordem de Serviço,swagger.json v3 (oficial),alta
+145,PUT,/pedidos/{idPedido}/despacho,AtualizarInfoRastreamentoPedidoAction,Pedidos,swagger.json v3 (oficial),alta
+146,PUT,/pedidos/{idPedido}/itens,AtualizarItensPedidoAction,Pedidos,swagger.json v3 (oficial),alta
+147,GET,/pedidos/{idPedido}/marcadores,ObterMarcadoresPedidoAction,Pedidos,swagger.json v3 (oficial),alta
+148,PUT,/pedidos/{idPedido}/marcadores,AtualizarMarcadoresPedidoAction,Pedidos,swagger.json v3 (oficial),alta
+149,POST,/pedidos/{idPedido}/marcadores,CriarMarcadoresPedidoAction,Pedidos,swagger.json v3 (oficial),alta
+150,DELETE,/pedidos/{idPedido}/marcadores,ExcluirMarcadoresPedidoAction,Pedidos,swagger.json v3 (oficial),alta
+151,GET,/pedidos/{idPedido},ObterPedidoAction,Pedidos,swagger.json v3 (oficial),alta
+152,PUT,/pedidos/{idPedido},AtualizarPedidoAction,Pedidos,swagger.json v3 (oficial),alta
+153,PUT,/pedidos/{idPedido}/situacao,AtualizarSituacaoPedidoAction,Pedidos,swagger.json v3 (oficial),alta
+154,GET,/pedidos,ListarPedidosAction,Pedidos,swagger.json v3 (oficial),alta
+155,POST,/pedidos,CriarPedidoAction,Pedidos,swagger.json v3 (oficial),alta
+156,POST,/pedidos/{idPedido}/estornar-contas,EstornarContasPedidoAction,Pedidos,swagger.json v3 (oficial),alta
+157,POST,/pedidos/{idPedido}/estornar-estoque,EstornarEstoquePedidoAction,Pedidos,swagger.json v3 (oficial),alta
+158,POST,/pedidos/{idPedido}/gerar-nota-fiscal,GerarNotaFiscalPedidoAction,Pedidos,swagger.json v3 (oficial),alta
+159,POST,/pedidos/{idPedido}/gerar-ordem-producao,GerarOrdemProducaoPedidoAction,Pedidos,swagger.json v3 (oficial),alta
+160,POST,/pedidos/{idPedido}/lancar-contas,LancarContasPedidoAction,Pedidos,swagger.json v3 (oficial),alta
+161,POST,/pedidos/{idPedido}/lancar-estoque,LancarEstoquePedidoAction,Pedidos,swagger.json v3 (oficial),alta
+162,GET,/produtos/{idProduto}/anexos,ObterAnexosProdutoAction,Produtos,swagger.json v3 (oficial),alta
+163,PUT,/produtos/{idProduto}/anexos,AtualizarAnexosProdutoAction,Produtos,swagger.json v3 (oficial),alta
+164,POST,/produtos/{idProduto}/anexos,AdicionarAnexosProdutoAction,Produtos,swagger.json v3 (oficial),alta
+165,DELETE,/produtos/{idProduto}/anexos,DeletarAnexoProdutoAction,Produtos,swagger.json v3 (oficial),alta
+166,PUT,/produtos/{idProduto}/preco,AtualizarPrecoProdutoAction,Produtos,swagger.json v3 (oficial),alta
+167,PUT,/produtos/{idProduto}/variacoes/{idVariacao}/preco,AtualizarPrecoVariacaoAction,Produtos,swagger.json v3 (oficial),alta
+168,GET,/produtos/{idProduto},ObterProdutoAction,Produtos,swagger.json v3 (oficial),alta
+169,PUT,/produtos/{idProduto},AtualizarProdutoAction,Produtos,swagger.json v3 (oficial),alta
+170,DELETE,/produtos/{idProduto},ExcluirProdutoAction,Produtos,swagger.json v3 (oficial),alta
+171,GET,/produtos/{idProduto}/fabricado,ObterProdutoFabricadoAction,Produtos,swagger.json v3 (oficial),alta
+172,PUT,/produtos/{idProduto}/fabricado,AtualizarProdutoFabricadoAction,Produtos,swagger.json v3 (oficial),alta
+173,GET,/produtos/{idProduto}/kit,ObterProdutoKitAction,Produtos,swagger.json v3 (oficial),alta
+174,PUT,/produtos/{idProduto}/kit,AtualizarProdutoKitAction,Produtos,swagger.json v3 (oficial),alta
+175,PUT,/produtos/{idProduto}/variacoes/{idVariacao},AtualizarProdutoVariacaoAction,Produtos,swagger.json v3 (oficial),alta
+176,DELETE,/produtos/{idProduto}/variacoes/{idVariacao},DeletarProdutoVariacaoAction,Produtos,swagger.json v3 (oficial),alta
+177,GET,/produtos/{idProduto}/tags,ObterTagsProdutoAction,Produtos,swagger.json v3 (oficial),alta
+178,PUT,/produtos/{idProduto}/tags,AtualizarTagsProdutoAction,Produtos,swagger.json v3 (oficial),alta
+179,POST,/produtos/{idProduto}/tags,CriarTagsProdutoAction,Produtos,swagger.json v3 (oficial),alta
+180,DELETE,/produtos/{idProduto}/tags,ExcluirTagsProdutoAction,Produtos,swagger.json v3 (oficial),alta
+181,GET,/produtos,ListarProdutosAction,Produtos,swagger.json v3 (oficial),alta
+182,POST,/produtos,CriarProdutoAction,Produtos,swagger.json v3 (oficial),alta
+183,POST,/produtos/{idProduto}/variacoes,CriarProdutoVariacaoAction,Produtos,swagger.json v3 (oficial),alta
+184,GET,/produtos/{idProduto}/custos,ListaCustosProdutoAction,Produtos,swagger.json v3 (oficial),alta
+185,PUT,/separacao/{idSeparacao}/situacao,AlterarSituacaoSeparacaoAction,Separação,swagger.json v3 (oficial),alta
+186,GET,/separacao,ListarSeparacaoAction,Separação,swagger.json v3 (oficial),alta
+187,GET,/separacao/{idSeparacao},ObterSeparacaoAction,Separação,swagger.json v3 (oficial),alta
+188,GET,/servicos/{idServico},ObterServicoAction,Serviços,swagger.json v3 (oficial),alta
+189,PUT,/servicos/{idServico},AtualizarServicoAction,Serviços,swagger.json v3 (oficial),alta
+190,DELETE,/servicos/{idServico},ExcluirServicoAction,Serviços,swagger.json v3 (oficial),alta
+191,GET,/servicos,ListarServicosAction,Serviços,swagger.json v3 (oficial),alta
+192,POST,/servicos,CriarServicoAction,Serviços,swagger.json v3 (oficial),alta
+193,POST,/servicos/{idServico}/transformar-produto,TransformarServicoEmProdutoAction,Serviços,swagger.json v3 (oficial),alta
+194,GET,/tags,ListarTagsAction,Tags de Produtos,swagger.json v3 (oficial),alta
+195,POST,/tags,CriarTagsAction,Tags de Produtos,swagger.json v3 (oficial),alta
+196,GET,/usuarios,ListarUsuariosAction,Usuarios,swagger.json v3 (oficial),alta
+197,GET,/vendedores,ListarVendedoresAction,Vendedores,swagger.json v3 (oficial),alta

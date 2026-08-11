@@ -1,0 +1,113 @@
+﻿id,method,path,domain,source,confidence
+buscaRetornoAprovacao,GET,/proposta,API Credito / Proposta,partners-credito-imobiliario-credito-yaml,alta
+registrarProposta,POST,/proposta,API Credito / Proposta,partners-credito-imobiliario-credito-yaml,alta
+Token,POST,/token,Autenticação OAuth / Token,partners-credito-imobiliario-token-yaml,alta
+getPublicationById,GET,/publication,API Forum (Gerenciamento de publicações no Forum) / Publicação,swagger-api-forum-yaml,alta
+createPublication,POST,/publication,API Forum (Gerenciamento de publicações no Forum) / Publicação,swagger-api-forum-yaml,alta
+updatePublication,PUT,/publication,API Forum (Gerenciamento de publicações no Forum) / Publicação,swagger-api-forum-yaml,alta
+deletePublication,DELETE,/publication,API Forum (Gerenciamento de publicações no Forum) / Publicação,swagger-api-forum-yaml,alta
+getPublications,GET,/publications,API Forum (Gerenciamento de publicações no Forum) / Publicação,swagger-api-forum-yaml,alta
+generateMediaUploadUrl,POST,/media/upload-url,API Forum (Gerenciamento de publicações no Forum) / Upload de mídia,swagger-api-forum-yaml,alta
+recPost,POST,/rec,API Pix Automático / Recorrência,swagger-api-pix-automatico-yaml,alta
+recGet,GET,/rec,API Pix Automático / Recorrência,swagger-api-pix-automatico-yaml,alta
+recIdRecGet,GET,/rec/{idRec},API Pix Automático / Recorrência,swagger-api-pix-automatico-yaml,alta
+recIdRecPatch,PATCH,/rec/{idRec},API Pix Automático / Recorrência,swagger-api-pix-automatico-yaml,alta
+changeStatusRec,PATCH,/sandbox/rec/{idRec}/status,API Pix Automático / Recorrência,swagger-api-pix-automatico-yaml,alta
+makePaymentCobCobv,POST,/sandbox/cob/pagamento,API Pix Automático / Recorrência,swagger-api-pix-automatico-yaml,alta
+postSolicRec,POST,/solicrec,API Pix Automático / Solicitar Recorrência,swagger-api-pix-automatico-yaml,alta
+getSolicRec,GET,/solicrec/{idSolicRec},API Pix Automático / Solicitar Recorrência,swagger-api-pix-automatico-yaml,alta
+patchSolicRec,PATCH,/solicrec/{idSolicRec},API Pix Automático / Solicitar Recorrência,swagger-api-pix-automatico-yaml,alta
+changeStatusSolicRec,PATCH,/sandbox/solicrec/{idRec}/status,API Pix Automático / Solicitar Recorrência,swagger-api-pix-automatico-yaml,alta
+cobrPost,POST,/cobr,API Pix Automático / Cobrança Recorrente,swagger-api-pix-automatico-yaml,alta
+cobrGet,GET,/cobr,API Pix Automático / Cobrança Recorrente,swagger-api-pix-automatico-yaml,alta
+cobrTxidRetentativaDataPost,POST,/cobr/{txid}/retentativa/{data},API Pix Automático / Cobrança Recorrente,swagger-api-pix-automatico-yaml,alta
+cobrTxidGet,GET,/cobr/{txid},API Pix Automático / Cobrança Recorrente,swagger-api-pix-automatico-yaml,alta
+cobrTxidPut,PUT,/cobr/{txid},API Pix Automático / Cobrança Recorrente,swagger-api-pix-automatico-yaml,alta
+cobrTxidPatch,PATCH,/cobr/{txid},API Pix Automático / Cobrança Recorrente,swagger-api-pix-automatico-yaml,alta
+changeStatusCobr,PATCH,/sandbox/cobr/{txId}/status,API Pix Automático / Cobrança Recorrente,swagger-api-pix-automatico-yaml,alta
+makePaymentCobr,POST,/sandbox/cobr/pagamento,API Pix Automático / Cobrança Recorrente,swagger-api-pix-automatico-yaml,alta
+addLocrec,POST,/locrec,API Pix Automático / Location da Recorrência,swagger-api-pix-automatico-yaml,alta
+findAllLocrec,GET,/locrec,API Pix Automático / Location da Recorrência,swagger-api-pix-automatico-yaml,alta
+findLocrecById,GET,/locrec/{id},API Pix Automático / Location da Recorrência,swagger-api-pix-automatico-yaml,alta
+deleteLocrec,DELETE,/locrec/{id}/idRec,API Pix Automático / Location da Recorrência,swagger-api-pix-automatico-yaml,alta
+addWebhookrec,PUT,/webhookrec,API Pix Automático / Webhook de Recorrências,swagger-api-pix-automatico-yaml,alta
+findWebhookrec,GET,/webhookrec,API Pix Automático / Webhook de Recorrências,swagger-api-pix-automatico-yaml,alta
+deleteWebhookrec,DELETE,/webhookrec,API Pix Automático / Webhook de Recorrências,swagger-api-pix-automatico-yaml,alta
+addWebhookCobr,PUT,/webhookcobr,API Pix Automático / Webhook de Cobranças Recorrentes,swagger-api-pix-automatico-yaml,alta
+findWebhookCobr,GET,/webhookcobr,API Pix Automático / Webhook de Cobranças Recorrentes,swagger-api-pix-automatico-yaml,alta
+deleteWebhookCobr,DELETE,/webhookcobr,API Pix Automático / Webhook de Cobranças Recorrentes,swagger-api-pix-automatico-yaml,alta
+PUT /cob/{txid},PUT,/cob/{txid},API Pix / Cobrança Imediata,swagger-api-pix-yaml,alta
+PATCH /cob/{txid},PATCH,/cob/{txid},API Pix / Cobrança Imediata,swagger-api-pix-yaml,alta
+GET /cob/{txid},GET,/cob/{txid},API Pix / Cobrança Imediata,swagger-api-pix-yaml,alta
+POST /cob,POST,/cob,API Pix / Cobrança Imediata,swagger-api-pix-yaml,alta
+GET /cob,GET,/cob,API Pix / Cobrança Imediata,swagger-api-pix-yaml,alta
+POST /cob/pagar/{txid},POST,/cob/pagar/{txid},API Pix / Cobrança Imediata,swagger-api-pix-yaml,alta
+makePaymentCobCobv,POST,/sandbox/cob/pagamento,API Pix / Cobrança Imediata,swagger-api-pix-yaml,alta
+PUT /cobv/{txid},PUT,/cobv/{txid},API Pix / Cobrança com Vencimento,swagger-api-pix-yaml,alta
+PATCH /cobv/{txid},PATCH,/cobv/{txid},API Pix / Cobrança com Vencimento,swagger-api-pix-yaml,alta
+GET /cobv/{txid},GET,/cobv/{txid},API Pix / Cobrança com Vencimento,swagger-api-pix-yaml,alta
+GET /cobv,GET,/cobv,API Pix / Cobrança com Vencimento,swagger-api-pix-yaml,alta
+POST /cobv/pagar/{txid},POST,/cobv/pagar/{txid},API Pix / Cobrança com Vencimento,swagger-api-pix-yaml,alta
+makePaymentCobCobv,POST,/ sandbox/cob/pagamento,API Pix / Cobrança com Vencimento,swagger-api-pix-yaml,alta
+lotecobvIdPut,PUT,/lotecobv/{id},API Pix / Cobrança com Vencimento em Lote,swagger-api-pix-yaml,alta
+lotecobvIdPatch,PATCH,/lotecobv/{id},API Pix / Cobrança com Vencimento em Lote,swagger-api-pix-yaml,alta
+lotecobvIdGet,GET,/lotecobv/{id},API Pix / Cobrança com Vencimento em Lote,swagger-api-pix-yaml,alta
+lotecobvIdSumarioGet,GET,/lotecobv/{id}/sumario,API Pix / Cobrança com Vencimento em Lote,swagger-api-pix-yaml,alta
+lotecobvIdSituacaoSituacaoGet,GET,/lotecobv/{id}/situacao/{situacao},API Pix / Cobrança com Vencimento em Lote,swagger-api-pix-yaml,alta
+lotecobvGet,GET,/lotecobv,API Pix / Cobrança com Vencimento em Lote,swagger-api-pix-yaml,alta
+POST /loc,POST,/loc,API Pix / Location,swagger-api-pix-yaml,alta
+GET /loc,GET,/loc,API Pix / Location,swagger-api-pix-yaml,alta
+GET /loc/{id},GET,/loc/{id},API Pix / Location,swagger-api-pix-yaml,alta
+DELETE /loc/{id}/txid,DELETE,/loc/{id}/txid,API Pix / Location,swagger-api-pix-yaml,alta
+GET /pix/{e2eId},GET,/pix/{e2eId},API Pix / Pix,swagger-api-pix-yaml,alta
+GET /pix,GET,/pix,API Pix / Pix,swagger-api-pix-yaml,alta
+PUT /pix/{e2eId}/devolucao/{id},PUT,/pix/{e2eId}/devolucao/{id},API Pix / Pix,swagger-api-pix-yaml,alta
+GET /pix/{e2eId}/devolucao/{id},GET,/pix/{e2eId}/devolucao/{id},API Pix / Pix,swagger-api-pix-yaml,alta
+webhookPut,PUT,/webhook/{chave},API Pix / Webhook de Pix Cobrança,swagger-api-pix-yaml,alta
+webhookGet,GET,/webhook/{chave},API Pix / Webhook de Pix Cobrança,swagger-api-pix-yaml,alta
+webhookDelete,DELETE,/webhook/{chave},API Pix / Webhook de Pix Cobrança,swagger-api-pix-yaml,alta
+callbacksFilter,GET,/webhook/callbacks,API Pix / Webhook de Pix Cobrança,swagger-api-pix-yaml,alta
+retryCallback,POST,/webhook/callbacks/retry,API Pix / Webhook de Pix Cobrança,swagger-api-pix-yaml,alta
+Extrato,GET,/extrato,API Banking / Extrato,swagger-banking-yaml,alta
+ExtratoExport,GET,/extrato/exportar,API Banking / Extrato,swagger-banking-yaml,alta
+ExtratoComplete,GET,/extrato/completo,API Banking / Extrato,swagger-banking-yaml,alta
+Saldo,GET,/saldo,API Banking / Saldo,swagger-banking-yaml,alta
+pagarBoleto,POST,/pagamento,API Banking / Pagamento,swagger-banking-yaml,alta
+buscarInformacoesPagamentos,GET,/pagamento,API Banking / Pagamento,swagger-banking-yaml,alta
+pagamentosDarf,POST,/pagamento/darf,API Banking / Pagamento,swagger-banking-yaml,alta
+buscarInformacoesPagamentoDarf,GET,/pagamento/darf,API Banking / Pagamento,swagger-banking-yaml,alta
+pagamentosLote,POST,/pagamento/lote,API Banking / Pagamento,swagger-banking-yaml,alta
+buscarInformacoesPagamentoLote,GET,/pagamento/lote/{idLote},API Banking / Pagamento,swagger-banking-yaml,alta
+cancelarAgendamentoBoleto,DELETE,/pagamento/{codigoTransacao},API Banking / Pagamento,swagger-banking-yaml,alta
+realizarPagamentoPix,POST,/pix,API Banking / Pix Pagamento,swagger-banking-yaml,alta
+consultarPagamentoPix,GET,/pix/{codigoSolicitacao},API Banking / Pix Pagamento,swagger-banking-yaml,alta
+putWebhookBanking,PUT,/webhooks/{tipoWebhook},API Banking / Webhook,swagger-banking-yaml,alta
+getWebhookBanking,GET,/webhooks/{tipoWebhook},API Banking / Webhook,swagger-banking-yaml,alta
+deleteWebhookBanking,DELETE,/webhooks/{tipoWebhook},API Banking / Webhook,swagger-banking-yaml,alta
+callbacksFilter,GET,/webhooks/{tipoWebhook}/callbacks,API Banking / Webhook,swagger-banking-yaml,alta
+retryCallback,POST,/webhooks/{tipoWebhook}/callbacks/retry,API Banking / Webhook,swagger-banking-yaml,alta
+pesquisaCobranca,GET,/cobrancas,API Cobrança (Boleto com Pix) / Cobrança,swagger-cobranca-bolepix-yaml,alta
+emitirCobrancaAsync,POST,/cobrancas,API Cobrança (Boleto com Pix) / Cobrança,swagger-cobranca-bolepix-yaml,alta
+recuperarCobrancaDetalhada,GET,/cobrancas/{codigoSolicitacao},API Cobrança (Boleto com Pix) / Cobrança,swagger-cobranca-bolepix-yaml,alta
+editarCobranca,PATCH,/cobrancas/{codigoSolicitacao},API Cobrança (Boleto com Pix) / Cobrança,swagger-cobranca-bolepix-yaml,alta
+consultarAtualizacaoCobranca,GET,/cobrancas/edicao/{codigoEdicao},API Cobrança (Boleto com Pix) / Cobrança,swagger-cobranca-bolepix-yaml,alta
+obterPdfCobranca,GET,/cobrancas/{codigoSolicitacao}/pdf,API Cobrança (Boleto com Pix) / Cobrança,swagger-cobranca-bolepix-yaml,alta
+cancelarCobranca,POST,/cobrancas/{codigoSolicitacao}/cancelar,API Cobrança (Boleto com Pix) / Cobrança,swagger-cobranca-bolepix-yaml,alta
+consultarSumario,GET,/cobrancas/sumario,API Cobrança (Boleto com Pix) / Cobrança,swagger-cobranca-bolepix-yaml,alta
+pagarCobranca,POST,/cobrancas/{codigoSolicitacao}/pagar,API Cobrança (Boleto com Pix) / Cobrança,swagger-cobranca-bolepix-yaml,alta
+webhookPut,PUT,/cobrancas/webhook,API Cobrança (Boleto com Pix) / Webhook,swagger-cobranca-bolepix-yaml,alta
+webhookGet,GET,/cobrancas/webhook,API Cobrança (Boleto com Pix) / Webhook,swagger-cobranca-bolepix-yaml,alta
+webhookDelete,DELETE,/cobrancas/webhook,API Cobrança (Boleto com Pix) / Webhook,swagger-cobranca-bolepix-yaml,alta
+callbacksFilter,GET,/cobrancas/webhook/callbacks,API Cobrança (Boleto com Pix) / Webhook,swagger-cobranca-bolepix-yaml,alta
+retryCallback,POST,/webhook/callbacks/retry,API Cobrança (Boleto com Pix) / Webhook,swagger-cobranca-bolepix-yaml,alta
+incluirBoleto,POST,/boletos,API Cobrança / Boletos,swagger-cobranca-yaml,alta
+pesquisarBoletos,GET,/boletos,API Cobrança / Boletos,swagger-cobranca-yaml,alta
+consultarSumario,GET,/boletos/sumario,API Cobrança / Boletos,swagger-cobranca-yaml,alta
+consultarBoleto,GET,/boletos/{nossoNumero},API Cobrança / Boletos,swagger-cobranca-yaml,alta
+descarregarPdfBoleto,GET,/boletos/{nossoNumero}/pdf,API Cobrança / Boletos,swagger-cobranca-yaml,alta
+baixarBoleto,POST,/boletos/{nossoNumero}/cancelar,API Cobrança / Boletos,swagger-cobranca-yaml,alta
+webhookPut,PUT,/boletos/webhook,API Cobrança / Webhook,swagger-cobranca-yaml,alta
+webhookGet,GET,/boletos/webhook,API Cobrança / Webhook,swagger-cobranca-yaml,alta
+webhookDelete,DELETE,/boletos/webhook,API Cobrança / Webhook,swagger-cobranca-yaml,alta
+callbacksFilter,GET,/boletos/webhook/callbacks,API Cobrança / Webhook,swagger-cobranca-yaml,alta
+Token,POST,/token,Autenticação OAuth / Token,swagger-token-yaml,alta
