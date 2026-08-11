@@ -1,6 +1,6 @@
-# Núcleo 1 — Grafo de dependências (ODG) em escala
+# Núcleo 1 · Etapa 1 — Grafo de dependências (ODG) em escala
 
-> Transformar o inventário (Núcleo 0) + a spec/doc num **grafo máquina-legível** de dependências entre endpoints, e renderizar dele os documentos por domínio para agentes.
+> Transformar o inventário (Etapa 0) + a spec/doc num **grafo máquina-legível** de dependências entre endpoints, e renderizar dele os documentos por domínio para agentes.
 > v2 — incorpora auditoria de escala (2026-08-11), ADR 0004 e validação em 3 APIs. Substitui o formato prosa-por-domínio da v1 como fonte da verdade.
 
 ## Princípio central
@@ -77,9 +77,9 @@ Ferramentas: JSON Schema + ajv/check-jsonschema para estrutura; script próprio 
 
 Template Nunjucks gera `docs/dominios/<dominio>.md` (2–10K tokens) no formato canônico: `Instructions` (regras imperativas e armadilhas), `Endpoints` com propósito + params enxutos + arestas inline (`Produz:` / `Consumido por:` / **Escreve em:**), `Optional` para edge cases. Idempotente: dois renders seguidos produzem diff vazio (critério do bench).
 
-## Fronteira com o Núcleo 2
+## Fronteira com a Etapa 2
 
-Este núcleo entrega o grafo e os docs. **Orquestração** (sequências de chamadas para um outcome, ex.: `pedido.criar`) é Núcleo 2 — que exporta workflows em **Arazzo** usando os ids e arestas daqui (ADR 0004).
+Esta etapa entrega o grafo e os docs. **Orquestração** (sequências de chamadas para um outcome, ex.: `pedido.criar`) é Etapa 2 — que exporta workflows em **Arazzo** usando os ids e arestas daqui (ADR 0004).
 
 ## Bancada de validação
 

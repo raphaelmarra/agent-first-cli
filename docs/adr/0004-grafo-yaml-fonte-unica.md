@@ -3,6 +3,8 @@
 **Data:** 2026-08-11
 **Status:** accepted
 
+> **Nota de renomeação (2026-08-11):** o que este ADR chama de "Núcleo 1" e "Núcleo 2" passou a se chamar **Etapa 1** e **Etapa 2 do Núcleo 1** (Núcleo 1 = da lista raw até a entrega). A decisão em si não mudou.
+
 ## Contexto
 
 A auditoria do Núcleo 1 (`metodologia/auditorias/2026-08-11-nucleo1-escala.md`) mostrou que grafo de dependências em prosa não escala para 300+ endpoints: sem integridade referencial, sem arestas de escrita, sem fonte máquina-legível. O swarm de 2026-08-11 (`metodologia/pesquisas/2026-08-11-escala/`) investigou formatos e ferramentas para resolver isso sem reinventar a roda.
@@ -32,4 +34,4 @@ A auditoria do Núcleo 1 (`metodologia/auditorias/2026-08-11-nucleo1-escala.md`)
 
 ## Validação empírica posterior (mesmo dia)
 
-Aplicação da Etapa 0 em 3 APIs reais (`casos/banco-inter`, `casos/tiny`, `casos/mercado-livre`) confirmou a stack e revelou ajustes: ver `metodologia/nucleos/00-inventario.md` e a consolidação em `casos/validacao-3-apis.md`.
+Aplicação da Etapa 0 em 3 APIs reais (`casos/banco-inter`, `casos/tiny`, `casos/mercado-livre`) confirmou a stack e revelou ajustes: ver `metodologia/nucleo-1/etapa-0-inventario.md` e a consolidação em `casos/validacao-3-apis.md`.

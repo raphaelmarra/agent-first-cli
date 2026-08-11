@@ -1,5 +1,6 @@
-# Núcleo 1 — Ingestão de documentação de API
+# Etapa 1 (v1) — Ingestão de documentação de API
 
+> **Status: v1 substituída.** Versão atual desta etapa: `etapa-1-grafo-dependencias.md`. Este documento é o draft original, mantido como registro.
 > Receber uma API raw (swagger, HTML, marketing page) e transformá-la em documentos legíveis por agente.
 > Pesquisa executada via swarm em 2026-08-11 (3 frentes). Fontes citadas inline.
 > Relatórios brutos em `metodologia/pesquisas/2026-08-11-nucleo1/`.
@@ -15,7 +16,7 @@ Um agente que recebe a documentação de uma API real enfrenta 4 matérias-prima
 
 E mesmo a melhor matéria-prima (spec OpenAPI) **não contém o que o agente mais precisa**: quais endpoints dependem de quais (`criar_pedido` consome IDs de `pesquisar_cliente`/`pesquisar_produto`), o que está deprecado, rate limits, webhooks, e as armadilhas conhecidas. Isso existe — quando existe — na cabeça de quem já integrou.
 
-## O objetivo deste núcleo
+## O objetivo desta etapa
 
 > Dada qualquer fonte de documentação de API, produzir: (1) um **mapa da API** — domínios, endpoints e grafo de dependências; (2) **documentos destilados por domínio**, otimizados para leitura por agente em tempo de execução; (3) registro explícito das **lacunas** (o que a doc não diz e precisará ser descoberto por teste).
 
@@ -88,4 +89,4 @@ Lacunas confirmadas do Tiny que a etapa 1 deve registrar: rate limits, webhooks,
 ## Decisões pendentes (para o Gouve)
 
 - [ ] "DARAP": era sigla sua? Se sim, o que significa? (o conceito existe como produtor–consumidor; se a sua sigla captura algo a mais, quero incorporar)
-- [ ] v1 do núcleo processa **só OpenAPI** (Tiny v3) ou já inclui **scraper HTML→spec** (Tiny v2) como segundo exemplo indutivo?
+- [ ] v1 da etapa processa **só OpenAPI** (Tiny v3) ou já inclui **scraper HTML→spec** (Tiny v2) como segundo exemplo indutivo?

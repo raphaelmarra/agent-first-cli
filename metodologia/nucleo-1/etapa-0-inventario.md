@@ -1,7 +1,7 @@
-# Núcleo 0 — Inventário de endpoints
+# Núcleo 1 · Etapa 0 — Inventário de endpoints
 
 > Antes de qualquer análise de dependências: descobrir **todos** os endpoints da API, de onde veio cada um, e com que confiança.
-> Sem inventário, o matching produtor–consumidor do Núcleo 1 não tem contra o quê matchear (achado crítico da auditoria de 2026-08-11).
+> Sem inventário, o matching produtor–consumidor da Etapa 1 não tem contra o quê matchear (achado crítico da auditoria de 2026-08-11).
 > Validado em 3 APIs reais em 2026-08-11 — ver `casos/validacao-3-apis.md`.
 
 ## O problema

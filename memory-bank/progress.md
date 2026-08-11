@@ -12,3 +12,12 @@
 - `[decisão]` Repo organizado: 9 commits convencionais, AGENTS.md + memory-bank criados.
 
 **Próximo:** Núcleo 1 executável (passadas 1–3 + linter + render) rodando no Tiny v3 contra `tests/bench/2026-08-11-nucleo1-escala/cenario.md`.
+
+## 2026-08-11 — Renomeação: Núcleos 0/1/2 → Etapas do Núcleo 1
+
+- `[decisão]` Modelo mental corrigido pelo Gouve: o que o projeto chamava de Núcleos 0, 1 e 2 são, na verdade, **Etapas 0, 1 e 2 do Núcleo 1** — o núcleo que cobre o caminho inteiro **da lista raw até a entrega**. Mapa: Núcleo 0 → Etapa 0 (inventário), Núcleo 1 → Etapa 1 (grafo ODG), Núcleo 2 → Etapa 2 (orquestração).
+- `[refactor]` Specs vivos movidos para `metodologia/nucleo-1/` (`etapa-0-inventario.md`, `etapa-1-grafo-dependencias.md`, `etapa-2-orquestracao.md` — placeholder novo); README, AGENTS.md, metodologia.md e activeContext atualizados. Documentos datados (auditorias, pesquisas, bench, casos, TIL) **não** foram reescritos — seguem com a nomenclatura histórica.
+- `[nota]` ADR 0004 recebeu nota de renomeação no topo (ADRs não se reescrevem).
+- `[decisão]` [ADR 0005](../docs/adr/0005-nucleos-viram-etapas-do-nucleo-1.md) registra a decisão e as alternativas rejeitadas.
+
+**Próximo:** Etapa 1 executável (passadas 1–3 + linter + render) rodando no Tiny v3 contra `tests/bench/2026-08-11-nucleo1-escala/cenario.md`.

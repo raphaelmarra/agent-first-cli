@@ -1,6 +1,6 @@
 # Metodologia replicável — como nasce uma "CLI inteligente"
 
-> **Status: v1 dedutiva (rascunho fundador, 11/08/2026).** Está sendo substituída núcleo a núcleo pelos documentos de `metodologia/nucleos/`, destilados de casos reais. O Passo 3 (mapear dependências) já virou o Núcleo 1 (`nucleos/01-grafo-dependencias.md`); o inventário prévio virou o Núcleo 0. Os passos 4–7 (FSM, DMN, idempotência, JSON de saída) seguem vigentes até o Núcleo 2.
+> **Status: v1 dedutiva (rascunho fundador, 11/08/2026).** Está sendo substituída etapa a etapa pelos documentos de `metodologia/nucleo-1/`, destilados de casos reais. O Passo 3 (mapear dependências) já virou a Etapa 1 (`nucleo-1/etapa-1-grafo-dependencias.md`); o inventário prévio virou a Etapa 0. Os passos 4–7 (FSM, DMN, idempotência, JSON de saída) seguem vigentes até a Etapa 2.
 
 Roteiro fixo para transformar **qualquer endpoint de qualquer API** num comando agent-first, executável por agentes de IA, chegando sempre ao mesmo resultado. São 7 passos, sempre na mesma ordem. A ordem é o método: pular passo = retrabalho.
 

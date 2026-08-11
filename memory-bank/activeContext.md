@@ -4,14 +4,15 @@
 
 ## Onde estamos
 
-- **Núcleo 0 (inventário):** especificado (`metodologia/nucleos/00-inventario.md`) e **validado em 3 APIs reais** — Banco Inter (112 ops, specs baixadas), Tiny v3 (197 ops, swagger.json baixado), Mercado Livre (sem spec; MCP oficial descoberto). Consolidação: `casos/validacao-3-apis.md`.
-- **Núcleo 1 (grafo ODG):** especificado (`metodologia/nucleos/01-grafo-dependencias.md`) — schema nó/aresta, tabela de confidence, 4 passadas, linter, render. Piloto artesanal: `casos/tiny/pedido.incluir.odg.md`.
-- **Núcleo 2 (orquestração):** só direção (Arazzo como export) — ADR 0004.
+- **Etapa 0 (inventário):** especificada (`metodologia/nucleo-1/etapa-0-inventario.md`) e **validada em 3 APIs reais** — Banco Inter (112 ops, specs baixadas), Tiny v3 (197 ops, swagger.json baixado), Mercado Livre (sem spec; MCP oficial descoberto). Consolidação: `casos/validacao-3-apis.md`.
+- **Etapa 1 (grafo ODG):** especificada (`metodologia/nucleo-1/etapa-1-grafo-dependencias.md`) — schema nó/aresta, tabela de confidence, 4 passadas, linter, render. Piloto artesanal: `casos/tiny/pedido.incluir.odg.md`.
+- **Etapa 2 (orquestração):** só direção (Arazzo como export) — ADR 0004; placeholder em `metodologia/nucleo-1/etapa-2-orquestracao.md`.
 - **Bench pronta:** `tests/bench/2026-08-11-nucleo1-escala/cenario.md` — critérios commitados antes da execução.
+- **2026-08-11 — Renomeação:** os antigos "Núcleos 0/1/2" viraram **Etapas 0/1/2 do Núcleo 1** (Núcleo 1 = da lista raw até a entrega). Specs agora em `metodologia/nucleo-1/`.
 
 ## Próximo passo (ao retomar)
 
-Construir o **Núcleo 1 executável**: script das passadas 1–3 (match `$ref`/nome+tipo → naming → embeddings) + linter + render Nunjucks, rodando no Tiny v3 (`casos/tiny/tiny-v3-swagger.json`, 197 endpoints). Critério de sucesso: reproduzir ≥7 das 8 arestas estáticas do piloto artesanal, 0 arestas órfãs, LLM em <5% dos pares.
+Construir a **Etapa 1 executável**: script das passadas 1–3 (match `$ref`/nome+tipo → naming → embeddings) + linter + render Nunjucks, rodando no Tiny v3 (`casos/tiny/tiny-v3-swagger.json`, 197 endpoints). Critério de sucesso: reproduzir ≥7 das 8 arestas estáticas do piloto artesanal, 0 arestas órfãs, LLM em <5% dos pares.
 
 ## Decisões abertas
 

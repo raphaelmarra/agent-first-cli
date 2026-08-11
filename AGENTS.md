@@ -4,11 +4,13 @@
 
 Framework executável por agentes que levanta qualquer API raw e produz CLIs agent-first. O produto é o **meta-framework** (metodologia + skill + manual), não os CLIs — ADR 0001. Processo **indutivo**: casos reais primeiro, framework destilado depois — ADR 0002.
 
-## Arquitetura em núcleos
+## Arquitetura do Núcleo 1
 
-- **Núcleo 0** — inventário de endpoints (multi-fonte reconciliada, provenance + confidence)
-- **Núcleo 1** — grafo de dependências (ODG em YAML, fonte única; arestas `consumes`/`produces`/`writes` com `confidence`/`evidence`/`validated`; pipeline 4 passadas; Markdown por domínio é render, nunca editado à mão) — ADR 0004
-- **Núcleo 2** — orquestração de tarefas de negócio sobre o grafo; export Arazzo
+O **Núcleo 1** cobre o caminho da lista raw de endpoints até a entrega, em três etapas:
+
+- **Etapa 0** — inventário de endpoints (multi-fonte reconciliada, provenance + confidence)
+- **Etapa 1** — grafo de dependências (ODG em YAML, fonte única; arestas `consumes`/`produces`/`writes` com `confidence`/`evidence`/`validated`; pipeline 4 passadas; Markdown por domínio é render, nunca editado à mão) — ADR 0004
+- **Etapa 2** — orquestração de tarefas de negócio sobre o grafo; export Arazzo
 
 ## Regras deste projeto
 
