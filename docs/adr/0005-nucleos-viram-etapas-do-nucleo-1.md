@@ -1,7 +1,7 @@
 # ADR 0005: Núcleos 0/1/2 viram Etapas 0/1/2 do Núcleo 1
 
 **Data:** 2026-08-11
-**Status:** accepted
+**Status:** superseded by ADR-0006 (o modelo "Núcleo 1 com Etapas 0/1/2" durou um dia: a Etapa 2 virou o Núcleo 2 e nasceu o Núcleo 3 — a decisão de renomear para etapas foi o passo intermediário que revelou a estrutura certa)
 
 ## Contexto
 

@@ -9,7 +9,7 @@ description: Use quando precisar transformar documentação raw de uma API (spec
 
 Transformar documentação raw de API em um **modelo da API**: inventário reconciliado + grafo de dependências + metadados enriquecidos por campo/endpoint, tudo com proveniência. O modelo é o que permite a um agente *operar* a API como tarefa de negócio depois.
 
-**Referência normativa (ler antes de executar):** `metodologia/nucleo-1/etapa-0-inventario.md` e `metodologia/nucleo-1/etapa-1-grafo-dependencias.md` (v3.1+). A spec manda; esta skill é o roteiro operacional.
+**Referência normativa (ler antes de executar):** `metodologia/nucleo-1/etapa-0-inventario.md` e `metodologia/nucleo-1/etapa-1-grafo-dependencias.md` (v3.2+). A spec manda; esta skill é o roteiro operacional.
 
 ## Regras inegociáveis
 
@@ -38,18 +38,23 @@ Cada passada só processa pares **não resolvidos** pelas anteriores:
 
 Arestas com `confidence < 1` → entrada automática em lacunas até validação dinâmica.
 
-### 3. Metadados enriquecidos (Etapa 1, v3)
+### 3. Metadados enriquecidos (Etapa 1, v3.2)
 
-Por **campo**: `type`, `required`, `vocab` (enum fechado com valores | livre com formato), `slot` (informable | requestable), `match_role` (blocking-key | match-evidence | none), `default_source` (de qual endpoint/campo o valor se infere em vez de perguntar).
+Por **campo**: `type`, `required`, `vocab` (enum fechado com valores | livre com formato), `slot` (informable | requestable | **data** — campo de payload de escrita sem papel de busca), `match_role` (blocking-key | match-evidence | none | **unknown** — sem evidência para classificar), `default_source` (de qual endpoint/campo o valor se infere em vez de perguntar).
 
 Por **endpoint**: `semantics` (when_to_use, when_not_to_use, side_effects), `risk` (read | write | destructive), `idempotent` (true|false|unknown), `auth`, `errors` (status → condição → ação corretiva), `constraints` (IDL: Requires | OnlyOne | AllOrNone | ZeroOrOne | relational), `examples` (reais da fonte, nunca placeholders).
 
-### 4. QA obrigatório (v3.1)
+**Citação por âncora textual:** `evidence` = trecho literal curto da fonte entre aspas + localização (tabela/seção). Nunca "nota N" solto — fontes sem numeração quebram o esquema e o auditor não localiza.
+**Proveniência por tabela** é admitida quando o grupo inteiro tem a mesma fonte; exceções citam âncora própria.
+**Arestas externas** (endpoint fora do escopo modelado): permitidas com naming-heuristic (máx. 0.7), link de navegação da fonte como evidência de **existência** do nó (stub `external: true`), nunca de comportamento.
+
+### 4. QA obrigatório (v3.2)
 
 - **Checklist enforced:** endpoint de escrita sem `risk`/`semantics`/`errors`/`constraints` (preenchido **ou** lacuna) = falha de lint.
-- **Estabilidade:** extração LLM roda ≥3×; só o estável entra como `inferred`; divergente → lacuna.
-- **Auditoria adversarial:** segundo agente, sem o raciocínio do primeiro, verifica que toda `evidence` é localizável na fonte. O que não se localiza sai e vira lacuna.
+- **Estabilidade (procedimento):** para cada afirmação de prosa — extraia com âncora; **sem olhar o que escreveu**, re-leia o trecho e re-escreva do zero; compare; repita uma 3ª vez. Estável nas 3 → `inferred`; oscilou → lacuna.
+- **Auditoria adversarial: quem dispara é o orquestrador, nunca você.** Registre no artefato "auditoria adversarial: pendente externa". Um segundo agente, sem seu raciocínio, vai exigir âncora localizável para cada afirmação.
 - **Amostragem:** ~10% dos endpoints (mín. 3) re-lidos contra a fonte.
+- **Escopo do artefato:** endpoint isolado → um `.md` único com estrutura ODG embutida. A regra "fonte única `odg.yaml` + render" vale só para o pipeline em escala.
 
 ## Erros comuns
 
@@ -57,6 +62,8 @@ Por **endpoint**: `semantics` (when_to_use, when_not_to_use, side_effects), `ris
 - **Pular a prosa** — no piloto, as 3 descobertas mais importantes (escrita fantasma em cliente, criação implícita de marcador/intermediador, acoplamento id_ecommerce) estavam só nas notas de rodapé.
 - **Confiar em catálogo comunitário sem reconciliar** — apodrece; ground truth é a fonte primária ou o tráfego.
 - **Placeholder em exemplo** — exemplo inventado ensina errado; só vale exemplo real da fonte.
+- **Citar "nota N" solto** — fonte sem numeração quebra a referência; cite o trecho literal + localização.
+- **Disparar a própria auditoria** — quem executa não se audita; o orquestrador dispara o segundo agente.
 
 ## Saída
 

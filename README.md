@@ -16,10 +16,12 @@ Nome técnico: **Task-based API executada por um stateful workflow orchestrator,
 ## Estrutura
 
 ```
-docs/adr/           Decisões do projeto (ADRs 0001–0005)
+docs/adr/           Decisões do projeto (ADRs 0001–0006)
 docs/til/           Aprendizados registrados
 metodologia/        O método (API-agnóstico)
-  nucleo-1/         Núcleo 1 — da lista raw à entrega (etapas 0, 1, 2)
+  nucleo-1/         Núcleo 1 — Modelo da API (etapas 0 e 1)
+  nucleo-2/         Núcleo 2 — Workflow do agente (placeholder)
+  nucleo-3/         Núcleo 3 — Construir e testar (placeholder)
   pesquisas/        Relatórios brutos dos swarms de pesquisa
   auditorias/       Auditorias de qualidade/escala
 contratos/          Modelo de contrato reutilizável por tarefa de negócio
@@ -28,15 +30,13 @@ casos/              Aplicações a APIs reais (tiny/, banco-inter/, mercado-livr
 tests/bench/        Bancadas de validação com critérios pré-commitados
 ```
 
-## O Núcleo 1 e suas etapas
+## Os 3 núcleos (ADR 0006)
 
-O **Núcleo 1** cobre o caminho inteiro **da lista raw de endpoints até a entrega** (docs agent-first + workflows). Ele se divide em três etapas:
-
-| Etapa | O que faz | Status |
+| Núcleo | O que faz | Status |
 |---|---|---|
-| **0 — Inventário** (`nucleo-1/etapa-0-inventario.md`) | Descobrir todos os endpoints da API, multi-fonte reconciliada, com provenance e confiança | especificado + validado em 3 APIs |
-| **1 — Grafo de dependências** (`nucleo-1/etapa-1-grafo-dependencias.md`) | ODG em YAML como fonte única (arestas `consumes`/`produces`/`writes`), pipeline de 4 passadas, render Markdown por domínio | especificado; executável em construção |
-| **2 — Orquestração** (`nucleo-1/etapa-2-orquestracao.md`) | Workflows de tarefas de negócio sobre o grafo; export em Arazzo | direção no ADR 0004; placeholder |
+| **1 — Modelo da API** (`nucleo-1/`) | Da doc raw ao modelo máquina-legível: Etapa 0 = inventário multi-fonte reconciliado; Etapa 1 = grafo ODG (YAML, fonte única) + metadados enriquecidos por campo/endpoint (slots, constraints, erros, risco, defaults inferíveis) | Etapa 0 validada em 3 APIs; Etapa 1 spec v3.1 + skill executável; bancada piloto concluída (INCONCLUSIVO, destrave em andamento) |
+| **2 — Workflow do agente** (`nucleo-2/`) | Tarefas de negócio sobre o modelo: entity resolution, defaults inferidos de cadastro/histórico, HITL por risco, confirmação única; export Arazzo | direção (placeholder) |
+| **3 — Construir e testar** (`nucleo-3/`) | Implementa os workflows e valida com cenários isolados (modelo τ-bench: estado final + confirmações) | direção (placeholder) |
 
 ## Status
 

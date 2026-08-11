@@ -3,7 +3,7 @@
 **Data:** 2026-08-11
 **Status:** accepted
 
-> **Nota de renomeação (2026-08-11):** o que este ADR chama de "Núcleo 1" e "Núcleo 2" passou a se chamar **Etapa 1** e **Etapa 2 do Núcleo 1** (Núcleo 1 = da lista raw até a entrega). A decisão em si não mudou.
+> **Nota de renomeação (2026-08-11):** o que este ADR chama de "Núcleo 1" e "Núcleo 2" é, na nomenclatura atual (ADR 0006), a **Etapa 1 do Núcleo 1** (grafo/modelo) e o **Núcleo 2** (workflow). A decisão em si não mudou.
 
 ## Contexto
 

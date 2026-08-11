@@ -1,7 +1,7 @@
 # Núcleo 1 · Etapa 1 — Grafo de dependências (ODG) em escala
 
 > Transformar o inventário (Etapa 0) + a spec/doc num **grafo máquina-legível** de dependências entre endpoints, e renderizar dele os documentos por domínio para agentes.
-> v3.1 — adiciona QA normativo do enriquecimento (checklist enforced, estabilidade 3×, auditoria adversarial, revisão amostral). v3 — modelo enriquecido (metadados por campo/endpoint, pesquisa de 2026-08-11). v2 — auditoria de escala, ADR 0004 e validação em 3 APIs. Substitui o formato prosa-por-domínio da v1 como fonte da verdade.
+> v3.2 — incorpora os 8 achados da bancada de enriquecimento (citação por âncora textual, slot "data", match_role "unknown", procedimento de estabilidade, quem dispara a auditoria, proveniência por tabela, arestas externas, escopo do artefato). v3.1 — QA normativo do enriquecimento. v3 — modelo enriquecido (metadados por campo/endpoint, pesquisa de 2026-08-11). v2 — auditoria de escala, ADR 0004 e validação em 3 APIs. Substitui o formato prosa-por-domínio da v1 como fonte da verdade.
 
 ## Princípio central
 
@@ -64,14 +64,18 @@ Toda aresta com `confidence < 1` gera entrada automática em lacunas até ser va
   type: integer
   required: false
   vocab: free                     # enum: [valores...] | free (com format: cpf_cnpj, data, sku...)
-  slot: informable                # informable (restringe busca/identifica entidade) | requestable (dado recuperável do registro)
-  match_role: blocking-key        # blocking-key (busca exata: cpf_cnpj, email) | match-evidence (nome) | none
+  slot: informable                # informable (restringe busca/identifica entidade) | requestable (dado recuperável do registro) | data (campo de payload de escrita, sem papel de busca)
+  match_role: blocking-key        # blocking-key (busca exata: cpf_cnpj, email) | match-evidence (nome) | none | unknown (sem evidência para classificar — não confundir com none)
   default_source:                 # de onde o valor pode ser INFERIDO em vez de perguntado (novo tipo de aresta: não fluxo de dado, fonte de inferência)
     from: tiny.v3.pedidos.pesquisar   # endpoint que produz evidência de default (ex.: histórico do cliente → forma_pagamento)
     field: forma_pagamento
   provenance: documented          # documented | inferred | validated
-  evidence: "nota 10 da página incluir-pedido"
+  evidence: "nota 10 da página incluir-pedido"   # ver regra de citação abaixo
 ```
+
+**Regra de citação (v3.2):** `evidence` cita por **âncora textual** — trecho literal curto da fonte entre aspas + localização (tabela/seção). Nunca "nota N" solto: fontes sem numeração quebram o esquema, e o auditor precisa localizar o trecho sem ambiguidade.
+**Escopo de proveniência (v3.2):** proveniência por **tabela/grupo** é admitida quando todos os itens do grupo têm a mesma fonte; exceções individuais citam sua própria âncora.
+**Arestas para nós fora de escopo (v3.2):** quando o grafo cobre um subconjunto da API, arestas para endpoints externos são permitidas com `evidence.kind: naming-heuristic` (máx. 0.7) tendo link de navegação da própria fonte como evidência de **existência** do nó — nunca de comportamento. O nó externo entra como stub (`external: true`).
 
 ### Por endpoint
 
@@ -107,14 +111,16 @@ examples:                         # exemplos REAIS da fonte, nunca placeholders
 
 Endpoint de escrita **sempre** dispara leitura de prosa (passada 4), mesmo com arestas suficientes — side effects e constraints não aparecem em campo nenhum (achado do piloto: as 3 descobertas mais importantes vieram das notas).
 
-## QA do modelo enriquecido (v3.1 — normativo)
+## QA do modelo enriquecido (v3.2 — normativo)
 
 O enriquecimento é feito por agente; agente alucina e omite. Quatro mecanismos obrigatórios:
 
 1. **Checklist enforced pelo linter.** Todo endpoint de escrita DEVE ter `risk`, `semantics`, `errors`, `constraints` — cada um preenchido **ou** com lacuna registrada. Metadado faltando sem lacuna = lint falha. Métrica do pipeline: % de completude por endpoint (preenchido + lacuna = completo).
-2. **Estabilidade da extração de prosa.** Toda afirmação extraída por LLM (passada 4) roda **≥3× no mesmo input**; só entra como `inferred` o que for estável (mediana). Divergência entre rodadas → lacuna, nunca voto majoritário silencioso.
-3. **Auditoria adversarial.** Um agente **segundo**, sem acesso ao raciocínio do primeiro, ataca o artefato: toda afirmação precisa de `evidence` que ele consegue localizar na fonte citada. Afirmação sem evidência localizável = removida e vira lacuna.
+2. **Estabilidade da extração de prosa — procedimento (v3.2).** Para cada afirmação vinda de prosa: (a) extrair e registrar com a âncora textual; (b) **sem olhar o que escreveu**, re-ler o trecho da fonte e re-escrever a afirmação do zero; (c) confrontar as duas versões; (d) repetir (b)–(c) uma terceira vez. Só entra como `inferred` o que for estável nas 3 versões; o que oscilar → lacuna. Em pipeline multiagente: 3 extrações independentes no mesmo input, mediana.
+3. **Auditoria adversarial — quem dispara (v3.2): o orquestrador, nunca o executor.** O agente principal (ou o pipeline) dispara um segundo agente **sem acesso ao raciocínio do executor**: toda afirmação precisa de `evidence` cuja âncora textual ele consegue localizar na fonte. Afirmação sem evidência localizável = removida e vira lacuna. O executor registra no artefato que a auditoria é pendente externa.
 4. **Revisão amostral contra a fonte.** ~10% dos endpoints (mínimo 3) re-lidos na página raw por humano ou agente independente — mesma régua da Etapa 0.
+
+**Escopo do artefato (v3.2):** modelando um endpoint isolado, o artefato é um único `.md` com a estrutura do ODG embutida (nó + arestas + metadados) — a exigência "fonte única em `odg.yaml` + render" vale para o pipeline em escala, que é onde o YAML e o render existem.
 
 ## O pipeline — 4 passadas de custo crescente
 

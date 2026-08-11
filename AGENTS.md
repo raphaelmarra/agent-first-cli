@@ -4,13 +4,11 @@
 
 Framework executável por agentes que levanta qualquer API raw e produz CLIs agent-first. O produto é o **meta-framework** (metodologia + skill + manual), não os CLIs — ADR 0001. Processo **indutivo**: casos reais primeiro, framework destilado depois — ADR 0002.
 
-## Arquitetura do Núcleo 1
+## Arquitetura (3 núcleos — ADR 0006)
 
-O **Núcleo 1** cobre o caminho da lista raw de endpoints até a entrega, em três etapas:
-
-- **Etapa 0** — inventário de endpoints (multi-fonte reconciliada, provenance + confidence)
-- **Etapa 1** — modelo da API: grafo de dependências (ODG em YAML, fonte única; arestas `consumes`/`produces`/`writes` com `confidence`/`evidence`/`validated`; pipeline 4 passadas; Markdown por domínio é render, nunca editado à mão — ADR 0004) + **metadados enriquecidos por campo e por endpoint** (slots, constraints IDL, erros, risco, defaults inferíveis, proveniência obrigatória — spec v3)
-- **Etapa 2** — orquestração de tarefas de negócio sobre o grafo; export Arazzo
+- **Núcleo 1 — Modelo da API** (`metodologia/nucleo-1/`): da doc raw ao modelo máquina-legível. Etapa 0 = inventário (multi-fonte reconciliada, provenance + confidence); Etapa 1 = grafo ODG (YAML, fonte única; arestas `consumes`/`produces`/`writes`; pipeline 4 passadas; Markdown por domínio é render — ADR 0004) + metadados enriquecidos por campo/endpoint (slots, constraints IDL, erros, risco, defaults inferíveis, proveniência obrigatória — spec v3.1)
+- **Núcleo 2 — Workflow do agente** (`metodologia/nucleo-2/`): tarefas de negócio sobre o modelo (entity resolution, defaults inferidos, HITL por risco, confirmação única); export Arazzo
+- **Núcleo 3 — Construir e testar** (`metodologia/nucleo-3/`): implementa os workflows e valida com cenários isolados (modelo τ-bench)
 
 ## Como aperfeiçoar um núcleo
 
