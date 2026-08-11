@@ -40,3 +40,13 @@
 - `[aprendizado]` Próxima bancada tem que medir escala (5–10 endpoints, consistência + custo marginal + degradação) e/ou consumo pelo N2; thresholds só depois de medir baseline; métricas de processo (auditabilidade) entram na régua.
 
 **Próximo:** desenhar a bancada de escala (5–10 endpoints de um domínio do Tiny) — é ela que decide se o Núcleo 1 como processo formal se justifica.
+
+## 2026-08-11 (noite) — E2E 16 endpoints + A/B: skill v3.3 oficial
+
+- `[marco]` **E2E de verdade:** 1 agente, zero facilitação, 16 endpoints Tiny v2 (dependências do criar pedido) em ~40 min → 16 modelos + GRAFO (61 arestas) + 73 lacunas. Descobertas de negócio críticas: zero-resultados-é-erro (cod 20), erro por registro com status global OK, `idListaPreco` recalcula preços (default de valor_unitario), render `.md` oficial por página. Entrega em `tests/tiny/`.
+- `[sucesso]` **A/B v3.2 vs. v3.3exp (6 patches):** MELHOROU — 6/6 gaps cobertos por instrução, fidelidade 98,4% vs. 98,1% (auditoria cruzada, mesma amostra), cobertura mantida. Merge na skill estável: **v3.3 oficial** (`652421b`).
+- `[descoberta]` Falha nova (input v3.4): extração cross-page incompleta — lacuna declarada onde página irmã respondia. Regra candidata: buscar em todas as fontes congeladas antes de lacunar. Mais 9 gaps no RELATORIO do braço B.
+- `[pendente]` Custo por endpoint segue não medido (autorrelato inválido) — próxima bancada precisa instrumentar tokens.
+- `[pendente]` Post LinkedIn: rascunho aprovado? (Gouve decidir)
+
+**Próximo:** bancada N1→N2 (desenhar `pedido.criar` só com o modelo gerado) ou escala maior (outro domínio/API); v3.4 com regra cross-page quando houver segunda evidência.
