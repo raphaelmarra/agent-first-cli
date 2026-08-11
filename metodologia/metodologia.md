@@ -1,5 +1,7 @@
 # Metodologia replicável — como nasce uma "CLI inteligente"
 
+> **Status: v1 dedutiva (rascunho fundador, 11/08/2026).** Está sendo substituída núcleo a núcleo pelos documentos de `metodologia/nucleos/`, destilados de casos reais. O Passo 3 (mapear dependências) já virou o Núcleo 1 (`nucleos/01-grafo-dependencias.md`); o inventário prévio virou o Núcleo 0. Os passos 4–7 (FSM, DMN, idempotência, JSON de saída) seguem vigentes até o Núcleo 2.
+
 Roteiro fixo para transformar **qualquer endpoint de qualquer API** num comando agent-first, executável por agentes de IA, chegando sempre ao mesmo resultado. São 7 passos, sempre na mesma ordem. A ordem é o método: pular passo = retrabalho.
 
 > A API usada nos exemplos deste documento é o Tiny ERP, mas **nenhum passo depende do Tiny** — troque a API, o roteiro é o mesmo.
