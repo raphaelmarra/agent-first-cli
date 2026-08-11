@@ -23,6 +23,10 @@ Toda melhoria de núcleo segue o mesmo ciclo — nenhuma etapa pode ser pulada:
 5. **Executar isolado** — o agente executor recebe spec + fonte raw, sem respostas no prompt; gabarito derivado da fonte raw por agente **independente**; avaliação blind N≥5, mediana.
 6. **Veredito e registro** — `resultados.md` com MELHOROU/PIOROU/IGUAL/INCONCLUSIVO citando os critérios. Reprovado → postmortem; descoberta → TIL; estrutural → ADR. Spec só se consolida depois de validada na bancada.
 
+## Skill executável
+
+- **`skills/modelar-api-agent-first/`** — a forma executável do Núcleo 1: briefing versionado que o agente executor recebe. A spec em `metodologia/nucleo-1/` é a referência normativa; a skill é o roteiro operacional. Mudança de metodologia = mudança nos dois (spec manda, skill reflete). Toda versão da skill é validada em bancada antes de consolidar.
+
 ## Regras deste projeto
 
 - **Markdown de domínio é artefato gerado.** Editar à mão é proibido; edita-se o `odg.yaml` e re-renderiza.

@@ -1,7 +1,7 @@
 # Núcleo 1 · Etapa 1 — Grafo de dependências (ODG) em escala
 
 > Transformar o inventário (Etapa 0) + a spec/doc num **grafo máquina-legível** de dependências entre endpoints, e renderizar dele os documentos por domínio para agentes.
-> v3 — incorpora o modelo enriquecido (metadados por campo/endpoint, pesquisa de 2026-08-11). v2 incorporou auditoria de escala, ADR 0004 e validação em 3 APIs. Substitui o formato prosa-por-domínio da v1 como fonte da verdade.
+> v3.1 — adiciona QA normativo do enriquecimento (checklist enforced, estabilidade 3×, auditoria adversarial, revisão amostral). v3 — modelo enriquecido (metadados por campo/endpoint, pesquisa de 2026-08-11). v2 — auditoria de escala, ADR 0004 e validação em 3 APIs. Substitui o formato prosa-por-domínio da v1 como fonte da verdade.
 
 ## Princípio central
 
@@ -106,6 +106,15 @@ examples:                         # exemplos REAIS da fonte, nunca placeholders
 | idempotent, errors não documentados | execução real | fase 2 (validação dinâmica) |
 
 Endpoint de escrita **sempre** dispara leitura de prosa (passada 4), mesmo com arestas suficientes — side effects e constraints não aparecem em campo nenhum (achado do piloto: as 3 descobertas mais importantes vieram das notas).
+
+## QA do modelo enriquecido (v3.1 — normativo)
+
+O enriquecimento é feito por agente; agente alucina e omite. Quatro mecanismos obrigatórios:
+
+1. **Checklist enforced pelo linter.** Todo endpoint de escrita DEVE ter `risk`, `semantics`, `errors`, `constraints` — cada um preenchido **ou** com lacuna registrada. Metadado faltando sem lacuna = lint falha. Métrica do pipeline: % de completude por endpoint (preenchido + lacuna = completo).
+2. **Estabilidade da extração de prosa.** Toda afirmação extraída por LLM (passada 4) roda **≥3× no mesmo input**; só entra como `inferred` o que for estável (mediana). Divergência entre rodadas → lacuna, nunca voto majoritário silencioso.
+3. **Auditoria adversarial.** Um agente **segundo**, sem acesso ao raciocínio do primeiro, ataca o artefato: toda afirmação precisa de `evidence` que ele consegue localizar na fonte citada. Afirmação sem evidência localizável = removida e vira lacuna.
+4. **Revisão amostral contra a fonte.** ~10% dos endpoints (mínimo 3) re-lidos na página raw por humano ou agente independente — mesma régua da Etapa 0.
 
 ## O pipeline — 4 passadas de custo crescente
 

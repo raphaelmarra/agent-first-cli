@@ -23,6 +23,7 @@ metodologia/        O método (API-agnóstico)
   pesquisas/        Relatórios brutos dos swarms de pesquisa
   auditorias/       Auditorias de qualidade/escala
 contratos/          Modelo de contrato reutilizável por tarefa de negócio
+skills/             Forma executável da metodologia (briefings versionados para agentes)
 casos/              Aplicações a APIs reais (tiny/, banco-inter/, mercado-livre/)
 tests/bench/        Bancadas de validação com critérios pré-commitados
 ```
