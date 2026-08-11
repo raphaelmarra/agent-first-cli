@@ -1,5 +1,12 @@
 # progress — CLI AGENT-FIRST
 
+## 2026-08-11 (sessão 3, fim) — N2: skill v0.1 criada e testada (INCONCLUSIVO honesto)
+
+- `[marco]` **Skill N2 v0.1** `skills/projetar-workflow-agent-first/SKILL.md` (commit `6728293`): core das 10 frentes acoplado com nomes citados (Helland, Fellegi-Sunter, terraform plan→apply, rustc, MCP, OWASP, Platt, BFCL V4, APIGen, Stripe).
+- `[resultado]` Bancada A/B (`tests/bench/2026-08-11-n2-skill-workflow/`): **candidato 9,5 vs baseline 7,0** nos 10 itens críticos — Δ +2,5 < +3 → **INCONCLUSIVO**. Empate nos itens deriváveis do modelo N1 puro (side effects, idempotência, erros, confirmação única — baseline cobriu por cultura geral de treinamento); skill ganhou nos **arquiteturais** (classificação formal de risco, FSM+`incerto`, formato de erro, ER formal). Mesma lição do postmortem 0001: valor da skill é consistência/escala, não qualidade em caso único.
+- `[descoberta]` Achados p/ v0.2: skill não é auto-contida (manda ler pesquisas — L-WF-0); **nenhum braço inferiu de histórico de pedidos** (pagamento/frete — visão original do Gouve); convergência dos braços nas decisões de risco.
+- `[próximo]` Decidir: v0.2 da skill (auto-contida + histórico) com novo caso de teste, ou seguir para N3 (CLI simulado) usando o artefato do candidato como contrato de referência.
+
 ## 2026-08-11 (sessão 3, fim) — N2: Onda 3 concluída — caso real + bancada desenhada
 
 - `[sucesso]` **Frente I (engenharia reversa, commit `02a0be9`):** workflow `pedido.criar` completo derivado dos 16 modelos reais com fonte por passo (A1–A7 coleta → B1 prévia → B2 confirmação única → B3 pivot → B4 read-after-write → B5 lançamentos). Achados que só o caso real revela: idempotência concreta via `numero_pedido_ecommerce` (rejeição de duplicata documentada); **pivot escreve em 3 recursos** (atualiza cliente por padrão!); erros reais deformam o runtime (cod 20 exige 3º rótulo de outcome; erro por registro com status OK exige parser 2 camadas; cod 30 polissêmico); **R1–R16** requisitos para a spec; só 2 grupos de lacunas do N1 bloqueiam o piloto.
