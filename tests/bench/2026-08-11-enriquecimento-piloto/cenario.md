@@ -10,7 +10,9 @@
 
 ## Candidato
 
-- `casos/tiny/pedido.incluir.enriquecido.md` — mesmo endpoint, artefato novo, com as seções novas: semântica de erros, enums/valores válidos, constraints inter-parâmetro (taxonomia IDL), classificação de risco, classificação de slots (informable/requestable, papel no match, fonte de default inferível), auth, exemplos reais, proveniência por item. **Toda afirmação exige evidência citada da fonte raw; o que a fonte não diz vira lacuna — nunca suposição.**
+**Emenda (2026-08-11, antes de qualquer execução):** o candidato não é um artefato artesanal — é o artefato produzido por **um agente isolado executando a spec enriquecida do Núcleo 1** (`metodologia/nucleo-1/etapa-1-grafo-dependencias.md` v3, seção "O modelo enriquecido"). O agente executor recebe **apenas**: a spec do Núcleo 1 + a fonte raw. Sem prompt ad-hoc, sem as respostas. É a **metodologia** que está sendo testada, não um artefato — é o que valida repetibilidade e escala.
+
+- Saída do executor: `casos/tiny/pedido.incluir.enriquecido.md` — mesmo endpoint, com as seções da spec v3: semântica operacional, erros, enums/valores válidos, constraints inter-parâmetro (taxonomia IDL), classificação de risco, classificação de slots (informable/requestable, papel no match, fonte de default inferível), auth, exemplos reais, proveniência por item. **Toda afirmação exige evidência citada da fonte raw; o que a fonte não diz vira lacuna — nunca suposição.**
 
 ## Mini-GQM
 
