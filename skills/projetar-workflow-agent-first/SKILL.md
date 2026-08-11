@@ -11,9 +11,11 @@ Transformar o **modelo da API** (saída do Núcleo 1: endpoints com slots, match
 
 **Princípio-mãe:** o consumidor final é uma LLM pequena (~0.8B). O workflow carrega o estado para o modelo não precisar lembrar; o erro carrega a correção para o modelo não precisar raciocinar.
 
-**Base normativa (ler antes de executar):** `metodologia/pesquisas/2026-08-11-nucleo2/` — 10 frentes de pesquisa. Cada regra abaixo cita sua fonte; regra marcada `[bancada]` ainda não é norma — aplicar como está, sem variar.
+**Base normativa:** o núcleo operacional está inline nesta skill — ela é auto-contida para execução. Aprofundamento opcional: `metodologia/pesquisas/2026-08-11-nucleo2/` (10 frentes de pesquisa). Cada regra abaixo cita sua fonte; regra marcada `[bancada]` ainda não é norma — aplicar como está, sem variar.
 
 **v0.2 (2026-08-11):** entra a **passada de autonomia** (§1, item 4) — causa-raiz do gap da v0.1: regra existia como vocabulário sem procedimento operacional.
+
+**v0.3 (2026-08-11):** entra o **gate de conclusão** (seção própria) + passada estendida a slots de match — causa-raiz: executor declarava "pronto" sem artefato de prova completo (postmortem 0002).
 
 ## Regras inegociáveis
 
@@ -40,6 +42,8 @@ Um documento por tarefa. Derivar dos modelos do N1, nunca da intuição:
    - (e) **derivação** — valor calculável de outros campos já coletados.
 
    Para cada classe, três perguntas: existe endpoint no modelo? é alcançável com as chaves já resolvidas? retorna o valor? **Pergunta ao humano só é aceita com prova de esgotamento** — cada fonte reprovada com motivo ancorado no modelo. Valor inferido de fonte vai à prévia como sugestão com proveniência, nunca como pergunta. Guidewords de checagem (HAZOP, IEC 61882): *PART OF* — enumerei só parte das fontes? *OTHER THAN* — usei o humano como fonte onde dado existia?
+
+   **A passada cobre também slots de match** (escolha entre candidatos — variação de produto, cliente homônimo): o histórico e o cadastro podem **sugerir o candidato** antes de perguntar. Pergunta de match sem esgotamento provado é falha idêntica à de valor.
 
 ### 2. Máquina de estados
 
@@ -78,10 +82,20 @@ Validado (terraform plan→apply; CloudFormation change sets; GOV.UK check-answe
 - **Log de trajetória JSONL** ("logar rico, render tarde" — Salesforce APIGen): turnos user/assistant/tool separados, flag `train`, campo `outcome` verificável via read-after-write. É o dataset de fine-tuning futuro; loga-se tudo, filtra-se na montagem. PII fica local; dataset é artefato derivado anonimizado (LGPD art. 5º).
 - **Introspecção gerada:** comando `schema` (funciona sem auth/rede — clispec v0.2, `additionalProperties` aberto p/ metadados N1/N2) + SKILL.md da tarefa (precedente: gws `generate-skills`). llms.txt não gerar (97% zero requests — Ahrefs).
 
+## Gate de conclusão (obrigatório)
+
+"Pronto" não se declara — se prova (postmortem 0002). Antes de entregar:
+
+- **Tabela de autonomia completa:** todos os slots da tarefa × as 5 classes de fonte (§1, item 4), cada célula com veredito ancorado ou "n/a" justificado. **Célula vazia ou sem motivo = trabalho não concluído** — inclusive slots de match.
+- **Toda afirmação de esgotamento cita a tabela.** "Não achei" sem a enumeração é falha de método.
+- **Pré-mortem do artefato:** imagine o workflow falhando em produção — liste os 3 motivos mais prováveis e o que os cobre (Klein, HBR 2007: prospective hindsight gera ~30% mais modos de falha).
+- **Verificação adversarial: quem dispara é o orquestrador, nunca você.** Registre no artefato "verificação adversarial: pendente externa". Um segundo agente vai conferir a tabela célula a célula e atacar cada "esgotado".
+
 ## Erros comuns
 
 - **Perguntar o inferível** — `default_source` existe para o agente chegar com confirmação, não com pergunta aberta.
 - **Pergunta sem prova de esgotamento** — toda pergunta ao humano exige a enumeração MECE de fontes reprovadas (§1, item 4); "não achei" sem listar o que tentou é falha de método.
+- **Declarar pronto sem a tabela de autonomia completa** — "terminei" sem evidência é falha de método (postmortem 0002); célula vazia = não concluído.
 - **Retry cego de escrita após timeout** — passa por `incerto` + busca de conteúdo; reenvio direto duplica (ou degrada a erro, quando há unicidade).
 - **Erro em prosa** — o modelo pequeno não extrai correção de texto; estrutura ou HITL.
 - **Gate humano em passo reversível** — banaliza a confirmação; gate é só no pivot.
