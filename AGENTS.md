@@ -6,7 +6,7 @@ Framework executável por agentes que levanta qualquer API raw e produz CLIs age
 
 ## Arquitetura (3 núcleos — ADR 0006)
 
-- **Núcleo 1 — Modelo da API** (`metodologia/nucleo-1/`): da doc raw ao modelo máquina-legível. Etapa 0 = inventário (multi-fonte reconciliada, provenance + confidence); Etapa 1 = grafo ODG (YAML, fonte única; arestas `consumes`/`produces`/`writes`; pipeline 4 passadas; Markdown por domínio é render — ADR 0004) + metadados enriquecidos por campo/endpoint (slots, constraints IDL, erros, risco, defaults inferíveis, proveniência obrigatória — spec v3.1)
+- **Núcleo 1 — Modelo da API** (`metodologia/nucleo-1/`): da doc raw ao modelo máquina-legível. Etapa 0 = inventário (multi-fonte reconciliada, provenance + confidence); Etapa 1 = grafo ODG (YAML, fonte única; arestas `consumes`/`produces`/`writes`; pipeline 4 passadas; Markdown por domínio é render — ADR 0004) + metadados enriquecidos por campo/endpoint (slots, constraints IDL, erros, risco, defaults inferíveis, proveniência obrigatória — spec v3.1). **Estratégia vigente: funcional primeiro, otimizar depois do E2E** — gaps e melhorias no backlog `metodologia/nucleo-1/proximas-etapas.md`
 - **Núcleo 2 — Workflow do agente** (`metodologia/nucleo-2/`): tarefas de negócio sobre o modelo (entity resolution, defaults inferidos, HITL por risco, confirmação única); export Arazzo
 - **Núcleo 3 — Construir e testar** (`metodologia/nucleo-3/`): implementa os workflows e valida com cenários isolados (modelo τ-bench)
 

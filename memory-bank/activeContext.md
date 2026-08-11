@@ -18,16 +18,9 @@
   - E2E braço B (mesmos 16 endpoints, skill experimental): 16 modelos + GRAFO + LACUNAS + RELATORIO.
 - **Ciclo de aperfeiçoamento** documentado em `metodologia/ciclo-aperfeicoamento.md`.
 
-## O que ainda não está otimizado
+## Estratégia: funcional primeiro, otimizar depois
 
-- **Cross-page:** lacunas declaradas onde página irmã respondia (input para v3.4).
-- **9 gaps do braço B** ainda não viraram patch na skill estável.
-- **Custo por endpoint** não instrumentado — autorrelato inválido.
-- **`odg.yaml` real + linter** ainda não existem (só render Markdown).
-- **Pipeline determinístico** pausado no agent-9; código está no working tree, não commitado.
-- **Validação dinâmica** depende de credencial Tiny.
-- **Inventário completo v2:** 129 links da nav vs. 92 do olist-mcp — a reconciliar.
-- **Segunda API** (Meli/Inter) ainda não rodou com a mesma skill sem adaptar passos.
+Decisão do Gouve (2026-08-11): **não otimizar o N1 agora.** Deixar funcional, avançar para N2 e N3, validar um E2E completo (lista raw → CLI agent-first), e só então voltar melhorando cada núcleo. Gaps e melhorias do N1 ficam no backlog versionado: `metodologia/nucleo-1/proximas-etapas.md`. Regra de ouro: gap novo descoberto durante o E2E entra no backlog, não vira desvio de rota — salvo se bloquear o próximo núcleo.
 
 ## Auditoria de estrutura
 
@@ -43,4 +36,4 @@
 
 ## Próximo passo
 
-Decidir o destino dos artefatos fora da estrutura (mover, arquivar ou descartar) antes de abrir a v3.4. Depois: v3.4 (cross-page + 9 gaps) → segunda API → endurecimento (`odg.yaml`, linter, pipeline, custo). Gate de saída do N1 para o N2 continua sendo o teste de prontidão `pedido.criar` desenhado só com o modelo.
+**Rodar a segunda API (Meli ou Inter) com a skill v3.3 sem adaptar passos** — é o critério único para declarar o N1 funcional e abrir o N2. Tudo o mais (v3.4, endurecimento, higiene de pastas) está no backlog em `metodologia/nucleo-1/proximas-etapas.md`, para a fase de otimização pós-E2E.

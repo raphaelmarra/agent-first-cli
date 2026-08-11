@@ -1,5 +1,12 @@
 # progress — CLI AGENT-FIRST
 
+## 2026-08-11 (fim de sessão) — Estratégia: funcional primeiro, otimizar depois
+
+- `[decisão]` Gouve definiu a ordem de ataque: **não otimizar o N1 agora.** Deixar funcional → avançar N2 → N3 → validar E2E completo (lista raw → CLI agent-first) → só então voltar melhorando cada núcleo.
+- `[registro]` Backlog de gaps e melhorias do N1 versionado em `metodologia/nucleo-1/proximas-etapas.md`: cross-page, 9 gaps do braço B, `odg.yaml` + linter, pipeline determinístico, custo instrumentado, validação dinâmica, inventário v2, higiene de pastas.
+- `[regra]` Gap novo durante o E2E entra no backlog, não vira desvio de rota — salvo se bloquear o próximo núcleo.
+- `[próximo]` Segunda API (Meli ou Inter) com a skill v3.3 sem adaptar passos — critério único para declarar o N1 funcional e abrir o N2.
+
 ## 2026-08-11 (noite/fim) — Estado atual consolidado + auditoria de estrutura
 
 - `[marco]` **Núcleo 1 declarado funcional como MVP.** Skill v3.3 provou que sai de links raw e entrega modelos + grafo + lacunas com 98,4% fidelidade e sem alucinação pós-auditoria.
