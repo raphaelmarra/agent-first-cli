@@ -12,16 +12,9 @@ O **Núcleo 1** cobre o caminho da lista raw de endpoints até a entrega, em tr�
 - **Etapa 1** — modelo da API: grafo de dependências (ODG em YAML, fonte única; arestas `consumes`/`produces`/`writes` com `confidence`/`evidence`/`validated`; pipeline 4 passadas; Markdown por domínio é render, nunca editado à mão — ADR 0004) + **metadados enriquecidos por campo e por endpoint** (slots, constraints IDL, erros, risco, defaults inferíveis, proveniência obrigatória — spec v3)
 - **Etapa 2** — orquestração de tarefas de negócio sobre o grafo; export Arazzo
 
-## Como aperfeiçoar um núcleo (ciclo reproduzível)
+## Como aperfeiçoar um núcleo
 
-Toda melhoria de núcleo segue o mesmo ciclo — nenhuma etapa pode ser pulada:
-
-1. **Pesquisar** — swarm de frentes independentes (mercado, academia, engenharia reversa do caso). Achados viram fonte citada, nunca "eu acho".
-2. **Acoplar na spec** — cada achado vira instrução normativa na spec do núcleo (`metodologia/nucleo-1/`): **o que** capturar, **como**, e **quando** (em que passada/fase). Pesquisa que não vira instrução na spec está perdida.
-3. **Versionar a spec** — bump de versão no cabeçalho (v1→v2→v3...) com nota do que entrou.
-4. **Bancada antes de executar** — `tests/bench/AAAA-MM-DD-<cenario>/cenario.md` commitado **antes** de rodar: baseline (o que a versão anterior produz), candidato (**agente isolado executando só a spec nova** + fonte raw — nunca artefato artesanal, é o processo que se testa), questionário fixo, critérios de veredito, pre-mortem.
-5. **Executar isolado** — o agente executor recebe **a skill executável do núcleo** (`skills/`) + fonte raw, sem respostas no prompt; gabarito derivado da fonte raw por agente **independente**; avaliação blind N≥5, mediana.
-6. **Veredito e registro** — `resultados.md` com MELHOROU/PIOROU/IGUAL/INCONCLUSIVO citando os critérios. Reprovado → postmortem; descoberta → TIL; estrutural → ADR. Spec só se consolida depois de validada na bancada.
+Ciclo reproduzível obrigatório (pesquisa → spec → bancada → executor isolado → veredito): `metodologia/ciclo-aperfeicoamento.md`. Nenhuma melhoria de núcleo fora dele.
 
 ## Skill executável
 
