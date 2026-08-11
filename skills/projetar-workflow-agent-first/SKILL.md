@@ -13,6 +13,8 @@ Transformar o **modelo da API** (saída do Núcleo 1: endpoints com slots, match
 
 **Base normativa (ler antes de executar):** `metodologia/pesquisas/2026-08-11-nucleo2/` — 10 frentes de pesquisa. Cada regra abaixo cita sua fonte; regra marcada `[bancada]` ainda não é norma — aplicar como está, sem variar.
 
+**v0.2 (2026-08-11):** entra a **passada de autonomia** (§1, item 4) — causa-raiz do gap da v0.1: regra existia como vocabulário sem procedimento operacional.
+
 ## Regras inegociáveis
 
 - **Estado no workflow, não no contexto do modelo.** Sem isso, modelos ≤1B fazem ~1,4% em tarefas multi-turn (BFCL V4, Qwen3-0.6B). O modelo recebe por turno: estado resumido + o que falta + comandos possíveis. Nunca o histórico inteiro.
@@ -29,6 +31,15 @@ Um documento por tarefa. Derivar dos modelos do N1, nunca da intuição:
 1. **Slots:** o que a tarefa precisa (cliente, itens, pagamento...). Cada slot: resolve por busca (informable), pergunta (requestable) ou infere de `default_source` (histórico/cadastro). **Nunca perguntar em aberto o que é inferível.**
 2. **Passos classificados (Helland × OWASP AISVS):** cada chamada como read-only | reversible | external-reversible | irreversible, e retriable | compensatable | pivot. Risco é por **chamada-com-payload**, não por endpoint: o pivot do Tiny (`incluir-pedido`) atualiza o cadastro do cliente por padrão — side effects se neutralizam por padrão (`atualizar_cliente="N"`) e se declaram na prévia.
 3. **Schema enxuto:** ≤10–30 campos, ≤2 níveis de aninhamento, enums curtos (JSONSchemaBench: 100+ campos degrada; 369 → 0% de validade).
+
+4. **Passada de autonomia (obrigatória antes de aceitar qualquer pergunta ao humano):** para cada slot requestable e cada HITL proposto, enumerar MECE **todas** as classes de fonte candidata:
+   - (a) **busca direta** — endpoint de pesquisa do recurso;
+   - (b) **cadastro e relacionados** — campos do registro já resolvido e seus vinculados;
+   - (c) **histórico de operações anteriores** — registros passados do mesmo recurso/cliente;
+   - (d) **tabelas de domínio** — endpoints de vocab/referência;
+   - (e) **derivação** — valor calculável de outros campos já coletados.
+
+   Para cada classe, três perguntas: existe endpoint no modelo? é alcançável com as chaves já resolvidas? retorna o valor? **Pergunta ao humano só é aceita com prova de esgotamento** — cada fonte reprovada com motivo ancorado no modelo. Valor inferido de fonte vai à prévia como sugestão com proveniência, nunca como pergunta. Guidewords de checagem (HAZOP, IEC 61882): *PART OF* — enumerei só parte das fontes? *OTHER THAN* — usei o humano como fonte onde dado existia?
 
 ### 2. Máquina de estados
 
@@ -70,6 +81,7 @@ Validado (terraform plan→apply; CloudFormation change sets; GOV.UK check-answe
 ## Erros comuns
 
 - **Perguntar o inferível** — `default_source` existe para o agente chegar com confirmação, não com pergunta aberta.
+- **Pergunta sem prova de esgotamento** — toda pergunta ao humano exige a enumeração MECE de fontes reprovadas (§1, item 4); "não achei" sem listar o que tentou é falha de método.
 - **Retry cego de escrita após timeout** — passa por `incerto` + busca de conteúdo; reenvio direto duplica (ou degrada a erro, quando há unicidade).
 - **Erro em prosa** — o modelo pequeno não extrai correção de texto; estrutura ou HITL.
 - **Gate humano em passo reversível** — banaliza a confirmação; gate é só no pivot.
