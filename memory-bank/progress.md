@@ -1,5 +1,11 @@
 # progress — CLI AGENT-FIRST
 
+## 2026-08-11 (fim de sessão 3) — N2 iniciado: pesquisa de 3 frentes concluída
+
+- `[marco]` Gouve deu partida no **Núcleo 2 — Workflow do agente**: de endpoints para tarefas de negócio, com meta explícita — uma **LLM ~0.8B** deve usar o CLI resultante com perfeição.
+- `[sucesso]` Pesquisa swarm 3 frentes (`metodologia/pesquisas/2026-08-11-nucleo2/`): **(A)** estrutura de CLI agent-first — convergência de facto 2026 (clispec v0.2, gws/Google, Arcjet, Algolia), taxonomia de erro MCP em 2 canais, gaps de mercado: `warnings[]` e `next_steps[]` ninguém faz; **(B)** workflow à prova de falhas — taxonomia Helland (retriable/compensatable/**pivot**), ER em 3 bandas (Fellegi-Sunter→MDM), HITL por classe de risco, idempotência emulada no CLI; **(C)** LLM 0.8B — xLAM-1B chama ferramenta bem só no formato treinado, constrained decoding garante sintaxe (não semântica), schema ≤10–30 campos / ≤2 níveis, **modelo pequeno não se autocorrige** (erro deve carregar a correção embutida), contexto é o gargalo real.
+- `[próximo]` Acoplar achados na spec v1 do N2 (`metodologia/nucleo-2/`) — 46 candidatas a instrução normativa nas 3 pesquisas; revisar as `[inferência do pesquisador]`.
+
 ## 2026-08-11 (fim de sessão) — Estratégia: funcional primeiro, otimizar depois
 
 - `[decisão]` Gouve definiu a ordem de ataque: **não otimizar o N1 agora.** Deixar funcional → avançar N2 → N3 → validar E2E completo (lista raw → CLI agent-first) → só então voltar melhorando cada núcleo.

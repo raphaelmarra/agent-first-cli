@@ -1,6 +1,6 @@
 # Núcleo 2 — Workflow do agente (tarefas de negócio)
 
-> **Status: só direção, ainda não especificado (ADR 0006).** Placeholder que dá endereço fixo ao Núcleo 2; a especificação sai do que o Núcleo 1 destilar em casos reais.
+> **Status: pesquisa concluída (2026-08-11), spec v1 em elaboração.** Pesquisa de 3 frentes em `metodologia/pesquisas/2026-08-11-nucleo2/` — (A) estrutura de CLI agent-first, (B) metodologias de workflow à prova de falhas, (C) restrições do consumidor LLM ~0.8B. Este placeholder mantém a direção; a especificação normativa nasce do acoplamento dos achados (ciclo-aperfeicoamento, passo 2).
 
 ## O que é
 
