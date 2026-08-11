@@ -1,28 +1,34 @@
 # activeContext — CLI AGENT-FIRST
 
-**Atualizado:** 2026-08-11 (fim da sessão de fundação + Núcleos 0/1)
+**Atualizado:** 2026-08-11 (sessão 2 — renomeação, modelo enriquecido, primeira bancada do ciclo)
 
 ## Onde estamos
 
-- **Etapa 0 (inventário):** especificada (`metodologia/nucleo-1/etapa-0-inventario.md`) e **validada em 3 APIs reais** — Banco Inter (112 ops, specs baixadas), Tiny v3 (197 ops, swagger.json baixado), Mercado Livre (sem spec; MCP oficial descoberto). Consolidação: `casos/validacao-3-apis.md`.
-- **Etapa 1 (grafo ODG):** especificada (`metodologia/nucleo-1/etapa-1-grafo-dependencias.md`) — schema nó/aresta, tabela de confidence, 4 passadas, linter, render. Piloto artesanal: `casos/tiny/pedido.incluir.odg.md`.
-- **Etapa 2 (orquestração):** só direção (Arazzo como export) — ADR 0004; placeholder em `metodologia/nucleo-1/etapa-2-orquestracao.md`.
-- **Bench pronta:** `tests/bench/2026-08-11-nucleo1-escala/cenario.md` — critérios commitados antes da execução.
-- **2026-08-11 — Renomeação:** os antigos "Núcleos 0/1/2" viraram **Etapas 0/1/2 do Núcleo 1** (Núcleo 1 = da lista raw até a entrega). Specs agora em `metodologia/nucleo-1/`.
+- **Macroestrutura nova:** Núcleo 1 = da lista raw até a entrega, em etapas — Etapa 0 (inventário, validada em 3 APIs), Etapa 1 (modelo da API: grafo ODG + metadados enriquecidos), Etapa 2 (orquestração, crua). ADR 0005 registra a renomeação. Gouve esboçou macro visão futura: N1 conhecimento → N2 workflow → N3 construir/testar — a formalizar quando o N1 fechar.
+- **Etapa 1 evoluiu para "modelo da API" (spec v3.1):** grafo ODG (4 passadas) + metadados enriquecidos por campo (slots, vocab, match_role, default_source) e por endpoint (semântica operacional, erros, constraints IDL, risco, idempotência, auth, exemplos) + QA normativo (checklist enforced, estabilidade, auditoria adversarial, amostragem). Fonte: pesquisa de 2026-08-11 (3 frentes) — TIL em `docs/til/2026-08-11-modelo-api-agent-first.md`.
+- **Skill executável criada:** `skills/modelar-api-agent-first/` — briefing versionado do executor; spec manda, skill reflete. Ciclo de aperfeiçoamento em `metodologia/ciclo-aperfeicoamento.md`.
+- **Primeira bancada do ciclo concluída:** `tests/bench/2026-08-11-enriquecimento-piloto/` — executor isolado rodou só a skill: 98,4% fidelidade à fonte, 18/18 lacunas legítimas, blind 10/10 vs. baseline 7,5/10. **Veredito INCONCLUSIVO** (Δ +25 < +30 commitado; confundidor: doc do Tiny regrediu entre baseline e candidato). 8 achados para a v3.2 no resultados.md.
+- **Pipeline Etapa 1 (escala, Tiny v3):** subagente coder foi pausado pelo Gouve no meio (agent-9, resumível); artefatos parciais não commitados no working tree (`pipeline/`, `tests_pipeline/`, `casos/tiny/odg/`).
 
 ## Próximo passo (ao retomar)
 
-Construir a **Etapa 1 executável**: script das passadas 1–3 (match `$ref`/nome+tipo → naming → embeddings) + linter + render Nunjucks, rodando no Tiny v3 (`casos/tiny/tiny-v3-swagger.json`, 197 endpoints). Critério de sucesso: reproduzir ≥7 das 8 arestas estáticas do piloto artesanal, 0 arestas órfãs, LLM em <5% dos pares.
+Decisão do Gouve entre:
+1. **Destravar o veredito:** skill v3.2 (8 achados) + bancada "mesma fonte, dois métodos" (pipeline novo sobre a doc antiga do Tiny, com as 15 notas) — isola método do confundidor.
+2. **Retomar pipeline de escala** (agent-9) no Tiny v3, agora com a spec v3.1.
+3. **Formalizar macroestrutura** N1/N2/N3 (orquestração sai da Etapa 2 e vira Núcleo 2?) — implica revisar ADR 0005/nomenclatura de novo.
 
 ## Decisões abertas
 
-- "DARAP" — sigla do Gouve? (o conceito existe como inferência produtor–consumidor; se a sigla captura algo a mais, incorporar)
-- Escopo do scraper HTML→spec: núcleo separado (decisão pendente de onde encaixar; Tiny v2 e Meli precisam dele)
+- "DARAP" — sigla do Gouve? (conceito existe como inferência produtor–consumidor)
+- Escopo do scraper HTML→spec: núcleo separado (Tiny v2 e Meli precisam dele)
+- Nome definitivo do que o Núcleo 1 produz ("modelo da API" é o candidato corrente)
+- Template de bancada (`tests/bench/_template/`): destilar agora ou no segundo caso (indutivo)?
 
 ## Fatos que custaram descoberta (não re-descobrir)
 
 - Spec do Banco Inter: `https://developers.inter.co/redocusaurus/<nome>.yaml` (URL escondida, achada via bundle JS)
 - Spec Tiny v3: `https://erp.tiny.com.br/public-api/v3/swagger/swagger.json` (pública)
-- URLs antigas do Tiny v2 (`tiny.com.br/api-docs/api2-*`) estão **404**; doc viva em `api-docs.erp.olist.com/api-v2/*`
+- URLs antigas do Tiny v2 (`tiny.com.br/api-docs/api2-*`) estão **404**; doc viva em `api-docs.erp.olist.com/api-v2/*` (Mintlify — **regrediu: 6 notas, sem numeração; a versão antiga tinha 15 notas numeradas** — baseline do piloto cita notas que não existem mais na fonte atual)
 - Meli: portal BR é SSR (scrapável), global é shell SPA; MCP oficial em `mcp.mercadolibre.com/mcp`
 - Ground truth comunitário Tiny v2: `github.com/mauriciogior/olist-mcp` (92 endpoints — a reverificar)
+- Fonte raw da bancada de enriquecimento preservada em `tests/bench/2026-08-11-enriquecimento-piloto/baseline/fonte-raw.html`

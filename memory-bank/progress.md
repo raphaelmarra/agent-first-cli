@@ -21,3 +21,13 @@
 - `[decisão]` [ADR 0005](../docs/adr/0005-nucleos-viram-etapas-do-nucleo-1.md) registra a decisão e as alternativas rejeitadas.
 
 **Próximo:** Etapa 1 executável (passadas 1–3 + linter + render) rodando no Tiny v3 contra `tests/bench/2026-08-11-nucleo1-escala/cenario.md`.
+
+## 2026-08-11 — Bancada de enriquecimento: skill v3.1 testada de ponta a ponta
+
+- `[marco]` Primeira execução completa do ciclo de aperfeiçoamento (`metodologia/ciclo-aperfeicoamento.md`): pesquisa (3 frentes) → spec v3.1 + skill `modelar-api-agent-first` → bancada com cenario commitado → **agente isolado executando só a skill** → auditoria adversarial → gabarito independente → 10 avaliadores blind → veredito.
+- `[sucesso]` Qualidade do processo: executor isolado produziu artefato com **98,4% de fidelidade à fonte** (125/127 afirmações confirmadas pelo auditor; 2 correções cirúrgicas), **18/18 lacunas legítimas**, zero alucinação pós-auditoria. A disciplina "lacuna, não suposição" sobreviveu a um agente que nunca viu o projeto.
+- `[sucesso]` Score operacional: enriquecido **10/10 (mediana, 5 rodadas)** vs. baseline **7,5/10** — ganho concentra-se em semântica de erros e idempotência, exatamente onde a pesquisa previu.
+- `[fracasso parcial]` Veredito **INCONCLUSIVO**: Δ +25 p.p. < threshold commitado de +30 p.p. Causa: threshold calibrado assumindo mesma fonte nos dois braços, mas a **doc do Tiny regrediu** (página nova perdeu as notas numeradas) — confundidor que corta nos dois sentidos. Detalhes e 3 bancadas de destrave em `tests/bench/2026-08-11-enriquecimento-piloto/resultados.md`.
+- `[descoberta]` 8 achados do executor para a skill v3.2 (estabilidade 3× não operacionalizável, falta "unknown" em match_role, quem dispara auditoria, citação "nota N" frágil, etc.) — listados no resultados.md.
+
+**Próximo:** decidir — skill v3.2 com os 8 achados + bancada "mesma fonte, dois métodos" (pipeline novo sobre a doc antiga) para destravar o veredito; ou retomar pipeline Etapa 1 (agent-9 pausado).
