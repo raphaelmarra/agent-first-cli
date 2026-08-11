@@ -31,3 +31,12 @@
 - `[descoberta]` 8 achados do executor para a skill v3.2 (estabilidade 3× não operacionalizável, falta "unknown" em match_role, quem dispara auditoria, citação "nota N" frágil, etc.) — listados no resultados.md.
 
 **Próximo:** decidir — skill v3.2 com os 8 achados + bancada "mesma fonte, dois métodos" (pipeline novo sobre a doc antiga) para destravar o veredito; ou retomar pipeline Etapa 1 (agent-9 pausado).
+
+## 2026-08-11 (tarde) — Macroestrutura 3 núcleos + bancada mesma-fonte: hipótese reprovada no caso feliz
+
+- `[decisão]` [ADR 0006](../docs/adr/0006-macroestrutura-3-nucleos.md) formaliza a macroestrutura do Gouve (supersedes ADR 0005, que durou um dia): **N1 Modelo da API → N2 Workflow do agente → N3 Construir e testar**. Etapa 2 saiu de `nucleo-1/` e virou `nucleo-2/orquestracao-workflows.md`; N3 nasceu placeholder.
+- `[sucesso]` Spec/skill **v3.2** — 8 achados do executor incorporados (âncora textual, slot "data", match_role "unknown", procedimento de estabilidade, auditoria disparada pelo orquestrador, etc.).
+- `[fracasso]` **Hipótese reprovada no caso feliz:** bancada mesma-fonte (`tests/bench/2026-08-11-mesma-fonte-dois-metodos/`) — com skill 10/10 vs. **sem skill 9,5/10** (Δ +0,5 < +2 commitado). LLM forte documenta bem 1 endpoint sem metodologia. [Postmortem 0001](../docs/postmortems/0001-skill-single-endpoint.md): o valor da skill não está em qualidade single-endpoint — está em escala, auditabilidade e insumo estruturado pro N2.
+- `[aprendizado]` Próxima bancada tem que medir escala (5–10 endpoints, consistência + custo marginal + degradação) e/ou consumo pelo N2; thresholds só depois de medir baseline; métricas de processo (auditabilidade) entram na régua.
+
+**Próximo:** desenhar a bancada de escala (5–10 endpoints de um domínio do Tiny) — é ela que decide se o Núcleo 1 como processo formal se justifica.
