@@ -1,5 +1,18 @@
 # progress — CLI AGENT-FIRST
 
+## 2026-08-11 (noite/fim) — Estado atual consolidado + auditoria de estrutura
+
+- `[marco]` **Núcleo 1 declarado funcional como MVP.** Skill v3.3 provou que sai de links raw e entrega modelos + grafo + lacunas com 98,4% fidelidade e sem alucinação pós-auditoria.
+- `[decisão]` Estado atual registrado em `memory-bank/activeContext.md`: **N1 funcional, mas não otimizado/generalizado.**
+- `[auditoria]` Estrutura de pastas revisada. Artefatos bem colocados: `memory-bank/`, `AGENTS.md`, `docs/`, `metodologia/`, `skills/`, `tests/bench/`, `tests/tiny/`, `tests/tiny-b/`, `casos/`.
+- `[pendente]` Artefatos fora da estrutura identificados e **não movidos** (aguardando decisão do Gouve):
+  - `pipeline/` — código do pipeline Etapa 1 na raiz;
+  - `tests_pipeline/` — testes do pipeline na raiz;
+  - `casos/tiny/odg/` — ODG gerado pelo pipeline pausado (agent-9);
+  - `contratos/` — diretório vazio desde a fundação;
+  - `metodologia/nucleo-1/etapa-1-ingestao-documentacao.v1.md` — slug fora do padrão.
+- `[próximo]` Decidir destino dos artefatos fora da estrutura; depois v3.4 (cross-page + 9 gaps) → segunda API → endurecimento.
+
 ## 2026-08-11 — Sessão de fundação + Núcleos 0 e 1
 
 - `[marco]` Projeto fundado: meta-framework que levanta APIs e produz CLIs agent-first (ADRs [0001](../docs/adr/0001-framework-que-constroi-clis.md)–[0003](../docs/adr/0003-padroes-como-mapa-cognitivo.md)).
