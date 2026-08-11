@@ -1,7 +1,7 @@
 # Núcleo 1 · Etapa 1 — Grafo de dependências (ODG) em escala
 
 > Transformar o inventário (Etapa 0) + a spec/doc num **grafo máquina-legível** de dependências entre endpoints, e renderizar dele os documentos por domínio para agentes.
-> v3.2 — incorpora os 8 achados da bancada de enriquecimento (citação por âncora textual, slot "data", match_role "unknown", procedimento de estabilidade, quem dispara a auditoria, proveniência por tabela, arestas externas, escopo do artefato). v3.1 — QA normativo do enriquecimento. v3 — modelo enriquecido (metadados por campo/endpoint, pesquisa de 2026-08-11). v2 — auditoria de escala, ADR 0004 e validação em 3 APIs. Substitui o formato prosa-por-domínio da v1 como fonte da verdade.
+> v3.3 — merge da experimental validada na bancada A/B: probe `.md` oficial + cobertura de llms.txt (Etapa 0), IDL `AtLeastOne`, lacunas `divergencia-intra-fonte`/`tabela-indocumentada`, estabilidade solo com distância de contexto. v3.2 — 8 achados da bancada de enriquecimento. v3.1 — QA normativo. v3 — modelo enriquecido (pesquisa 2026-08-11). v2 — auditoria de escala, ADR 0004, validação em 3 APIs. Substitui o formato prosa-por-domínio da v1.
 
 ## Princípio central
 
@@ -91,8 +91,8 @@ errors:                           # semântica de erro: steering do agente (Stri
   - status: "retorno.status = Erro"
     condition: "produto não localizado"
     action: "pesquisar produto antes (nota 8)"
-constraints:                      # inter-parâmetro, taxonomia IDL (RESTest)
-  - type: Requires                # Requires | OnlyOne | AllOrNone | ZeroOrOne | relational
+constraints:                      # inter-parâmetro, taxonomia IDL (RESTest + extensão v3.3)
+  - type: Requires                # Requires | OnlyOne | AllOrNone | ZeroOrOne | AtLeastOne (≥1 do grupo obrigatório) | relational
     fields: [id_ecommerce, numero_pedido_ecommerce]
     evidence: "nota 10"
 examples:                         # exemplos REAIS da fonte, nunca placeholders
@@ -116,11 +116,15 @@ Endpoint de escrita **sempre** dispara leitura de prosa (passada 4), mesmo com a
 O enriquecimento é feito por agente; agente alucina e omite. Quatro mecanismos obrigatórios:
 
 1. **Checklist enforced pelo linter.** Todo endpoint de escrita DEVE ter `risk`, `semantics`, `errors`, `constraints` — cada um preenchido **ou** com lacuna registrada. Metadado faltando sem lacuna = lint falha. Métrica do pipeline: % de completude por endpoint (preenchido + lacuna = completo).
-2. **Estabilidade da extração de prosa — procedimento (v3.2).** Para cada afirmação vinda de prosa: (a) extrair e registrar com a âncora textual; (b) **sem olhar o que escreveu**, re-ler o trecho da fonte e re-escrever a afirmação do zero; (c) confrontar as duas versões; (d) repetir (b)–(c) uma terceira vez. Só entra como `inferred` o que for estável nas 3 versões; o que oscilar → lacuna. Em pipeline multiagente: 3 extrações independentes no mesmo input, mediana.
+2. **Estabilidade da extração de prosa — procedimento (v3.2, variante solo v3.3).** Para cada afirmação vinda de prosa: (a) extrair e registrar com a âncora textual; (b) **sem olhar o que escreveu**, re-ler o trecho da fonte e re-escrever a afirmação do zero; (c) confrontar as duas versões; (d) repetir (b)–(c) uma terceira vez. Só entra como `inferred` o que for estável nas 3 versões; o que oscilar → lacuna. Em pipeline multiagente: 3 extrações independentes no mesmo input, mediana. **Executor solo (1 agente):** estabilidade com **distância de contexto** — extrair as afirmações de prosa de todos os endpoints primeiro (com âncoras); só depois re-derivar cada uma re-lendo **a âncora na fonte congelada**, nunca o próprio modelo; divergência → lacuna (validado na bancada A/B: 100% localizáveis, 0 oscilações).
 3. **Auditoria adversarial — quem dispara (v3.2): o orquestrador, nunca o executor.** O agente principal (ou o pipeline) dispara um segundo agente **sem acesso ao raciocínio do executor**: toda afirmação precisa de `evidence` cuja âncora textual ele consegue localizar na fonte. Afirmação sem evidência localizável = removida e vira lacuna. O executor registra no artefato que a auditoria é pendente externa.
 4. **Revisão amostral contra a fonte.** ~10% dos endpoints (mínimo 3) re-lidos na página raw por humano ou agente independente — mesma régua da Etapa 0.
 
 **Escopo do artefato (v3.2):** modelando um endpoint isolado, o artefato é um único `.md` com a estrutura do ODG embutida (nó + arestas + metadados) — a exigência "fonte única em `odg.yaml` + render" vale para o pipeline em escala, que é onde o YAML e o render existem.
+
+**Classificações de lacuna (v3.3 — normativo):**
+- `divergencia-intra-fonte` — valores de vocab ou tamanhos de campo divergentes **entre páginas da mesma fonte** (ex.: `situacao` com 3+ grafias; incluir vs obter). Registrar com as variantes e a âncora de cada página; nunca escolher uma variante silenciosamente.
+- `tabela-indocumentada` — o endpoint da tabela de domínio existe mas não tem schema de retorno documentado; o vocab vira lacuna desta classe e o endpoint da tabela entra como candidato a validação dinâmica (a chamada real revela o enum). **Antes de declarar esta lacuna, buscar o dado em TODAS as fontes congeladas** — vocab documentado numa página irmã (ex.: notas do `obter`) não é lacuna (falha encontrada na bancada A/B).
 
 ## O pipeline — 4 passadas de custo crescente
 

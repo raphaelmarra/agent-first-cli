@@ -25,6 +25,8 @@ Classificar cada fonte por **facetas** (não tipo único — portais reais são 
 | Faceta | Probe |
 |---|---|
 | Spec baixável? | Tentar `/openapi.yaml`, `/openapi.json`, `/swagger.json`, `/api-docs`; inspecionar bundle JS do portal (Inter: spec escondida em `redocusaurus/*.yaml`, só aparece revertendo o bundle); Swagger UI → achar a URL do JSON por trás |
+| Render markdown oficial por página? | Tentar `<url>.md` (convenção Mintlify e afins). Se existir, vira a base de extração; o HTML congelado segue como fonte de auditoria — raspar HTML sem tentar o `.md` é desperdício (achado e2e 2026-08-11) |
+| `llms.txt` cobre o alvo? | `llms.txt` pode ser **parcial** (ex.: só a versão nova da API). Conferir se os endpoints alvo estão no índice; alvo fora → descartar como superfície e registrar a cobertura encontrada |
 | HTML com conteúdo ou shell SPA? | Baixar a página: tem conteúdo no HTML (SSR, scrapável) ou shell vazio (SPA, exige render/parse de bundle)? **Scraper cego falha em silêncio** |
 | HTML solto estruturado? | Páginas regulares (bloco endpoint + tabela de params + exemplos) → scraping determinístico antes de LLM |
 | Doc exige login? | Registrar como lacuna de acesso |
