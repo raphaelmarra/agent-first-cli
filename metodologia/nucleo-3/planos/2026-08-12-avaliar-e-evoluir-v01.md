@@ -21,7 +21,7 @@
 
 ---
 
-### Tarefa 1: Congelar a entrega bruta do executor
+### Task 1: Congelar a entrega bruta do executor
 
 **Arquivos:**
 
@@ -44,7 +44,7 @@ rtk git add -- cli tests/bench/2026-08-12-n3-v01-cli-tiny/entrega-executor.yaml
 rtk git commit -m "test(bench): congela entrega bruta do executor N3 v0.1"
 ```
 
-### Tarefa 2: Materializar a cadeia de custódia da avaliação
+### Task 2: Materializar a cadeia de custódia da avaliação
 
 **Arquivos:**
 
@@ -70,7 +70,7 @@ rtk git add -- tests/bench/2026-08-12-n3-v01-cli-tiny
 rtk git commit -m "test(bench): fixa cadeia de custodia da avaliacao N3 v0.1"
 ```
 
-### Tarefa 3: Autor independente cria a suíte de conformidade
+### Task 3: Autor independente cria a suíte de conformidade
 
 **Papel:** subagente novo, contexto limpo, autor de suíte.
 
@@ -99,7 +99,7 @@ rtk git commit -m "test(bench): fixa cadeia de custodia da avaliacao N3 v0.1"
 - [ ] Proibir importação de módulos sob `cli/` nos testes da suíte; interação apenas pela interface do processo e estado observável do mock.
 - [ ] Encerrar o subagente após a entrega, sem pedir correções baseadas no candidato.
 
-### Tarefa 4: Revisar e congelar a suíte sem executar o candidato
+### Task 4: Revisar e congelar a suíte sem executar o candidato
 
 **Arquivos:**
 
@@ -120,7 +120,7 @@ rtk git add -- tests/bench/2026-08-12-n3-v01-cli-tiny/suite tests/bench/2026-08-
 rtk git commit -m "test(bench): adiciona suite independente do N3 v0.1"
 ```
 
-### Tarefa 5: Executar a avaliação limpa do candidato congelado
+### Task 5: Executar a avaliação limpa do candidato congelado
 
 **Arquivos:**
 
@@ -143,7 +143,7 @@ rtk git add -- tests/bench/2026-08-12-n3-v01-cli-tiny/runs tests/bench/2026-08-1
 rtk git commit -m "test(bench): registra execucao independente do N3 v0.1"
 ```
 
-### Tarefa 6: Emitir o veredito e confirmar gaps
+### Task 6: Emitir o veredito e confirmar gaps
 
 **Arquivos:**
 
@@ -161,7 +161,7 @@ rtk git commit -m "test(bench): registra execucao independente do N3 v0.1"
 - [ ] Registrar falsos positivos e divergências da suíte separadamente.
 - [ ] Commitar veredito e reproduções mínimas.
 
-### Tarefa 7: Investigar causalmente cada gap confirmado
+### Task 7: Investigar causalmente cada gap confirmado
 
 **Papel:** um subagente investigador novo por gap; gaps independentes podem rodar em paralelo somente nesta tarefa.
 
@@ -180,7 +180,7 @@ rtk git commit -m "test(bench): registra execucao independente do N3 v0.1"
 - [ ] Fazer revisão cruzada independente das RCAs antes de aceitar causas.
 - [ ] Commitar RCAs e decisões sem alterar spec, skill ou candidato.
 
-### Tarefa 8: Aplicar correção trivial ou pesquisar correção não trivial
+### Task 8: Aplicar correção trivial ou pesquisar correção não trivial
 
 **Arquivos:**
 
@@ -197,7 +197,7 @@ rtk git commit -m "test(bench): registra execucao independente do N3 v0.1"
 - [ ] Formular uma hipótese com mecanismo, métrica de ganho material e regressões proibidas.
 - [ ] Se o dono não for N3, atualizar o backlog/núcleo correto e não fabricar uma versão N3.
 
-### Tarefa 9: Versionar spec e skill candidatas
+### Task 9: Versionar spec e skill candidatas
 
 **Skills obrigatórias se uma skill N3 for criada ou alterada:** `skill-creator` e `writing-skills`.
 
@@ -216,7 +216,7 @@ rtk git commit -m "test(bench): registra execucao independente do N3 v0.1"
 - [ ] Auditar coerência, coesão, links e rastreabilidade.
 - [ ] Commitar a candidata sem promovê-la a oficial.
 
-### Tarefa 10: Rodar a bancada comparativa e decidir promoção
+### Task 10: Rodar a bancada comparativa e decidir promoção
 
 **Arquivos:**
 
