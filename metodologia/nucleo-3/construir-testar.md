@@ -4,7 +4,7 @@
 
 > **Ciclo evolutivo oficial:** `ciclo-evolutivo-rastreavel.md` define a cadeia execução → gap confirmado → causa raiz → pesquisa → versão candidata → nova bancada, com versionamento e rastreabilidade obrigatórios (ADR 0009).
 
-> **Plano ativo:** `planos/2026-08-12-avaliar-e-evoluir-v01.md` — avaliação independente do N3 v0.1 sobre `criar-pedido` e evolução condicionada aos gaps confirmados.
+> **Plano ativo:** `planos/2026-08-12-replicar-v01-kiss.md` — duas réplicas sequenciais e isoladas do benchmark N3 v0.1 sobre `criar-pedido`. O plano anterior de infraestrutura IV&V foi preservado como superseded.
 
 ## O que é
 

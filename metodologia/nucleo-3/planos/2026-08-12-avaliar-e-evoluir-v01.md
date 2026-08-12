@@ -1,5 +1,7 @@
 # Avaliação e evolução causal do N3 v0.1 — plano de implementação
 
+> **Status:** superseded em 2026-08-12 por `2026-08-12-replicar-v01-kiss.md`. O plano tentou materializar infraestrutura de IV&V antes de repetir o experimento básico. Preservado como histórico; não executar.
+
 > **Para agentes executores:** SUB-SKILL OBRIGATÓRIA: usar `subagent-driven-development`. Cada papel isolado recebe somente os inputs declarados na tarefa. O coordenador revisa artefatos e evidências entre tarefas.
 
 **Objetivo:** Avaliar de forma independente a implementação `criar-pedido` produzida pelo N3 v0.1, confirmar e investigar seus gaps e, somente se a evidência exigir, produzir e testar uma versão candidata do N3.
