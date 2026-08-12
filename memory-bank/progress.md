@@ -1,5 +1,12 @@
 # progress — CLI AGENT-FIRST
 
+## 2026-08-11 (sessão 3, noite 2) — N2: skill v0.3 reescrita e validada (11,5/12 blind)
+
+- `[sucesso]` **Skill v0.3** (commit `5e8ff95`): reescrita em óticas — passada 0 (escopo/inventário), 1 (criação), 2 (auditoria mecânica + completude de warnings), 3 (estresse adversarial), 4 (coerência) + gate externo; autonomia cobre slots de match; histórico por blocking-key; saída em YAML (fonte única).
+- `[resultado]` **Bancada mesmo briefing (`tests/bench/2026-08-11-n2-v03-mesmo-briefing/`): MELHOROU — 11,5/12 blind.** 10,0/10 nos itens originais (teto mantido), **item 11 (variação/frete do histórico) FECHOU**, item 12 (completude warnings) parcial — 3 lacunas escaparam da varredura (L-INC-2, L-OBP-2, L-OBPR-1). Série blind: baseline 6,0 → v0.1 9,0 → v0.2 10,0 → v0.3 11,5/12.
+- `[fracasso de forma]` Contrato YAML não parseia (linha 285, scalar não citado) — passada 2 não incluía gate de parse/lint → input v0.3.1.
+- `[próximo]` v0.3.1 (gate de parse) + N3 (CLI simulado usando o contrato) ou segunda API do N1.
+
 ## 2026-08-11 (sessão 3, noite) — N2: gaps de formato fechados (contrato YAML + inventário + auditoria)
 
 - `[marco]` **Contrato da tarefa em YAML v0.1** (`metodologia/nucleo-2/formato/`, commit `386ff0c`): workflow criar-pedido destilado da prosa para YAML canônico (~720 linhas, 21 chaves) — slots com fontes esgotadas, Helland×OWASP, FSM, ER, mapa de erros com `retentar_com`, lacunas tipadas inline. **Nada normativo se perdeu**; perdas são renderizáveis. `envelope.schema.json` normativo (4 ramos).
