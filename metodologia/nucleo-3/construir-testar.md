@@ -1,6 +1,6 @@
 # Núcleo 3 — Construir e testar
 
-> **Status: base teórica consolidada, spec ainda não escrita (2026-08-12).** O estudo abaixo é o insumo normativo da especificação; a spec do N3 só se consolida após bancada (`metodologia/ciclo-aperfeicoamento.md`).
+> **Status: spec v0.1 oficial em `metodologia/nucleo-3/spec/` (2026-08-12); piloto de implementação em andamento (`tests/bench/2026-08-12-n3-v01-cli-tiny/`).** Consolidação final após o veredito da bancada (`metodologia/ciclo-aperfeicoamento.md`).
 
 ## O que é
 
