@@ -65,3 +65,7 @@ Pipeline análogo ao N1 (templates Nunjucks, ADR 0004):
 - **`padrao_mensagem` do mapa de erros é regex informal em string** — formalizar a gramática de match (cod 30 polissêmico) é trabalho do N3.
 - **Thresholds de ER continuam `[bancada]`** (piso ~30 rótulos, Platt scaling) — o YAML carrega `calibracao.status: bancada`, sem número mágico, fiel ao artefato.
 - **Verificação adversarial: pendente externa** (skill, gate de conclusão) — registrada no próprio YAML.
+
+## 6. Envelope v0.2 (2026-08-12, estudo N3)
+
+Reconciliação do `envelope.schema.json` com os gaps verificados na `matriz-insumos.md` (pesquisas/2026-08-12-nucleo3): outcome `dry_run` (L-D-2), `x-kind-table` normativa kind→exit_code/retryable na raiz (G-E-8 — a referência "pesquisa D §2" virou tabela incorporada), `plano` extraído como `$defs/plano` compartilhado entre `previa` e `dry_run` com `plano_hash` obrigatório (G-E-5 — fingerprint: SHA-256 do plano serializado canonicamente), regra de geração da `chave_idempotencia` (G-E-10 — `WF-<16 hex>`, uma por run, persistida, reutilizada só em retentativas do mesmo run) e `next_steps[].papel` invocavel|descritivo (G-E-12 — downgrade declarado quando o alvo não tem contrato próprio). Causa-raiz da divergência contrato-v031↔schema (D6: a bancada não leu o schema) é atacada no lado do produtor pela skill v0.3.3 (gate de conformidade obrigatório). Contratos antigos não são editados — são evidência datada.

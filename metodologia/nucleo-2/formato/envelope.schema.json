@@ -1,14 +1,31 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cli-agent-first.local/schemas/n2/envelope.schema.json",
-  "title": "Envelope de saída N2 (normativo) — v0.1",
-  "description": "Formato NORMATIVO dos envelopes de saída dos workflows do Núcleo 2. Hoje só existiam exemplos em prosa (workflow-pedido-criar.md §4, §5). Bases: SKILL projetar-workflow-agent-first §4 (2 canais modelo MCP, quíntupla codigo/campo/esperado/recebido/sugestao, retentar_com com aplicabilidade — precedente rustc MachineApplicable); pesquisa D (clispec envelope + AIP-193 'máquina não parseia mensagem' + Stripe códigos estáveis só-aditivos); pesquisa F (não cobre erro — domínio do contrato interno). Regras: (1) `codigo` é o contrato, `message` é opaca e livre para mudar; (2) tudo interpolado na mensagem DEVE estar em campo estruturado (AIP-193); (3) contrato só-aditivo: códigos nunca mudam de significado, campos novos sempre opcionais; (4) consumidor tolera código desconhecido.",
+  "title": "Envelope de saída N2 (normativo) — v0.2",
+  "description": "Formato NORMATIVO dos envelopes de saída dos workflows do Núcleo 2. Hoje só existiam exemplos em prosa (workflow-pedido-criar.md §4, §5). Bases: SKILL projetar-workflow-agent-first §4 (2 canais modelo MCP, quíntupla codigo/campo/esperado/recebido/sugestao, retentar_com com aplicabilidade — precedente rustc MachineApplicable); pesquisa D (clispec envelope + AIP-193 'máquina não parseia mensagem' + Stripe códigos estáveis só-aditivos); pesquisa F (não cobre erro — domínio do contrato interno). Regras: (1) `codigo` é o contrato, `message` é opaca e livre para mudar; (2) tudo interpolado na mensagem DEVE estar em campo estruturado (AIP-193); (3) contrato só-aditivo: códigos nunca mudam de significado, campos novos sempre opcionais; (4) consumidor tolera código desconhecido. v0.2 (2026-08-12, estudo N3): outcome dry_run (L-D-2), x-kind-table normativa kind→exit_code/retryable (G-E-8), plano extraído com plano_hash obrigatório (G-E-5), regra de geração da chave_idempotencia (G-E-10), next_steps com papel invocavel|descritivo (G-E-12).",
   "oneOf": [
     { "$ref": "#/$defs/sucesso" },
     { "$ref": "#/$defs/erro_negocio" },
     { "$ref": "#/$defs/erro_protocolo" },
-    { "$ref": "#/$defs/previa" }
+    { "$ref": "#/$defs/previa" },
+    { "$ref": "#/$defs/dry_run" }
   ],
+  "x-kind-table": {
+    "description": "Tabela NORMATIVA kind → exit_code/retryable (G-E-8; pesquisa D 2026-08-11 §2.2, clispec). Quem decide retry é o CLI por esta tabela, nunca o modelo. Só-aditiva: kinds novos entram com código novo; códigos existentes nunca mudam de significado nem de número. Outcomes ok/previa/dry_run saem no stdout com exit 0 e NÃO emitem envelope de erro; envelopes de erro saem em uma linha JSON na última linha do stderr com o exit code do kind.",
+    "kinds": [
+      { "kind": "internal", "exit_code": 1, "retryable": false, "description": "Falha interna do CLI/runner." },
+      { "kind": "usage", "exit_code": 2, "retryable": false, "description": "Parse de argumentos, comando/flag inválida — a chamada não aconteceu (canal 1)." },
+      { "kind": "auth", "exit_code": 3, "retryable": false, "description": "Autenticação/credencial ausente ou inválida." },
+      { "kind": "not_found", "exit_code": 4, "retryable": false, "description": "Recurso inexistente." },
+      { "kind": "timeout", "exit_code": 5, "retryable": true, "description": "Timeout de transporte. Retry cego só em read-only; escrita → estado `incerto` (busca de conteúdo antes de reenviar)." },
+      { "kind": "rate_limit", "exit_code": 6, "retryable": true, "description": "429; Retry-After do servidor vence a política local de backoff." },
+      { "kind": "conflict", "exit_code": 7, "retryable": false, "description": "Mesmo recurso com config divergente — nunca sobrescrever nem ignorar silenciosamente." },
+      { "kind": "confirmation_required", "exit_code": 8, "retryable": false, "description": "Exigiria confirmação sem TTY disponível; hint nomeia a flag de bypass (ex.: --yes). Agente que retenta sem a flag bate num muro, não num gatilho." },
+      { "kind": "unavailable", "exit_code": 9, "retryable": true, "description": "5xx/DNS/rede; backoff exponencial com jitter." },
+      { "kind": "parse", "exit_code": 10, "retryable": false, "description": "Resposta da API fora do envelope esperado." },
+      { "kind": "validation", "exit_code": 11, "retryable": false, "description": "Erro de negócio de validação (canal 2) — chega ao modelo como resultado estruturado informativo, com retentar_com quando houver." }
+    ]
+  },
   "$defs": {
 
     "sucesso": {
@@ -57,6 +74,11 @@
             "properties": {
               "comando": { "type": "string", "description": "Nome do comando invocável (ex.: lancar-estoque, obter-pedido)." },
               "args": { "type": "object", "additionalProperties": true, "description": "Argumentos prontos (ex.: { id: 123 })." },
+              "papel": {
+                "type": "string",
+                "enum": ["invocavel", "descritivo"],
+                "description": "G-E-12: 'invocavel' só quando o alvo tem contrato N2 próprio (executável de fato); 'descritivo' = downgrade declarado quando o alvo não tem contrato — orienta o próximo passo mas não executa. Ausente equivale a 'descritivo'."
+              },
               "exige_hitl": { "type": "boolean", "description": "true quando o passo é pivot próprio com gate humano (Helland). next_steps de escrita SEMPRE true." },
               "caveat": { "type": "string", "description": "Ressalva ancorada (ex.: 'idempotência desconhecida (L-LES-3)'). Obrigatório quando exige_hitl=true." }
             },
@@ -81,7 +103,7 @@
         },
         "kind": {
           "type": "string",
-          "description": "Kind clispec com exit_code/retryable declarados (pesquisa D §2).",
+          "description": "Kind clispec; exit_code/retryable normativos na x-kind-table (raiz do schema).",
           "enum": ["auth", "not_found", "validation", "conflict", "timeout", "rate_limit", "confirmation_required", "internal"]
         },
         "message": {
@@ -133,7 +155,7 @@
             "kind": {
               "type": "string",
               "enum": ["auth", "timeout", "rate_limit", "unavailable", "parse", "usage", "internal"],
-              "description": "Conjunto finito declarado (clispec v0.2); consumidor faz branch sem parsear mensagem."
+              "description": "Conjunto finito declarado (clispec v0.2); exit_code/retryable normativos na x-kind-table (raiz do schema). Consumidor faz branch sem parsear mensagem."
             },
             "message": { "type": "string", "description": "Descrição legível; opaca para máquina." },
             "hint": { "type": "string", "description": "Remediação acionável (ex.: retry com backoff; Retry-After do servidor vence política local)." },
@@ -143,76 +165,86 @@
       }
     },
 
+    "plano": {
+      "type": "object",
+      "description": "O plano completo de escrita (todos os pivots cobertos pelo gate único de uma vez). Shape compartilhado por previa e dry_run.",
+      "required": ["pivots", "side_effects_neutralizados", "plano_hash"],
+      "additionalProperties": true,
+      "properties": {
+        "plano_hash": {
+          "type": "string",
+          "description": "Fingerprint da prévia (G-E-5): SHA-256 hex do plano serializado canonicamente (chaves ordenadas, sem este campo). A aprovação ('confirmar') só vale para o hash emitido; qualquer mudança de slot/contexto invalida e exige re-emissão (terraform recusa plan stale). Quem calcula e compara é o runtime — nunca o modelo."
+        },
+        "pivots": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["passo", "endpoint", "resumo"],
+            "additionalProperties": true,
+            "properties": {
+              "passo": { "type": "string", "description": "Id do passo no contrato (ex.: P8)." },
+              "endpoint": { "type": "string" },
+              "resumo": { "type": "string", "description": "O que será escrito, em uma linha." },
+              "payload": { "type": "object", "additionalProperties": true, "description": "Payload efetivo a enviar (schema enxuto do contrato)." }
+            }
+          }
+        },
+        "matches": {
+          "type": "array",
+          "description": "Evidências de entity resolution por slot de match: candidato + evidências concordantes/discordantes + alternativos descartados.",
+          "items": {
+            "type": "object",
+            "required": ["slot", "candidato"],
+            "additionalProperties": true,
+            "properties": {
+              "slot": { "type": "string" },
+              "candidato": { "type": "object", "additionalProperties": true },
+              "evidencias_concordantes": { "type": "array", "items": { "type": "string" } },
+              "evidencias_discordantes": { "type": "array", "items": { "type": "string" } },
+              "alternativos": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+            }
+          }
+        },
+        "inferidos": {
+          "type": "array",
+          "description": "Valores inferidos declarados COM proveniência (nunca como fato silencioso).",
+          "items": {
+            "type": "object",
+            "required": ["campo", "valor", "proveniencia"],
+            "additionalProperties": false,
+            "properties": {
+              "campo": { "type": "string" },
+              "valor": {},
+              "proveniencia": { "type": "string", "description": "Ex.: 'sugerido da lista Varejo do cliente [L-INC-4 — inferido]'." }
+            }
+          }
+        },
+        "side_effects_neutralizados": {
+          "type": "array",
+          "description": "Declarados explicitamente (SKILL Erros comuns: side effect silencioso no pivot é falha).",
+          "items": { "type": "string", "description": "Ex.: 'atualização de cliente OFF (atualizar_cliente=N)'; 'sem marcadores novos'." }
+        },
+        "lacunas_assumidas": {
+          "type": "array",
+          "items": { "type": "string", "description": "Ex.: 'situacao omitida (default do ERP indocumentado — L-WF-1)'." }
+        },
+        "chave_idempotencia": {
+          "type": "string",
+          "pattern": "^WF-[0-9a-f]{16}$",
+          "description": "Chave de idempotência do run (G-E-10): formato WF-<16 hex>, gerada UMA vez por run (UUIDv4 truncado) no primeiro passo de escrita, persistida no journal e reutilizada em TODA retentativa do mesmo run; nunca reutilizada entre runs. Ex.: WF-7f3a2c91b4e05d68."
+        }
+      }
+    },
+
     "previa": {
       "type": "object",
-      "description": "Confirmação única antes do pivot (workflow-pedido-criar.md §5; SKILL §5 — terraform plan→apply). Consolida TUDO em 200–400 tokens: o que será escrito, evidências dos matches, side effects neutralizados, lacunas assumidas. Plano aprovado = aprovação; contexto mudou → prévia expira e é re-emitida.",
+      "description": "Confirmação única antes do pivot (workflow-pedido-criar.md §5; SKILL §5 — terraform plan→apply). Consolida TUDO em 200–400 tokens: o que será escrito, evidências dos matches, side effects neutralizados, lacunas assumidas. Plano aprovado = aprovação; contexto mudou → prévia expira e é re-emitida (mecanismo: plano_hash).",
       "required": ["outcome", "plano", "comandos"],
       "additionalProperties": true,
       "properties": {
         "outcome": { "const": "previa" },
-        "plano": {
-          "type": "object",
-          "description": "O plano completo pendente de aprovação (todos os pivots cobertos pelo gate único de uma vez).",
-          "required": ["pivots", "side_effects_neutralizados"],
-          "additionalProperties": true,
-          "properties": {
-            "pivots": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "type": "object",
-                "required": ["passo", "endpoint", "resumo"],
-                "additionalProperties": true,
-                "properties": {
-                  "passo": { "type": "string", "description": "Id do passo no contrato (ex.: P8)." },
-                  "endpoint": { "type": "string" },
-                  "resumo": { "type": "string", "description": "O que será escrito, em uma linha." },
-                  "payload": { "type": "object", "additionalProperties": true, "description": "Payload efetivo a enviar (schema enxuto do contrato)." }
-                }
-              }
-            },
-            "matches": {
-              "type": "array",
-              "description": "Evidências de entity resolution por slot de match: candidato + evidências concordantes/discordantes + alternativos descartados.",
-              "items": {
-                "type": "object",
-                "required": ["slot", "candidato"],
-                "additionalProperties": true,
-                "properties": {
-                  "slot": { "type": "string" },
-                  "candidato": { "type": "object", "additionalProperties": true },
-                  "evidencias_concordantes": { "type": "array", "items": { "type": "string" } },
-                  "evidencias_discordantes": { "type": "array", "items": { "type": "string" } },
-                  "alternativos": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
-                }
-              }
-            },
-            "inferidos": {
-              "type": "array",
-              "description": "Valores inferidos declarados COM proveniência (nunca como fato silencioso).",
-              "items": {
-                "type": "object",
-                "required": ["campo", "valor", "proveniencia"],
-                "additionalProperties": false,
-                "properties": {
-                  "campo": { "type": "string" },
-                  "valor": {},
-                  "proveniencia": { "type": "string", "description": "Ex.: 'sugerido da lista Varejo do cliente [L-INC-4 — inferido]'." }
-                }
-              }
-            },
-            "side_effects_neutralizados": {
-              "type": "array",
-              "description": "Declarados explicitamente (SKILL Erros comuns: side effect silencioso no pivot é falha).",
-              "items": { "type": "string", "description": "Ex.: 'atualização de cliente OFF (atualizar_cliente=N)'; 'sem marcadores novos'." }
-            },
-            "lacunas_assumidas": {
-              "type": "array",
-              "items": { "type": "string", "description": "Ex.: 'situacao omitida (default do ERP indocumentado — L-WF-1)'." }
-            },
-            "chave_idempotencia": { "type": "string", "description": "Ex.: WF-7f3a2c." }
-          }
-        },
+        "plano": { "$ref": "#/$defs/plano" },
         "comandos": {
           "type": "array",
           "description": "Disposições aceitas. As 3 disposições de rejeição do match (SKILL §3) aparecem como comandos de correção.",
@@ -221,7 +253,19 @@
             "enum": ["confirmar", "corrigir", "trocar-candidato", "cancelar"]
           }
         },
-        "expira_em": { "type": "string", "description": "Condição de expiração: qualquer mudança de contexto/slot invalida a prévia (terraform recusa plan stale)." }
+        "expira_em": { "type": "string", "description": "Condição de expiração legível; o mecanismo executável é o plano_hash — qualquer mudança de contexto/slot invalida a prévia (terraform recusa plan stale)." }
+      }
+    },
+
+    "dry_run": {
+      "type": "object",
+      "description": "Outcome dry-run (L-D-2): execução completa até a fronteira exata do pivot — todas as leituras e a montagem do plano acontecem, NENHUMA escrita é enviada. Mesmo plano da previa, sem pedido de confirmação. Sai no stdout com exit 0. Uso: --dry-run, validação de pipeline, bancada.",
+      "required": ["outcome", "plano"],
+      "additionalProperties": true,
+      "properties": {
+        "outcome": { "const": "dry_run" },
+        "plano": { "$ref": "#/$defs/plano" },
+        "fronteira": { "type": "string", "description": "Declaração do ponto de parada (ex.: 'parou antes de P8 (incluir-pedido); nenhuma escrita enviada')." }
       }
     },
 
