@@ -4,6 +4,8 @@
 
 > **Ciclo evolutivo oficial:** `ciclo-evolutivo-rastreavel.md` define a cadeia execução → gap confirmado → causa raiz → pesquisa → versão candidata → nova bancada, com versionamento e rastreabilidade obrigatórios (ADR 0009).
 
+> **Plano ativo:** `planos/2026-08-12-avaliar-e-evoluir-v01.md` — avaliação independente do N3 v0.1 sobre `criar-pedido` e evolução condicionada aos gaps confirmados.
+
 ## O que é
 
 Implementar os workflows desenhados no Núcleo 2 (o CLI agent-first em si, ou o artefato equivalente) e **validar com cenários isolados**.
