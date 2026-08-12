@@ -1,0 +1,338 @@
+# Contrato da tarefa "cadastrar cliente" (Tiny v2) — FONTE ÚNICA (ADR 0004)
+# Skill: projetar-workflow-agent-first v0.3.1 (skill-v031.md)
+# Consumidor final: LLM pequena (~0.8B) — estado no workflow, correção no erro.
+# Renders (Markdown, Arazzo, SKILL.md da tarefa) são GERADOS deste YAML; nunca editados à mão.
+
+contrato:
+  id: tiny.v2.tarefa.cadastro-cliente
+  versao: v1
+  skill: projetar-workflow-agent-first@v0.3.1
+  tarefa: "Cadastrar cliente novo a partir de pedido em linguagem natural"
+  exemplo_entrada: "cadastra a Fabiana Silva, CPF 123.456.789-09, de Curitiba"
+  verificacao_adversarial: pendente externa   # gate externo: quem dispara é o orquestrador (skill-v031.md:Gate externo)
+
+# ============================================================
+# PASSADA 0 — Escopo: 1 pivot + fecho transitivo de leituras (skill-v031.md:Passada 0)
+# ============================================================
+kit:
+  pivot:
+    endpoint: tiny.v2.contatos.incluir
+    ancora: "incluir-contato.md:Nó (risk: write); Metadados (idempotent: unknown)"
+    classificacao: "write | pivot (escrita sem compensação operável — stub contatos.alterar é external, comportamento nunca evidenciado: GRAFO.md:Stubs externos)"
+  leituras:   # fecho transitivo de leituras a partir do pivot (arestas GRAFO.md)
+    - endpoint: tiny.v2.contatos.pesquisar
+      papel: "dedupe + entity resolution (blocking-key cpf_cnpj) + busca de conteúdo pós-timeout"
+      ancora: "pesquisar-contatos.md:Nó; GRAFO.md:Arestas 0.7 (contatos.pesquisar→pedidos.incluir) e incluir→pesquisar"
+    - endpoint: tiny.v2.contatos.obter
+      papel: "read-after-write (verificação) a partir do contato.id produzido pelo pivot"
+      ancora: "obter-contato.md:Nó; incluir-contato.md:Arestas (incluir→obter, produces contato.id, 0.85)"
+    - endpoint: tiny.v2.vendedores.pesquisar
+      papel: "resolver id_vendedor somente se o pedido citar vendedor (condicional)"
+      ancora: "incluir-contato.md:Campos (id_vendedor, nota 7) + Arestas (vendedores.pesquisar→incluir, 0.7)"
+  stubs_indisponiveis:   # existência evidenciada, comportamento NUNCA evidenciado (GRAFO.md:Stubs externos)
+    - { endpoint: tiny.v2.tabelas.lista-municipios, impacto: "vocab de cidade não consultável", ancora: "GRAFO.md:Stubs; incluir-contato.md:Arestas" }
+    - { endpoint: tiny.v2.tabelas.lista-paises, impacto: "vocab de pais não consultável", ancora: "GRAFO.md:Stubs; incluir-contato.md:Campos (nota 3)" }
+    - { endpoint: tiny.v2.tabelas.codigos-erros, impacto: "códigos de erro fora dos exemplificados não decodificáveis", ancora: "GRAFO.md:Stubs; LACUNAS.md:L-GLOBAL-1" }
+    - { endpoint: tiny.v2.contatos.alterar, impacto: "sem compensação/correção pós-pivot modelada", ancora: "GRAFO.md:Stubs; incluir-contato.md:Arestas (alternativa)" }
+  sub_pivots: []   # régua MECE: incluir-contato não tem arestas 'writes' aninhadas documentadas (incluir-contato.md:Arestas) → nenhum sub-pivot
+  estornos: []     # nenhum vínculo 'compensa' no fecho (GRAFO.md)
+
+# ============================================================
+# PASSADA 1.1 — Slots + passada de autonomia
+# Tabela completa: todos os slots operativos × 5 classes de fonte (skill-v031.md:Passada 1, item 1)
+# Vereditos: ancorado | n/a (justificado)
+# ============================================================
+slots:
+  schema_enxuto:   # ≤10–30 campos, ≤2 níveis, enums curtos (skill-v031.md:Passada 1, item 3)
+    nivel_max: 2
+    campos: [sequencia, nome, tipo_pessoa, cpf_cnpj, situacao, endereco, numero, complemento, bairro, cep, cidade, uf, pais, fone, celular, email, id_vendedor, "tipos_contato[]"]
+    ancora: "incluir-contato.md:Campos (payload contatos[].contato)"
+    nota: "campos pessoais/endereço de cobrança/listas auxiliares do modelo ficam FORA do schema canônico — omissão, não negação (incluir-contato.md:Campos: constraints notas 1 e 4 os tornam condicionais)"
+
+  autonomia:
+    - slot: sequencia
+      obrigatorio: true
+      ancora: "incluir-contato.md:Campos (sequencia, obrigatório, 'identificar cada contato' no retorno)"
+      fontes: { a_busca_direta: "n/a — não é dado de negócio (slot data de correlação)", b_cadastro: "n/a — não existe em cadastro prévio", c_historico: "n/a — não se reutiliza", d_tabelas: "n/a — sem tabela", e_derivacao: "anclado: CLI gera int único por chamada (papel de eco request↔response ancorado em incluir-contato.md:Campos response 'sequencia, eco do payload')" }
+      veredito: "derivado pelo CLI — nunca perguntar"
+
+    - slot: nome
+      obrigatorio: true
+      ancora: "incluir-contato.md:Campos (nome, string 50, obrigatório)"
+      fontes: { a_busca_direta: "anclado: do pedido NL ('Fabiana Silva')", b_cadastro: "n/a — cadastro é o que se está criando", c_historico: "n/a — sem cadastro, sem histórico", d_tabelas: "n/a — sem tabela", e_derivacao: "n/a — não derivável" }
+      veredito: "input do usuário; ausente → erro de coleta ANTES do pivot (não é slot perguntável em HITL de prévia: sem nome não há pivot)"
+
+    - slot: cpf_cnpj
+      obrigatorio: false   # não marcado obrigatório em incluir-contato.md:Campos
+      match_role: blocking-key
+      ancora: "pesquisar-contatos.md:Parâmetros (cpf_cnpj, match_role blocking-key); incluir-contato.md:Campos (format cpf_cnpj)"
+      fontes: { a_busca_direta: "anclado: do pedido NL", b_cadastro: "n/a", c_historico: "anclado como CHAVE: histórico se puxa pela blocking-key (pesquisar com cpf_cnpj) — skill-v031.md:Passada 1 item 1", d_tabelas: "n/a", e_derivacao: "n/a" }
+      veredito: "input do usuário; normalização (remover pontuação) = decisão de desenho sem âncora (ver decisoes_sem_evidencia)"
+      nota: "opcional no pivot, mas sem ele a dedupe perde a blocking-key → se ausente, ER fica só por nome (evidência fraca, L-PSC-3) e a prévia declara o risco"
+
+    - slot: tipo_pessoa
+      obrigatorio: false
+      ancora: "incluir-contato.md:Campos (enum [F,J,E])"
+      fontes: { a_busca_direta: "n/a — usuário raramente declara", b_cadastro: "n/a", c_historico: "n/a", d_tabelas: "n/a", e_derivacao: "SEM ÂNCORA: derivar do tamanho do documento (11 dígitos→F, 14→J) é regra de domínio externa aos modelos → decisao_sem_evidencia D1; vai à prévia como sugestão com proveniência" }
+      veredito: "inferido (proveniência declarada) ou omitido"
+
+    - slot: situacao
+      obrigatorio: true
+      ancora: "incluir-contato.md:Campos (obrigatório, enum [A,I,S]; sem 'E' na escrita — L-CON-4)"
+      fontes: { a_busca_direta: "n/a — usuário não informa situação em cadastro novo", b_cadastro: "n/a", c_historico: "n/a", d_tabelas: "n/a — vocab escrita é o enum documentado [A,I,S]", e_derivacao: "SEM ÂNCORA: default 'A' não documentado → decisao_sem_evidencia D2; declarado na prévia" }
+      veredito: "default assumido com proveniência 'decisão de desenho' + warning L-CON-4"
+
+    - slot: endereco/numero/complemento/bairro/cep
+      obrigatorio: false
+      ancora: "incluir-contato.md:Campos (Endereço principal)"
+      fontes: { a_busca_direta: "anclado: do pedido NL se presente", b_cadastro: "n/a", c_historico: "anclado: se contato pré-existente parcial for achado pela blocking-key, obter-contato traz endereco..uf (obter-contato.md:Campos response)", d_tabelas: "n/a", e_derivacao: "n/a" }
+      veredito: "input do usuário; omitir os ausentes (opcionais)"
+
+    - slot: cidade
+      obrigatorio: false
+      ancora: "incluir-contato.md:Campos (cidade 'conforme tabela de municípios', nota 3 → aresta lista-municipios stub)"
+      fontes: { a_busca_direta: "anclado: do pedido NL ('de Curitiba')", b_cadastro: "n/a", c_historico: "n/a", d_tabelas: "NÃO OPERÁVEL: lista-municipios é stub external (GRAFO.md:Stubs) — vocab não validável → L-GLOBAL-2 vira warning", e_derivacao: "n/a" }
+      veredito: "input do usuário, enviado como escrito (sem validação de vocab) + warning"
+
+    - slot: uf
+      obrigatorio: false
+      ancora: "incluir-contato.md:Campos (Endereço principal: uf)"
+      fontes: { a_busca_direta: "anclado: do pedido NL se presente", b_cadastro: "n/a", c_historico: "anclado: via obter-contato se dedupe achar cadastro", d_tabelas: "n/a — nenhum modelo liga cidade→uf", e_derivacao: "SEM ÂNCORA: inferir uf de 'Curitiba'→'PR' é conhecimento externo aos modelos → lacuna registrada; prévia mostra uf inferido como sugestão com proveniência; ausente e não inferível → omitir (opcional)" }
+      veredito: "input/inferência declarada; nunca suposição silenciosa"
+
+    - slot: pais
+      obrigatorio: false
+      ancora: "incluir-contato.md:Campos (pais, nota 3 → aresta lista-paises stub)"
+      fontes: { a_busca_direta: "n/a raro no pedido", b_cadastro: "n/a", c_historico: "n/a", d_tabelas: "NÃO OPERÁVEL: lista-paises stub (GRAFO.md:Stubs) → L-GLOBAL-2", e_derivacao: "n/a — default 'Brasil' NÃO assumido (nenhum modelo o documenta)" }
+      veredito: "omitir quando ausente (campo opcional); nunca inventar"
+
+    - slot: fone/celular/email
+      obrigatorio: false
+      ancora: "incluir-contato.md:Campos (Contato)"
+      fontes: { a_busca_direta: "anclado: do pedido NL se presente", b_cadastro: "n/a", c_historico: "n/a para cadastro novo", d_tabelas: "n/a", e_derivacao: "n/a" }
+      veredito: "input do usuário; omitir ausentes"
+
+    - slot: id_vendedor
+      obrigatorio: false
+      match_role: blocking-key
+      ancora: "incluir-contato.md:Campos (informable/blocking-key; nota 7: inexistente → erro); Arestas (vendedores.pesquisar→incluir)"
+      fontes: { a_busca_direta: "n/a — usuário dá NOME de vendedor, não id", b_cadastro: "anclado: vendedores.pesquisar resolve nome→id (pesquisar-vendedores.md:Nó produces vendedor.id)", c_historico: "n/a", d_tabelas: "n/a", e_derivacao: "n/a" }
+      veredito: "condicional: só se o pedido citar vendedor; constraint nome_vendedor desconsiderado se id informado (incluir-contato.md:Metadados constraints) → enviar só id"
+      risco_match: "busca parcial em vendedores NÃO afirmada (L-PVE-1) → match por nome é evidência fraca; ambiguidade → HITL"
+
+    - slot: tipos_contato[]
+      obrigatorio: false
+      ancora: "incluir-contato.md:Campos (tipos_contato[].tipo, string livre, ex.: 'Cliente', 'Fornecedor' — L-INC-C-2)"
+      fontes: { a_busca_direta: "n/a", b_cadastro: "n/a", c_historico: "n/a", d_tabelas: "n/a — sem tabela de tipos na doc v2 (L-INC-C-2)", e_derivacao: "anclado-parcial: 'Cliente' é o valor EXEMPLIFICADO no próprio modelo → sugestão com proveniência 'exemplo documentado', não vocab confirmado" }
+      veredito: "sugerir ['Cliente'] na prévia com proveniência; warning L-INC-C-2"
+
+    - slot: codigo
+      obrigatorio: false
+      match_role: unknown
+      ancora: "incluir-contato.md:Campos (match_role unknown — L-INC-C-1: papel de busca/upsert não documentado)"
+      fontes: { a_busca_direta: "n/a", b_cadastro: "n/a", c_historico: "n/a", d_tabelas: "n/a", e_derivacao: "n/a — não derivar (papel desconhecido)" }
+      veredito: "OMITIR — usar codigo como chave de dedupe seria suposição (L-INC-C-1)"
+
+  slots_de_match:   # passada de autonomia cobre match, não só valor (skill-v031.md:Erros comuns)
+    - alvo: "cliente já cadastrado? (dedupe pré-pivot)"
+      fontes: { c_historico: "PRINCIPAL: contatos.pesquisar pela blocking-key cpf_cnpj do pedido — nunca por filtro parcial sozinho (skill-v031.md:Regras inegociáveis; pesquisar-contatos.md:Parâmetros)", a_busca_direta: "nome do pedido alimenta o parâmetro obrigatório 'pesquisa' (pesquisar-contatos.md:Metadados constraints Requires pesquisa)", b_cadastro: "obter-contato sobre o candidato para evidências completas (obter-contato.md:semantics when_to_use)" }
+      regra: "cpf_cnpj exato no retorno = match forte; nome semelhante sem cpf = evidência fraca (L-PSC-3: escopo/case/acentos da busca parcial desconhecidos). 'Exato' = comparação NORMALIZADA dos dois lados (só dígitos; retorno pode vir mascarado — achado A2, extensão de D3, decisão de desenho)"
+      falso_negativo: "query combinada nome+cpf pode retornar cod 20 mesmo com cadastro existente sob grafia diferente (L-PSC-1/L-PSC-3) → risco residual de duplicata DECLARADO na prévia e no envelope (warning W-dedupe-grafia)"
+    - alvo: "homônimos (duas Fabianas)"
+      eixo: "ambiguidade (gap top1−top2) independente do score — skill-v031.md:Passada 1 item 5"
+      regra: "2+ candidatos com cpf divergente/ausente → HITL com payload de revisão"
+
+# ============================================================
+# PASSADA 1.2 — Passos classificados (Helland × OWASP AISVS; risco por chamada-com-payload)
+# ============================================================
+passos:
+  - id: S1-coletar
+    fsm_de: null
+    fsm_para: coletando
+    tipo: read
+    chamada: "nenhuma (parsing do pedido NL)"
+    saida: "slots preenchidos + slots ausentes"
+    regra: "nome ausente → falha de coleta (pedir ao usuário); demais ausentes seguem (opcionais)"
+
+  - id: S2-dedupe
+    fsm_de: coletando
+    fsm_para: resolvendo
+    tipo: read
+    chamada: tiny.v2.contatos.pesquisar
+    payload: { pesquisa: "<nome do pedido>", cpf_cnpj: "<dígitos, se informado>", pagina: 1 }
+    ancora: "pesquisar-contatos.md:Parâmetros (pesquisa obrigatório — por isso nome sempre vai junto, L-PSC-1); Metadados (idempotent: true inferred)"
+    classificacao: "read-only | retriable (retry cego seguro)"
+    outcomes_3:   # skill-v031.md:Passada 1 item 6 — outcomes de busca são 3
+      ok: "seguir para S3-ER com contatos[].contato"
+      vazio-significativo: "codigo_erro 20 'A Consulta não retornou registros' (pesquisar-contatos.md:Metadados errors) → NÃO é falha: seguir para S4 com evidência de dedupe='zero resultados'"
+      erro: "codigo_erro 2 → saida.erro.canais.protocolo (auth.TOKEN_INVALIDO)"
+
+  - id: S2b-vendedor
+    condicional: "somente se o pedido citar vendedor"
+    fsm_de: resolvendo
+    fsm_para: resolvendo
+    tipo: read
+    chamada: tiny.v2.vendedores.pesquisar
+    payload: { pesquisa: "<nome do vendedor>", pagina: 1 }
+    ancora: "pesquisar-vendedores.md:Nó; incluir-contato.md:Campos nota 7"
+    classificacao: "read-only | retriable"
+    outcomes_3:
+      ok: "1 candidato → id_vendedor resolvido; 2+ → HITL (ambiguidade); zero → ver abaixo"
+      vazio-significativo: "formato NÃO documentado (L-PVE-5) → tratar como 'não resolvido': prévia declara vendedor não resolvido, omite id_vendedor; nunca assumir erro 20 (ação ancorada em pesquisar-vendedores.md:Metadados errors)"
+      erro: "codigo_erro 2 → saida.erro.canais.protocolo (auth.TOKEN_INVALIDO)"
+
+  - id: S3-entity-resolution
+    fsm_de: resolvendo
+    fsm_para: "resolvendo | aguardando_hitl | FIM-sem-pivot"
+    tipo: read
+    chamada: "nenhuma nova (consome S2; opcionalmente obter-contato sobre candidato)"
+    modelo_er:   # skill-v031.md:Passada 1 item 5 (Fellegi-Sunter → MDM, 3 bandas)
+      bandas:
+        alta: "cpf_cnpj exato casa com 1 registro → MATCH: cliente já existe. NÃO executa pivot. Outcome: sucesso-sem-escrita com data.id existente + warning 'já cadastrado' + next_step obter-contato"
+        media: "candidatos sem cpf exato (nome semelhante) → HITL revisão"
+        baixa: "zero candidatos (cod 20) → seguir para prévia de criação"
+      ambiguidade: "gap top1−top2 pequeno OU 2+ candidatos com cpf divergente → HITL mesmo com score alto (eixo independente)"
+      thresholds: "[bancada: Platt scaling, piso ~30 rótulos — PENDENTE de calibração] — regra interina: só cpf exato automa; todo o resto é HITL ou criação (decisao_sem_evidencia D4)"
+      payload_revisao: "200–400 tokens: evidências (nome/cpf/cidade/fone de cada candidato, via obter-contato se necessário) + alternativos"
+      disposicoes: [rejeitar_todos, corrigir_slot, trocar_candidato]   # skill-v031.md:Passada 1 item 5
+      nota_disposicoes: "rejeitar_todos = criar novo (seguir ao pivot); trocar_candidato = usar existente (FIM-sem-pivot); corrigir_slot = ajustar cpf/nome do pedido e re-rodar S2"
+
+  - id: S4-previa-hitl
+    fsm_de: resolvendo
+    fsm_para: aguardando_hitl
+    tipo: read
+    chamada: "nenhuma"
+    regra: "GATE ÚNICO, só aqui, antes do pivot (skill-v031.md:Regras inegociáveis — gate em passo reversível é ruído; S2/S2b/S3 reversíveis não têm gate próprio)"
+    previa:   # terraform plan→apply; 200–400 tokens
+      conteudo:
+        - "payload exato que será escrito (schema_enxuto)"
+        - "evidência de dedupe: 'pesquisa retornou zero (cod 20)' ou 'candidatos rejeitados por: <disposição>'"
+        - "inferências com proveniência: tipo_pessoa (D1), situacao=A (D2), uf (se inferida), tipos_contato=['Cliente'] (exemplo documentado)"
+        - "side effects neutralizados/declarados: nenhum side effect documentado no pivot (incluir-contato.md:Metadados side_effects lista só validação por registro) — declarado assim mesmo"
+        - "lacunas assumidas: warnings[] pertinentes (ver warnings_operativos)"
+        - "sub-pivots: nenhum"
+      expiracao: "contexto mudou (qualquer slot editado após a prévia) → prévia expira, re-emitir (skill-v031.md:Passada 1 item 7)"
+    aprovacao: "humano confirma → S5; humano edita → volta S1/S3 conforme o slot"
+
+  - id: S5-pivot-incluir
+    fsm_de: aguardando_hitl
+    fsm_para: executando
+    tipo: pivot
+    chamada: tiny.v2.contatos.incluir
+    payload: "{ contatos: [ { contato: <schema_enxuto> } ] }"
+    ancora: "incluir-contato.md:Parâmetros de envelope (estrutura real {\"contatos\":[{\"contato\":{...}}]})"
+    classificacao: "write | pivot | NÃO compensatable operável (contatos.alterar é stub) | NÃO retriable cego (idempotent: unknown — L-INC-C-3)"
+    idempotencia: "SEM chave de idempotência documentada no endpoint (L-INC-C-3) e sem unicidade tipo numero_pedido_ecommerce aqui → idempotência emulada IMPOSSÍVEL por chave; mitigação = dedupe S2 + estado incerto com busca de conteúdo (skill-v031.md:Passada 1 item 4)"
+    parser_2_camadas: "status global OK NÃO basta: checar registros[].registro.status por registro (side_effect documentado, incluir-contato.md:Metadados; exemplo 'Erro - Dados inválidos' com status global OK)"
+    sucesso: "registro.status OK → capturar registro.id (incluir-contato.md:Campos response, nota 11) → S6"
+
+  - id: S6-verificar
+    fsm_de: executando
+    fsm_para: verificado
+    tipo: read
+    chamada: tiny.v2.contatos.obter
+    payload: { id: "<registro.id de S5>" }
+    ancora: "incluir-contato.md:Arestas (produces contato.id→obter, 0.85); obter-contato.md:semantics when_to_use"
+    classificacao: "read-only | retriable"
+    regra: "read-after-write: confirmar campos-chave (nome, cpf_cnpj, situacao) persistidos; outcome verificável (skill-v031.md:Saída, log de trajetória)"
+    erro_32: "'Contato não localizado' (obter-contato.md:Metadados errors) → re-resolver via pesquisar (ação ancorada); persistindo → HITL"
+    divergencia: "campo persistido ≠ payload aprovado (achado A5) → HITL com diff; NÃO corrigir por conta própria: correção pós-inclusão não tem endpoint operável (contatos.alterar é stub external — GRAFO.md:Stubs; incluir-contato.md:Arestas). Lacuna do modelo registrada como warning W-correcao-pos-inclusao"
+
+  - id: SX-incerto
+    fsm_de: "executando (timeout/falha de rede APÓS envio da escrita)"
+    fsm_para: incerto
+    tipo: read
+    regra: "NUNCA retry cego de escrita (skill-v031.md:Erros comuns). Busca de conteúdo antes de reenviar:"
+    sequencia:
+      - "S2' — contatos.pesquisar pela blocking-key cpf_cnpj (+pesquisa=nome)"
+      - "achou com dados do payload (comparação normalizada, ver S3) → a escrita provavelmente persistiu: obter-contato para confirmar → verificado (SEM reenvio)"
+      - "vazio (cod 20) E cpf_cnpj presente no payload → reenviar S5 UMA vez; novo timeout → HITL (sem terceiro envio cego)"
+      - "SEM cpf_cnpj no payload (achado A1): a busca de conteúdo fica só por nome parcial — evidência fraca demais para autorizar reenvio automático (L-PSC-3 + L-INC-C-3) → HITL decide (reenviar ou verificar manualmente); NUNCA reenvio cego"
+    ancora: "skill-v031.md:Passada 1 item 4 (FSM incerto); pesquisar-contatos.md:Metadados errors (cod 20)"
+
+# ============================================================
+# PASSADA 1.4 — FSM (persistida a cada transição)
+# ============================================================
+fsm:
+  estados: [coletando, resolvendo, aguardando_hitl, executando, verificado, incerto]
+  outcomes_terminais_extra: [cancelado_pelo_humano]   # achado A4: a FSM base (skill-v031.md:Passada 1 item 4) não tem estado de cancelamento — registrado como outcome terminal, não como estado novo
+  ancora: "skill-v031.md:Passada 1 item 4"
+  persistencia: "a cada transição o CLI grava: estado, slots resolvidos, evidência de dedupe, prévia emitida (hash), ids produzidos — o modelo recebe por turno: estado resumido + o que falta + comandos possíveis; NUNCA o histórico inteiro (skill-v031.md:Regras inegociáveis)"
+  transicoes:
+    - { de: coletando, para: resolvendo, quando: "nome presente" }
+    - { de: resolvendo, para: aguardando_hitl, quando: "dedupe=vazio E (vendedor resolvido ou ausente) E sem ambiguidade" }
+    - { de: resolvendo, para: aguardando_hitl, quando: "ambiguidade ER → payload de revisão", nota: "mesma FSM; revisão e prévia são conteúdos distintos do estado aguardando_hitl" }
+    - { de: resolvendo, para: verificado, quando: "match por cpf exato (FIM-sem-pivot, sucesso-sem-escrita)" }
+    - { de: aguardando_hitl, para: executando, quando: "humano aprova prévia não-expirada" }
+    - { de: aguardando_hitl, para: "FIM (cancelado_pelo_humano)", quando: "humano rejeita prévia/revisão sem correção (achado A4) — outcome terminal, sem escrita, reportado no envelope" }
+    - { de: executando, para: verificado, quando: "registro.status OK + obter confirma" }
+    - { de: executando, para: incerto, quando: "timeout/rede após envio" }
+    - { de: incerto, para: verificado, quando: "busca de conteúdo confirma persistência" }
+    - { de: incerto, para: executando, quando: "busca de conteúdo vazia (cod 20) E cpf_cnpj presente no payload → 1 reenvio (sem cpf → HITL, ver SX-incerto, achado A1)" }
+
+# ============================================================
+# PASSADA 1.6 — Envelope de saída (sucesso + erro em 2 canais)
+# ============================================================
+saida:
+  sucesso:
+    formato: JSON
+    campos:
+      status: "ok | ok_sem_escrita"
+      data: { contato_id: "int (registro.id, incluir-contato.md:Campos response)", resolucoes: "mapa slot→{valor, proveniencia}", verificado: "bool (S6)" }
+      warnings: "ver warnings_operativos — caveats estruturados com ref ao N1"
+      next_steps:
+        - { acao: tiny.v2.contatos.obter, invocavel: true, payload: { id: "${data.contato_id}" }, ancora: "obter-contato.md:Nó" }
+        - { acao: tiny.v2.contatos.pesquisar, invocavel: true, ancora: "pesquisar-contatos.md:Nó" }
+        - { acao: tiny.v2.pedidos.incluir, invocavel: true, caveat: "EXIGE HITL próprio — pivot de outra tarefa (régua MECE); aresta contatos.incluir→pedidos.incluir 0.5 doc-note (GRAFO.md; incluir-contato.md:Arestas erro 30)" }
+  cancelado_pelo_humano:   # achado A4 — outcome terminal sem escrita
+    formato: JSON
+    campos: { status: "cancelado", data: { motivo: "rejeicao_da_previa | rejeicao_da_revisao_er", nada_escrito: true }, warnings: "warnings_operativos pertinentes", next_steps: [] }
+  erro:
+    canais:   # skill-v031.md:Passada 1 item 6 (MCP 2 canais)
+      protocolo:
+        definicao: "nada aconteceu; retry cego seguro"
+        casos:
+          - { codigo: "transporte.TIMEOUT_LEITURA", retentar_com: { aplicabilidade: machine_applicable, acao: "retry até 3× (CLI decide, leitura idempotent inferred)" } }
+          - { codigo: "auth.TOKEN_INVALIDO", campo: token, esperado: "token válido", recebido: "codigo_erro 2 / status_processamento 1", sugestao: "corrigir credencial (config humana) e reexecutar", retentar_com: { aplicabilidade: needs_confirmation }, ancora: "incluir-contato.md:Metadados errors cod 2" }
+      negocio:
+        definicao: "chamada aceita, regra de negócio falhou; correção embutida (modelo pequeno não se autocorrige)"
+        casos:
+          - { codigo: "contatos.CAMPO_OBRIGATORIO", condicao: "registro.codigo_erro 6", campo: "<extraído da mensagem 'Campo obrigatório não informado: X'>", esperado: "campo X preenchido", recebido: "ausente", sugestao: "preencher X e reenviar APENAS o registro falho", retentar_com: { aplicabilidade: machine_applicable }, ancora: "incluir-contato.md:Metadados errors cod 6" }
+          - { codigo: "contatos.VENDEDOR_INEXISTENTE", condicao: "id_vendedor não existe (código não exemplificado)", campo: id_vendedor, esperado: "id existente", recebido: "${id_vendedor}", sugestao: "re-resolver via vendedores.pesquisa.php", retentar_com: { aplicabilidade: needs_confirmation }, ancora: "incluir-contato.md:Metadados errors (nota 7)" }
+          - { codigo: "contatos.ERRO_DESCONHECIDO", condicao: "qualquer código fora dos exemplificados (ex.: 30 — polissêmico: duplicidade em incluir-produto, 'Cliente não encontrado' em pedido.incluir; NÃO mapeado para incluir-contato)", sugestao: "HITL com erro bruto; NÃO inferir significado (L-GLOBAL-1: tabela de códigos indisponível)", retentar_com: { aplicabilidade: needs_confirmation }, ancora: "LACUNAS.md:L-GLOBAL-1; incluir-produto.md:Metadados errors cod 30; GRAFO.md (erro 30 pedido.incluir)" }
+    regra_retry: "quem decide retry é o CLI por esta tabela, nunca o modelo; modelo retenta 2–3× com correção em erro de negócio → depois HITL (skill-v031.md:Passada 1 item 6)"
+
+# ============================================================
+# Warnings operativos (lacunas N1 que afetam ESTA tarefa)
+# Varredura completa da lista-mestra: ver checklist-passada2.md
+# ============================================================
+warnings_operativos:
+  - { ref: "LACUNAS.md:L-INC-C-3 / L-INC-C-1", texto: "idempotência e dedupe do incluir-contato não documentadas — reenvio pode duplicar; por isso SX-incerto existe", severidade: alta }
+  - { ref: "LACUNAS.md:L-PSC-1", texto: "cpf_cnpj sozinho na pesquisa não declarado — pesquisa=nome sempre acompanha", severidade: media }
+  - { ref: "LACUNAS.md:L-PSC-3", texto: "busca parcial (escopo/case/acentos) desconhecida — match por nome é evidência fraca", severidade: media }
+  - { ref: "LACUNAS.md:L-CON-4", texto: "situacao tem 3 vocabs divergentes entre endpoints; escrita usa [A,I,S]", severidade: baixa }
+  - { ref: "LACUNAS.md:L-GLOBAL-2", texto: "cidade/uf/pais sem tabela operável (stubs) — valores vão como informados, sem validação de vocab", severidade: media }
+  - { ref: "LACUNAS.md:L-GLOBAL-1", texto: "tabela de códigos de erro indisponível — erros fora dos exemplificados caem em HITL", severidade: media }
+  - { ref: "LACUNAS.md:L-GLOBAL-3", texto: "rate limits não documentados — retries têm backoff conservador", severidade: baixa }
+  - { ref: "incluir-contato.md:Lacunas L-INC-C-2", texto: "tipos_contato[].tipo sem tabela — 'Cliente' é exemplo documentado, não vocab confirmado", severidade: baixa }
+  - { ref: "pesquisar-vendedores.md:Lacunas L-PVE-1/L-PVE-5", texto: "busca parcial e zero-resultados de vendedor não documentados — match de vendedor é evidência fraca", severidade: media }
+  - { ref: "LACUNAS.md:L-VAL-1/L-VAL-2", texto: "nenhuma aresta/idempotência validada por tráfego — confidences 0.5–0.85 pendentes", severidade: baixa }
+  - { ref: "LACUNAS.md:L-PSC-1+L-PSC-3 (achado A2)", texto: "W-dedupe-grafia: dedupe pode dar falso-negativo se o cadastro usa grafia/máscara diferente — risco residual de duplicata declarado na prévia", severidade: media }
+  - { ref: "GRAFO.md:Stubs externos (achado A5)", texto: "W-correcao-pos-inclusao: não há endpoint operável de correção de contato (contatos.alterar é stub); divergência pós-escrita exige HITL", severidade: media }
+
+# ============================================================
+# Decisões tomadas SEM evidência nos modelos (declaradas; nunca silenciosas)
+# ============================================================
+decisoes_sem_evidencia:
+  - { id: D1, decisao: "tipo_pessoa derivado do tamanho do documento (11 dígitos→F, 14→J)", status: "regra de domínio externa; vai à prévia com proveniência 'inferência de desenho'; omitido se não houver documento" }
+  - { id: D2, decisao: "situacao default 'A' (obrigatório sem default documentado)", status: "vai à prévia declarado; enum de escrita [A,I,S] é a única âncora (incluir-contato.md:Campos)" }
+  - { id: D3, decisao: "normalização do cpf_cnpj (remover pontos/traço) no envio E na comparação de match dos dois lados (request vs retorno, que pode vir mascarado)", status: "formato aceito e formato do retorno não documentados; normalização é a opção reversível — estendida pelo achado A2" }
+  - { id: D4, decisao: "regra interina de ER: só cpf_cnpj exato autoriza match automático; todo o resto é HITL ou criação", status: "thresholds Fellegi-Sunter pendentes de calibração [bancada: piso ~30 rótulos]" }
+  - { id: D5, decisao: "codigo omitido do payload", status: "papel desconhecido (L-INC-C-1); preencher seria suposição" }
+  - { id: D6, decisao: "pais omitido quando ausente (sem default 'Brasil')", status: "nenhum modelo documenta default" }
+
+# ============================================================
+# Log de trajetória (skill-v031.md:Saída)
+# ============================================================
+observabilidade:
+  log_jsonl: "ligado desde o primeiro run: turnos user/assistant/tool, flag train, outcome verificável via read-after-write (S6); PII local (cpf_cnpj é PII — dataset derivado anonimizado)"

@@ -1,5 +1,13 @@
 # progress — CLI AGENT-FIRST
 
+## 2026-08-11 (sessão 3, fim 2) — N2 em escala: 3 cadastros, pipeline N1→N2 ponta a ponta
+
+- `[marco]` **Primeiro teste de escala do N2 (`tests/bench/2026-08-11-n2-escala-3-cadastros/`): 3/3 tarefas** — cadastro de pedido (referência), cliente e produto com contratos válidos, varredura 89/89 da lista-mestra, zero invenção.
+- `[sucesso]` **Pipeline N1→N2 ponta a ponta:** `incluir-produto` saiu de fonte raw congelada → modelo N1 (16 lacunas) → contrato N2 no mesmo dia, sem adaptação de processo. Dependências externas tratadas certo (sub-pivot, stubs declarados, omissão com warning).
+- `[descoberta]` Padrões se repetem entre tarefas (dedupe-first, gate único, incerto, parser 2 camadas) — a skill transfere **processo**, não resposta: é a resposta empírica ao postmortem 0001 (valor está em escala).
+- `[descoberta]` `origem` (fiscal, obrigatório, vocab indocumentado) **bloqueia o pivot** com prova de esgotamento — validação dinâmica (credencial Tiny) destrava tarefas inteiras.
+- `[próximo]` N3 (CLI simulado a partir dos contratos) ou segunda API do N1.
+
 ## 2026-08-11 (sessão 3, fim) — Skill N2 v0.3.1 PROMOVIDA A PRODUÇÃO
 
 - `[marco]` **v0.3.1 oficial** (`skills/projetar-workflow-agent-first/`): série completa de validação — baseline 6,0 → v0.1 9,0 → v0.2 10,0 (blind) → v0.3 11,5/12 (blind) → estresse v0.3.1 PASSOU (auditoria orquestrador: parse OK + 73 lacunas mapeadas). AGENTS.md atualizado com as 2 skills oficiais (N1 v3.3 + N2 v0.3.1).
