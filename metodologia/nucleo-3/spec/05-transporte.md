@@ -99,7 +99,7 @@ verificacao: inspeção estrutural (a camada não referencia clock/RNG/socket gl
 Os testes de caminho feliz e de regressão de parsing contra a API real DEVEM usar record-replay estilo VCR (candidato: pytest-recording + vcrpy, ecossistema Python da decisão global 2), com: cassetes versionados e legíveis (respostas descomprimidas, `decode_compressed_response=True`); filtro global de credenciais (`filter_headers`) antes de gravar; `record_mode=none` + bloqueio de rede (`--block-network`) em CI — nenhuma request nova em CI; e procedimento explícito e documentado de regravação (modos `all`/`rewrite`) para absorver drift da API. Requests não-determinísticas (timestamp/UUID no corpo) DEVEM ser normalizadas por matcher custom ou `before_record_request`, nunca contornadas desligando matcher.
 
 origem: F2-14; pesquisa F2 (d) (vcrpy v8.3.0; pytest-recording; armadilhas documentadas: segredos em cassete, matcher quebrado por não-determinismo, drift cassete↔API)
-tier: nucleo
+tier: extensao — depende de credencial da API real (bloco 09; funde-se com N3-R-BAN-52 quando promovida). No núcleo, falhas e caminho feliz se testam por mock (N3-R-TRA-10) e mock dirigido pelo ODG (bloco 07).
 verificacao: em CI, run com `--record-mode=none --block-network` passa sem rede; varredura de segredo em cassetes falha o build se achar token; regravação segue o procedimento documentado e produz diff revisável (cassete descomprimido).
 
 ### N3-R-TRA-10 — Falhas de transporte se testam por mock programático, não por cassete

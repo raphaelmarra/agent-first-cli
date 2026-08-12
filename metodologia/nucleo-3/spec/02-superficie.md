@@ -40,7 +40,7 @@ Slots de coleção (`itens[]`) DEVEM ser aceitos por flag repetível (uma ocorr�
 
 ### N3-R-SUP-04 — `--json` obrigatório e separação de canais
 
-Todo comando da árvore DEVE aceitar `--json`. Em modo máquina (flag `--json`, `--agent`/`--non-interactive`, ou stdout não-TTY), a saída estruturada é sempre o envelope: stdout contém exclusivamente um único documento JSON válido contra o `envelope.schema.json` (outcomes `ok`/`previa`/`dry_run`, exit 0) ou nada, caso de erro; envelopes de erro saem como uma linha JSON na última linha do stderr com o exit code do kind. Progresso, warnings de execução e logs NUNCA poluem stdout. No v0 não existe modo de saída humana para o comando de negócio: o envelope JSON é a única saída estruturada.
+Todo comando da árvore DEVE aceitar `--json`. Em modo máquina (flag `--json`, `--agent`/`--non-interactive`, ou stdout não-TTY), a saída estruturada é sempre o envelope: stdout contém exclusivamente um único documento JSON válido contra o `envelope.schema.json` (outcomes `ok`/`previa`/`dry_run`, exit 0) ou nada, caso de erro; envelopes de erro saem como uma linha JSON na última linha do stderr com o exit code do kind. Progresso, warnings de execução e logs NUNCA poluem stdout. No v0 não existe modo de saída humana formatada para o comando de negócio: o envelope JSON é a única saída estruturada; o único render legível permitido é o da prévia em TTY, especificado em N3-R-SES-04/05 (dono do caminho humano).
 
 - origem: F1-3 (parcial — a propriedade de superfície); INS-35; pesquisa A §10.1-1/2 (RAVI: `--json` enforced, "stdout is reserved for the command payload only"); regra de canais normativa em `envelope.schema.json:14` (`x-kind-table.description`)
 - tier: nucleo

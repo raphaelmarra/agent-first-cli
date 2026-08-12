@@ -1,6 +1,6 @@
 # Spec N3 v0 — Índice e decisões globais
 
-> **Status: v0-rascunho (2026-08-12).** Consolida como v0 oficial só após bancada (`metodologia/ciclo-aperfeicoamento.md`). Base normativa: matriz de insumos (`metodologia/pesquisas/2026-08-12-nucleo3/matriz-insumos.md`) + Pesquisa F (`pesquisa-F1..F5-*.md`, 87 instruções candidatas) + pesquisas A–E.
+> **Status: v0.1 (2026-08-12).** Auditoria de coerência aplicada (4 achados ALTOS corrigidos — `metodologia/auditorias/2026-08-12-auditoria-coerencia-spec-n3.md`). Validação final e consolidação ocorrem na bancada (`metodologia/ciclo-aperfeicoamento.md`). Base normativa: matriz de insumos (`metodologia/pesquisas/2026-08-12-nucleo3/matriz-insumos.md`) + Pesquisa F (`pesquisa-F1..F5-*.md`, 87 instruções candidatas) + pesquisas A–E. Decisões de arquitetura: ADR 0008.
 
 ## O que o N3 é
 

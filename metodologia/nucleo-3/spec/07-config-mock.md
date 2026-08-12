@@ -131,7 +131,7 @@ Fonte pesquisa F5 (24 instruções — as do harness/orquestrador/avaliação pe
 - **L-N3-CFG-1 (formato):** nome da env var canônica, local e formato do arquivo de configuração não têm fonte normativa (INS-32 é insumo ausente em todas as fontes). Decisão de design N3 a registrar na Fase 2; o requisito fixa o comportamento (fontes, precedência, nunca flag), não os nomes.
 - **L-N3-MCK-1 (cobertura):** o catálogo de erros do ODG é parcial por lacuna da própria doc da API (L-GLOBAL-1 do N1). O mock só reproduz o catalogado; comportamento da API real fora do catálogo é desconhecido por construção — mitigação (validação contra API real) é extensão v0.1+ (`09-extensoes.md`).
 - **L-N3-MCK-2 (formato):** a sintaxe declarativa da injeção de falhas no cenário (campos, gramática de "n-ésima chamada") não existe em nenhuma fonte — desenho próprio, a definir junto ao formato de cenário do bloco 08.
-- **L-N3-MCK-3 (insumo):** pendência de formato herdada da matriz (§1.1, observação): o piloto Tiny existe como Markdown render, sem `odg.yaml`. O mock consome o YAML (N3-R-MCK-01); até o Tiny ser migrado/renderizado, a bancada v0 depende dessa decisão.
+- **L-N3-MCK-3 (insumo):** parcialmente resolvida (2026-08-12): `casos/tiny/odg/odg.yaml` existe (197 nós, gerado pelo pipeline do N1), mas é **estrutural** — nós/arestas/lacunas, sem os metadados enriquecidos v3.1 (catálogo de erros, constraints por campo), que vivem nos modelos Markdown de `tests/tiny/modelos/`. A bancada v0 usa os dois; o enriquecimento do `odg.yaml` pelo pipeline é melhoria do N1, fora do escopo aqui.
 
 ## Interfaces com outros blocos
 

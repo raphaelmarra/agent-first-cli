@@ -66,11 +66,11 @@ O CLI DEVE ler em runtime as tabelas normativas dos artefatos — `x-kind-table`
 
 ### N3-R-ARQ-07 — Transporte classifica, controlador decide
 
-O transporte DEVE entregar ao controlador um resultado classificado (sucesso | kind de protocolo | payload de negócio com código/padrão) e NÃO DEVE decidir transição de estado: retry cego × estado `incerto` × HITL é decisão exclusiva do controlador, por tabela do contrato (classe de risco por passo, `helland`, `mapa_erros`). Retentativas de transporte (backoff, `Retry-After`, timeouts) seguem a política numerada do bloco 05 (N3-R-TRA-xx) e nunca reenviam escrita por conta própria.
+O transporte DEVE entregar ao controlador um resultado classificado (sucesso | kind de protocolo | payload de negócio com código/padrão) e NÃO DEVE decidir transição de estado: retry cego × estado `incerto` × HITL é decisão exclusiva do controlador, por tabela do contrato (classe de risco por passo, `helland`, `mapa_erros`). Retentativas de transporte (backoff, `Retry-After`, timeouts) seguem a política numerada do bloco 05 (N3-R-TRA-xx) e nunca reenviam escrita por conta própria — **exceção:** 429 em escrita PODE ser retentado pelo transporte honrando `Retry-After`, conforme N3-R-TRA-02/05; todo outro reenvio de escrita é decisão do controlador.
 
 - origem: pesquisa D §2.1 ("classificar a resposta antes de decidir retry"); decisão global 1 do índice
 - tier: nucleo
-- verificacao: fault injection — resposta 5xx/timeout após envio de escrita produz transição para `incerto` registrada no journal pelo controlador; o mock não observa nenhum reenvio originado dentro do componente de transporte.
+- verificacao: fault injection — resposta 5xx/timeout após envio de escrita produz transição para `incerto` registrada no journal pelo controlador; o mock não observa nenhum reenvio originado dentro do componente de transporte (fora o caso 429/`Retry-After` de N3-R-TRA-02).
 
 ### N3-R-ARQ-08 — Não-determinismo atrás de interfaces injetáveis
 

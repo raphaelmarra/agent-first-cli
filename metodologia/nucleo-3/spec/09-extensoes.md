@@ -9,7 +9,8 @@
 - **N3-R-SES-14** — confirmação dificultada para risco severe em TTY. Gatilho: uso interativo por humanos (v0 é agent-first, `--agent`).
 - **N3-R-PER-08** — GC/TTL de runs terminais no journal. Gatilho: volume real de runs (L-N3-PER-1).
 - **N3-R-CFG-06** — introspecção de config efetiva. Gatilho: debug em ambiente de terceiros.
-- **N3-R-BAN (7 extensões)** — introspecção cruzada, ablação No-User, LLM-simulador de usuário, mutation testing, fuzzing (dependem de WSL/Linux — L-N3-BAN-5), record-replay de fidelidade contra API real. Gatilhos: bancada v1+ e credencial Tiny (validação dinâmica).
+- **N3-R-BAN (6 extensões)** — introspecção cruzada, ablação No-User, LLM-simulador de usuário, mutation testing, fuzzing (dependem de WSL/Linux — L-N3-BAN-5), record-replay de fidelidade contra API real. Gatilhos: bancada v1+ e credencial Tiny (validação dinâmica).
+- **N3-R-TRA-09** — record-replay VCR contra a API real (rebaixada de núcleo na auditoria 2026-08-12: exigia credencial como pré-condição de núcleo). Gatilho: credencial Tiny disponível; funde-se com N3-R-BAN-52 na promoção.
 
 ## Extensões sem requisito ainda (escopo de spec futura)
 
