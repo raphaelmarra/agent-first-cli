@@ -17,7 +17,7 @@ Transformar o **modelo da API** (saída do Núcleo 1: endpoints com slots, match
 
 **v0.3 (2026-08-11):** reescrita em óticas — passada 0 (escopo), auditoria mecânica de completude, estresse adversarial, coerência, gate externo; regra de completude de warnings (auditoria: 52% sem ela); passada de autonomia cobre slots de match; saída em YAML (fonte única).
 
-**v0.3.1 (2026-08-11):** passada 2 ganha gate de parse (bancada v0.3: YAML não parseava) e varredura de warnings pela lista-mestra (bancada v0.3: 3 de ~37 lacunas escaparam da varredura de memória).
+**v0.3.1 (2026-08-11) — VERSÃO OFICIAL (produção).** Validada em série de bancadas (baseline 6,0 → v0.1 9,0 → v0.2 10,0 → v0.3 11,5/12 blind → estresse v0.3.1 PASSOU). Passada 2 ganha gate de parse e varredura de warnings pela lista-mestra.
 
 ## Regras inegociáveis
 

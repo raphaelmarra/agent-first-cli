@@ -1,39 +1,36 @@
 # activeContext — CLI AGENT-FIRST
 
-**Atualizado:** 2026-08-11 (sessão 3 — estado atual consolidado + auditoria de estrutura)
+**Atualizado:** 2026-08-11 (sessão 3, fim — skill N2 v0.3.1 promovida a produção)
 
 ## Estado atual
 
-**Núcleo 1 está funcional como MVP, mas ainda não otimizado nem generalizado.** A skill `modelar-api-agent-first` v3.3 provou que consegue, sozinha, receber uma lista de links de documentação raw e entregar modelos de endpoint estruturados + grafo de dependências + lacunas, com alta fidelidade (98,4% no braço A/B) e sem alucinação pós-auditoria. O que falta é: (a) endurecimento do formato (`odg.yaml` real + linter), (b) cobertura de casos adversos (cross-page, 9 gaps do braço B, segunda API), (c) medição real de custo/tempo por endpoint e (d) pipeline determinístico que escale sem depender de um agente geralista.
+**N1 funcional como MVP** (skill `modelar-api-agent-first` v3.3) e **N2 com skill oficial v0.3.1** (`projetar-workflow-agent-first`) — validada em série de bancadas com avaliação blind: baseline 6,0 → v0.1 9,0 → v0.2 10,0 → v0.3 11,5/12 → estresse v0.3.1 PASSOU. Estratégia vigente: **funcional primeiro, otimizar depois do E2E** — gaps de otimização no backlog (`metodologia/nucleo-1/proximas-etapas.md`).
 
 ## O que está pronto
 
-- **Macroestrutura formalizada** (ADR 0006): N1 Modelo da API → N2 Workflow do agente → N3 Construir e testar.
-- **Spec v3.3** em `metodologia/nucleo-1/`: Etapa 0 (inventário), Etapa 1 (grafo ODG + metadados enriquecidos), Etapa 2 (placeholder).
-- **Skill executável v3.3** em `skills/modelar-api-agent-first/SKILL.md` — briefing versionado validado em bancada.
-- **Evidências de qualidade:**
-  - Bancada de enriquecimento: 98,4% fidelidade, 10/10 vs. baseline 7,5/10.
-  - Bancada A/B v3.2 vs. v3.3: MELHOROU — 6/6 gaps cobertos.
-  - E2E Tiny v2 (16 endpoints, braço A): 16 modelos + GRAFO (61 arestas) + 73 lacunas.
-  - E2E braço B (mesmos 16 endpoints, skill experimental): 16 modelos + GRAFO + LACUNAS + RELATORIO.
-- **Ciclo de aperfeiçoamento** documentado em `metodologia/ciclo-aperfeicoamento.md`.
+- **N1:** skill v3.3 — links raw → modelos por endpoint (slots, match_role, default_source, risk, constraints, errors) + grafo + lacunas. E2E Tiny v2 (16 endpoints) em `tests/tiny/`.
+- **N2:** skill v0.3.1 oficial — modelo → **contrato da tarefa em YAML** (fonte única, ADR 0004). Método: 4 passadas em óticas (escopo → criação → auditoria mecânica → estresse → coerência) + gate externo. Descobertas-chave validadas: estado no CLI (piso 1,38% multi-turn sem isso), confirmação única (terraform plan→apply), erro 2 canais + `retentar_com`, ER 3 bandas, idempotência emulada, passada de autonomia com prova de esgotamento.
+- **Formato canônico N2:** `metodologia/nucleo-2/formato/` — contrato YAML + `envelope.schema.json` normativo (sucesso/erro_negocio/erro_protocolo/previa).
+- **Inventário de tarefas (Passo 0 do N2):** tarefa = 1 pivot + fecho de leituras, com 3 emendas (pesquisa-K). Tiny: 5 tarefas-pivot + 6 stubs.
+- **Contrato de referência:** `tests/bench/2026-08-11-n2-v031-estresse/candidato-v031/contrato-criar-pedido.v031.yaml`.
+- **Processo:** ciclo de aperfeiçoamento com bancada blind reproduzível + auditoria de escopo via `wire.jsonl` (executor isolado é auditável).
 
-## Estratégia: funcional primeiro, otimizar depois
+## Evidências (bancadas, todas commitadas em `tests/bench/`)
 
-Decisão do Gouve (2026-08-11): **não otimizar o N1 agora.** Deixar funcional, avançar para N2 e N3, validar um E2E completo (lista raw → CLI agent-first), e só então voltar melhorando cada núcleo. Gaps e melhorias do N1 ficam no backlog versionado: `metodologia/nucleo-1/proximas-etapas.md`. Regra de ouro: gap novo descoberto durante o E2E entra no backlog, não vira desvio de rota — salvo se bloquear o próximo núcleo.
+- `2026-08-11-n2-skill-workflow/` — A/B v0.1: candidato 9,5 vs baseline 7,0 (INCONCLUSIVO; skill ganha nos arquiteturais)
+- `2026-08-11-n2-passada-autonomia/` — hipótese passada de autonomia: VALIDADA
+- `2026-08-11-n2-v02-igual-v01/` — rerun v0.2 + blind 3 artefatos: v0.2 10,0 / v0.1 9,0 / baseline 6,0 (MELHOROU) + auditoria de warnings (52%)
+- `2026-08-11-n2-v03-mesmo-briefing/` — v0.3: 11,5/12 blind, item variação/frete FECHOU
+- `2026-08-11-n2-v031-estresse/` — v0.3.1: PASSOU (parse gate + varredura 73 lacunas; auditoria do orquestrador)
 
-## Auditoria de estrutura
+## Pendências conhecidas
 
-**Bem colocados:**
-- `memory-bank/`, `AGENTS.md`, `README.md`, `docs/`, `metodologia/`, `skills/`, `tests/bench/`, `tests/tiny/`, `tests/tiny-b/`, `casos/` (exceto `odg/`).
-
-**Fora da estrutura / a decidir:**
-- `pipeline/` — código do pipeline Etapa 1 na raiz. Deveria migrar para `src/pipeline/` ou `tools/pipeline/`.
-- `tests_pipeline/` — testes do pipeline na raiz. Deveriam migrar para `tests/pipeline/`.
-- `casos/tiny/odg/` — ODG gerado pelo pipeline pausado. Deveria ficar em `tests/tiny/odg/` (artefato de teste) ou ser descartado se o pipeline for refeito.
-- `contratos/` — diretório vazio desde a fundação; manter para N2 ou remover.
-- `metodologia/nucleo-1/etapa-1-ingestao-documentacao.v1.md` — nome fora do padrão (versão no meio do slug).
+- **v0.3.1→v0.4 (backlog):** 3 lacunas ainda escaparam da varredura na v0.3 (L-INC-2, L-OBP-2, L-OBPR-1 — mapeadas na v0.3.1); variação por filtro parcial vs blocking-key (regressão pontual do rerun); linter determinístico do contrato (N3).
+- **N1:** segunda API (Meli/Inter) com skill v3.3 sem adaptar passos — critério de "funcional".
+- **N3:** CLI simulado a partir do contrato + bancada 0.8B (`tests/bench/2026-08-11-n2-workflow-piloto/cenario.md` já desenhado).
+- **Artefatos fora da estrutura:** `pipeline/`, `tests_pipeline/`, `casos/tiny/odg/` (pipeline pausado do N1) — decisão pendente do Gouve.
+- **Postmortems:** 0001 (skill single-endpoint), 0002 (regra sem procedimento). Lição-mãe: regra sem procedimento verificável não executa.
 
 ## Próximo passo
 
-**Rodar a segunda API (Meli ou Inter) com a skill v3.3 sem adaptar passos** — é o critério único para declarar o N1 funcional e abrir o N2. Tudo o mais (v3.4, endurecimento, higiene de pastas) está no backlog em `metodologia/nucleo-1/proximas-etapas.md`, para a fase de otimização pós-E2E.
+Abrir o **N3** (construir CLI simulado a partir do contrato YAML de referência) ou rodar a **segunda API do N1** em paralelo — decisão do Gouve.

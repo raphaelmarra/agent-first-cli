@@ -1,5 +1,11 @@
 # progress — CLI AGENT-FIRST
 
+## 2026-08-11 (sessão 3, fim) — Skill N2 v0.3.1 PROMOVIDA A PRODUÇÃO
+
+- `[marco]` **v0.3.1 oficial** (`skills/projetar-workflow-agent-first/`): série completa de validação — baseline 6,0 → v0.1 9,0 → v0.2 10,0 (blind) → v0.3 11,5/12 (blind) → estresse v0.3.1 PASSOU (auditoria orquestrador: parse OK + 73 lacunas mapeadas). AGENTS.md atualizado com as 2 skills oficiais (N1 v3.3 + N2 v0.3.1).
+- `[registro]` `activeContext.md` reescrito: estado atual consolidado (N1 MVP + N2 oficial), evidências das 5 bancadas, pendências (v0.4 backlog, segunda API N1, N3, artefatos pipeline).
+- `[limpeza]` `.venv-avaliador/` (temp do avaliador cancelado) removido; `.gitignore` ganha `.venv/` e `__pycache__/`.
+
 ## 2026-08-11 (sessão 3, noite 2) — N2: skill v0.3 reescrita e validada (11,5/12 blind)
 
 - `[sucesso]` **Skill v0.3** (commit `5e8ff95`): reescrita em óticas — passada 0 (escopo/inventário), 1 (criação), 2 (auditoria mecânica + completude de warnings), 3 (estresse adversarial), 4 (coerência) + gate externo; autonomia cobre slots de match; histórico por blocking-key; saída em YAML (fonte única).
