@@ -1,5 +1,12 @@
 # progress — CLI AGENT-FIRST
 
+## 2026-08-12 — N2: política de confirmação pesquisada, acoplada (v0.3.2) e validada
+
+- `[sucesso]` **Pesquisa L** (`pesquisa-L-politica-confirmacao.md`, commit `0d4b99f`): a política do Goupe tem modelo formal canônico — **4 bandas por confiança** (Jurafsky & Martin SLP3 cap.15: `<α` pergunta aberta, `≥α` confirmação explícita, `≥β` implícita, `≥γ` aceitação silenciosa), modulada pelo **custo do erro** (= reversibilidade OWASP); RavenClaw (thresholds aprendíveis de logs), Horvitz (valor esperado), CrowdER/active learning (verificar > rotular), OWA/data profiling (instâncias > enum da doc). Contraponto Shopify: pré-preenchidos são pulados → irreversível precisa de saliência.
+- `[marco]` **Skill v0.3.2** (commit `b916b76`): política "fechamento proativo com confirmação" (confirm, don't ask) nas Regras inegociáveis + fonte **vocabulário observado** na passada de autonomia (classe c alargada: histórico + dataset).
+- `[sucesso]` **Validação (`tests/bench/2026-08-12-n2-v032-confirmacao/`): VALIDADA** — `unidade` virou sugestão de vocab observado; `origem` virou confirmação explícita com profiling (de "n/a" seco); 4 bandas visíveis na estrutura; sem regressão (parse, 89/89, passada 3 com 4 correções). Lacuna nova descoberta: **L-WF-1 vocab legível mas não enumerável** (pesquisa obrigatória impede listagem).
+- `[próximo]` N3 (CLI simulado) ou segunda API do N1. Cadência: checagem leve para iteração, bancada blind para consolidar.
+
 ## 2026-08-11 (sessão 3, fim 2) — N2 em escala: 3 cadastros, pipeline N1→N2 ponta a ponta
 
 - `[marco]` **Primeiro teste de escala do N2 (`tests/bench/2026-08-11-n2-escala-3-cadastros/`): 3/3 tarefas** — cadastro de pedido (referência), cliente e produto com contratos válidos, varredura 89/89 da lista-mestra, zero invenção.
