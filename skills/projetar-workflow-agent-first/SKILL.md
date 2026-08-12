@@ -17,6 +17,8 @@ Transformar o **modelo da API** (saída do Núcleo 1: endpoints com slots, match
 
 **v0.3 (2026-08-11):** reescrita em óticas — passada 0 (escopo), auditoria mecânica de completude, estresse adversarial, coerência, gate externo; regra de completude de warnings (auditoria: 52% sem ela); passada de autonomia cobre slots de match; saída em YAML (fonte única).
 
+**v0.3.1 (2026-08-11):** passada 2 ganha gate de parse (bancada v0.3: YAML não parseava) e varredura de warnings pela lista-mestra (bancada v0.3: 3 de ~37 lacunas escaparam da varredura de memória).
+
 ## Regras inegociáveis
 
 - **Estado no workflow, não no contexto do modelo.** Sem isso, modelos ≤1B fazem ~1,4% em tarefas multi-turn (BFCL V4, Qwen3-0.6B). O modelo recebe por turno: estado resumido + o que falta + comandos possíveis. Nunca o histórico inteiro.
@@ -51,8 +53,9 @@ Construa o YAML do contrato (estrutura de referência: `metodologia/nucleo-2/for
 
 Checklist mecânico, célula por célula — **artefato:** checklist preenchido.
 
+- **Gate de parse:** o contrato parseia sem erro — rode o parser (`python -c "import yaml; yaml.safe_load(open(...))"` ou equivalente) e cole a saída no checklist. Arquivo que não abre = não concluído (a v0.3 saiu com scalar não citado e ninguém pegou).
 - Tabela de autonomia completa? (célula vazia ou sem motivo = não concluído — inclusive slots de match)
-- **Completude de warnings:** toda lacuna operativa no fluxo tem entrada em `warnings[]` **ou** justificativa explícita de absorção (sem essa regra a cobertura medida foi 52%)
+- **Completude de warnings — varredura pela lista-mestra, nunca de memória:** enumere `LACUNAS.md` + as seções `Lacunas` de cada modelo, **linha por linha**; para cada: vira `warnings[]` | absorvida (justificativa) | não-operativa (justificativa). A tabela de completude tem o **mesmo número de linhas da lista-mestra** — varredura de memória reprova (3 de ~37 escaparam na v0.3).
 - Toda afirmação com âncora localizável? Side effects declarados? `next_steps[]` com caveat onde exige HITL?
 
 ### Passada 3 — Estresse adversarial próprio
