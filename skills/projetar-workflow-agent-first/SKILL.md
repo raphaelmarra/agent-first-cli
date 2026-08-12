@@ -17,9 +17,9 @@ Transformar o **modelo da API** (saída do Núcleo 1: endpoints com slots, match
 
 **v0.3 (2026-08-11):** reescrita em óticas — passada 0 (escopo), auditoria mecânica de completude, estresse adversarial, coerência, gate externo; regra de completude de warnings (auditoria: 52% sem ela); passada de autonomia cobre slots de match; saída em YAML (fonte única).
 
-**v0.3.1 (2026-08-11) — VERSÃO OFICIAL (produção).** Validada em série de bancadas (baseline 6,0 → v0.1 9,0 → v0.2 10,0 → v0.3 11,5/12 blind → estresse v0.3.1 PASSOU). Passada 2 ganha gate de parse e varredura de warnings pela lista-mestra.
+**v0.3.1 (2026-08-11):** passada 2 ganha gate de parse e varredura de warnings pela lista-mestra. Série de validação: baseline 6,0 → v0.1 9,0 → v0.2 10,0 → v0.3 11,5/12 blind → estresse v0.3.1 PASSOU (superseded por v0.3.2).
 
-**v0.3.2 (2026-08-12):** entra a **política de interação "fechamento proativo com confirmação"** (confirm, don't ask — modelo canônico de 4 bandas, Jurafsky & Martin SLP3 cap.15; pesquisa-L) e a fonte **vocabulário observado** (data profiling, OWA). Causa-raiz: cadastro de produto marcou 17 slots como "histórico n/a" — a fonte dataset existia mas não tinha nome.
+**v0.3.2 (2026-08-12) — VERSÃO OFICIAL (produção).** Entra a **política de interação "fechamento proativo com confirmação"** (confirm, don't ask — modelo canônico de 4 bandas, Jurafsky & Martin SLP3 cap.15; pesquisa-L) e a fonte **vocabulário observado** (data profiling, OWA). Validada no caso cadastro de produto (`tests/bench/2026-08-12-n2-v032-confirmacao/`). Causa-raiz: cadastro de produto marcou 17 slots como "histórico n/a" — a fonte dataset existia mas não tinha nome.
 
 ## Regras inegociáveis
 
