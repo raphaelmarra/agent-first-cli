@@ -1,7 +1,7 @@
 # Núcleo 1 · Etapa 1 — Grafo de dependências (ODG) em escala
 
 > Transformar o inventário (Etapa 0) + a spec/doc num **grafo máquina-legível** de dependências entre endpoints, e renderizar dele os documentos por domínio para agentes.
-> v3.3 — merge da experimental validada na bancada A/B: probe `.md` oficial + cobertura de llms.txt (Etapa 0), IDL `AtLeastOne`, lacunas `divergencia-intra-fonte`/`tabela-indocumentada`, estabilidade solo com distância de contexto. v3.2 — 8 achados da bancada de enriquecimento. v3.1 — QA normativo. v3 — modelo enriquecido (pesquisa 2026-08-11). v2 — auditoria de escala, ADR 0004, validação em 3 APIs. Substitui o formato prosa-por-domínio da v1.
+> v3.4 — estudo N3 (2026-08-12): exemplo serializado de request obrigatório nos modelos de escrita (G-E-9); metadado opcional `papel` para endpoint nativo de validação/preview/match (ADR 0007); nota normativa da divisão de risco N1/N2 (ADR 0007). v3.3 — merge da experimental validada na bancada A/B: probe `.md` oficial + cobertura de llms.txt (Etapa 0), IDL `AtLeastOne`, lacunas `divergencia-intra-fonte`/`tabela-indocumentada`, estabilidade solo com distância de contexto. v3.2 — 8 achados da bancada de enriquecimento. v3.1 — QA normativo. v3 — modelo enriquecido (pesquisa 2026-08-11). v2 — auditoria de escala, ADR 0004, validação em 3 APIs. Substitui o formato prosa-por-domínio da v1.
 
 ## Princípio central
 
@@ -84,7 +84,8 @@ semantics:                        # semântica operacional — o que faz no neg�
   when_to_use: "..."
   when_not_to_use: "..."
   side_effects: ["cria marcador se descrição inexistente (nota 13)"]
-risk: write                       # read | write | destructive — write/destructive exigem confirmação no workflow (Núcleo 2)
+risk: write                       # read | write | destructive — granulação BINÁRIA da API. As bandas finas de risco (helland + gates) vivem no contrato da tarefa (N2), porque dependem do contexto do workflow — divisão normativa: ADR 0007
+papel: null                       # null | validacao | preview | match — endpoint NATIVO de validação/preview/fuzzy-match (ex.: /validate, /simulate, /preview). Só marcar com evidência documented; o N2 prefere o nativo à emulação (ADR 0007)
 idempotent: unknown               # true | false | unknown (unknown → lacuna)
 auth: "token estático por request (form-encoded)"
 errors:                           # semântica de erro: steering do agente (Stripe/Vercel/Hermes)
@@ -99,11 +100,14 @@ examples:                         # exemplos REAIS da fonte, nunca placeholders
   - ref: "exemplo XML da página incluir-pedido"
 ```
 
+**Exemplo serializado de request (v3.4 — normativo):** todo endpoint de escrita (`risk: write|destructive`) DEVE ter em `examples` a **forma serializada concreta do request** (ex.: o JSON aninhado `{"contatos":[{"contato":{...}}]}` ou o corpo form-encoded exato), com proveniência. Notação de path (`itens[].item.*`) documenta a estrutura, mas não substitui o exemplo serializado — quem monta o payload (N2/runtime) não pode ter de deduzir o envelopamento. Fonte não mostra a forma serializada → lacuna registrada, nunca exemplo inventado.
+
 ### Quando capturar cada coisa (acoplamento às 4 passadas)
 
 | Metadado | Fonte | Passada |
 |---|---|---|
 | tipos, required, enums declarados | spec/HTML estruturado | 1 (estrutural) |
+| papel (validacao/preview/match nativo) | spec/HTML estruturado | 1 (estrutural) — só `documented` |
 | arestas consumes/produces | grafo | 1–3 (existente) |
 | slot, match_role, vocab livre | heurística sobre nome/tipo/param | 2 (naming) |
 | side_effects, constraints IDL, errors de prosa, default_source | **prosa da doc** (notas de rodapé) | 4 (LLM) — disparo obrigatório para todo endpoint de escrita |
@@ -115,7 +119,7 @@ Endpoint de escrita **sempre** dispara leitura de prosa (passada 4), mesmo com a
 
 O enriquecimento é feito por agente; agente alucina e omite. Quatro mecanismos obrigatórios:
 
-1. **Checklist enforced pelo linter.** Todo endpoint de escrita DEVE ter `risk`, `semantics`, `errors`, `constraints` — cada um preenchido **ou** com lacuna registrada. Metadado faltando sem lacuna = lint falha. Métrica do pipeline: % de completude por endpoint (preenchido + lacuna = completo).
+1. **Checklist enforced pelo linter.** Todo endpoint de escrita DEVE ter `risk`, `semantics`, `errors`, `constraints` e **exemplo serializado de request** (v3.4) — cada um preenchido **ou** com lacuna registrada. Metadado faltando sem lacuna = lint falha. Métrica do pipeline: % de completude por endpoint (preenchido + lacuna = completo).
 2. **Estabilidade da extração de prosa — procedimento (v3.2, variante solo v3.3).** Para cada afirmação vinda de prosa: (a) extrair e registrar com a âncora textual; (b) **sem olhar o que escreveu**, re-ler o trecho da fonte e re-escrever a afirmação do zero; (c) confrontar as duas versões; (d) repetir (b)–(c) uma terceira vez. Só entra como `inferred` o que for estável nas 3 versões; o que oscilar → lacuna. Em pipeline multiagente: 3 extrações independentes no mesmo input, mediana. **Executor solo (1 agente):** estabilidade com **distância de contexto** — extrair as afirmações de prosa de todos os endpoints primeiro (com âncoras); só depois re-derivar cada uma re-lendo **a âncora na fonte congelada**, nunca o próprio modelo; divergência → lacuna (validado na bancada A/B: 100% localizáveis, 0 oscilações).
 3. **Auditoria adversarial — quem dispara (v3.2): o orquestrador, nunca o executor.** O agente principal (ou o pipeline) dispara um segundo agente **sem acesso ao raciocínio do executor**: toda afirmação precisa de `evidence` cuja âncora textual ele consegue localizar na fonte. Afirmação sem evidência localizável = removida e vira lacuna. O executor registra no artefato que a auditoria é pendente externa.
 4. **Revisão amostral contra a fonte.** ~10% dos endpoints (mínimo 3) re-lidos na página raw por humano ou agente independente — mesma régua da Etapa 0.
