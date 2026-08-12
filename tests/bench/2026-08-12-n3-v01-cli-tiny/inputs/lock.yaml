@@ -1,0 +1,209 @@
+schema_version: 1
+cycle_id: N3-CYCLE-2026-08-12-001
+algorithm: sha256
+hash_scope: bytes do worktree Windows preparado para a IV&V; commit pinado identifica a fonte Git
+entries:
+  - role: n1_odg
+    path: casos/tiny/odg/odg.yaml
+    commit: 0d4f57bba373dd05f3ecfa1d230d227e54ff9eb4
+    sha256: f0834d460e274ac7fea28c5f4a9786ba43ba9933819f77390cddc8fed325a0ec
+  - role: n1_modelos_enriquecidos
+    path: tests/tiny/modelos/alterar-pedido.md
+    commit: f346bab0c43019f3a14a2a1c16f412fb9367b552
+    sha256: 37aaee884b74346e6c6c0299b441d4205f2a7d47c7fa4bfacd95469482eda0bf
+  - role: n1_modelos_enriquecidos
+    path: tests/tiny/modelos/incluir-contato.md
+    commit: f346bab0c43019f3a14a2a1c16f412fb9367b552
+    sha256: e4033049f91e820fe6a336ec23799fdec9491c420fdd12fdc9fad009efd7a43e
+  - role: n1_modelos_enriquecidos
+    path: tests/tiny/modelos/incluir-pedido.md
+    commit: f346bab0c43019f3a14a2a1c16f412fb9367b552
+    sha256: bb655ae40035e5044ed27c5ac49a5f0fc84b6dac7eb005cd2a4d37b728c3d7f8
+  - role: n1_modelos_enriquecidos
+    path: tests/tiny/modelos/lancar-contas.md
+    commit: f346bab0c43019f3a14a2a1c16f412fb9367b552
+    sha256: bc131e991a44013643812a9b28f8b1f86385aa53c97874146bda32c92011ca7e
+  - role: n1_modelos_enriquecidos
+    path: tests/tiny/modelos/lancar-estoque.md
+    commit: f346bab0c43019f3a14a2a1c16f412fb9367b552
+    sha256: 243586ff1b868999771f516f203468d4d4de9c76644ea029a21dc89d2c9695b8
+  - role: n1_modelos_enriquecidos
+    path: tests/tiny/modelos/obter-contato.md
+    commit: f346bab0c43019f3a14a2a1c16f412fb9367b552
+    sha256: 5373d0060b33b57e3aa8b3868f30cbeeef59f5716b0689b67473c6398a620a6c
+  - role: n1_modelos_enriquecidos
+    path: tests/tiny/modelos/obter-estoque.md
+    commit: f346bab0c43019f3a14a2a1c16f412fb9367b552
+    sha256: 5b78a9c4826bea0d51c5b5e31017c71b899d5fede76bf1304dd81f386519ba14
+  - role: n1_modelos_enriquecidos
+    path: tests/tiny/modelos/obter-pedido.md
+    commit: f346bab0c43019f3a14a2a1c16f412fb9367b552
+    sha256: 7dd8867aed920c0a1668061dcc93dd725d76aa031ed38ad6a35cf2ee8f6f7045
+  - role: n1_modelos_enriquecidos
+    path: tests/tiny/modelos/obter-produto.md
+    commit: f346bab0c43019f3a14a2a1c16f412fb9367b552
+    sha256: 7f126e417a71439740befd7eae4599c1ea328e0d55afce01d7fc521094fe139f
+  - role: n1_modelos_enriquecidos
+    path: tests/tiny/modelos/pesquisar-contatos.md
+    commit: f346bab0c43019f3a14a2a1c16f412fb9367b552
+    sha256: 46b22036c57c2ca8181a9006bd4ae8909c1955e822f9bb33c75552a6847241d9
+  - role: n1_modelos_enriquecidos
+    path: tests/tiny/modelos/pesquisar-listas-precos.md
+    commit: f346bab0c43019f3a14a2a1c16f412fb9367b552
+    sha256: ef2883b0abdbaf932139494152e025bf436d68f08a1ae180eb4afa7201d05d8e
+  - role: n1_modelos_enriquecidos
+    path: tests/tiny/modelos/pesquisar-pedidos.md
+    commit: f346bab0c43019f3a14a2a1c16f412fb9367b552
+    sha256: 1f4c524b1a0ea2c67db0d852e5d908f30fc56aafc302d60f85e08ef1a77f4783
+  - role: n1_modelos_enriquecidos
+    path: tests/tiny/modelos/pesquisar-produtos.md
+    commit: f346bab0c43019f3a14a2a1c16f412fb9367b552
+    sha256: 0fa420a4292e788b8ee6992bef65685343bdb30b068b6d039f23f70f69b62269
+  - role: n1_modelos_enriquecidos
+    path: tests/tiny/modelos/pesquisar-vendedores.md
+    commit: f346bab0c43019f3a14a2a1c16f412fb9367b552
+    sha256: bfa6877f383ad7a6d0d760509a9eaa34c25882842ea0c7f32f68ab95dd4dfe03
+  - role: n1_modelos_enriquecidos
+    path: tests/tiny/modelos/tabelas-formas-pagamento.md
+    commit: f346bab0c43019f3a14a2a1c16f412fb9367b552
+    sha256: bb2a3ab60d54b4b4e61f6f6652b27327a474819c3a56ffa9c6b6328ae1cbd4c2
+  - role: n1_modelos_enriquecidos
+    path: tests/tiny/modelos/tabelas-pedido.md
+    commit: f346bab0c43019f3a14a2a1c16f412fb9367b552
+    sha256: 994fdd56eb67809acffdf3ce4b6e3d40a09c3b93f270aed70e41c0ced5ca508d
+  - role: n2_contrato
+    path: tests/bench/2026-08-12-n2-v033-envelope-er/candidato-v033/contrato-criar-pedido.v033.yaml
+    commit: 0d4f57bba373dd05f3ecfa1d230d227e54ff9eb4
+    sha256: 3ca41c6ff01012d764e89f696ad3351d037efe08040e30ccf78d4b6c23e8a2bd
+  - role: envelope_schema
+    path: metodologia/nucleo-2/formato/envelope.schema.json
+    commit: f012602ef6338881e15af37796179125515a5c7b
+    sha256: b4df36a9070fcce4f09ee9924baa53e51d2b837e59d38e73e98a79142a511fd6
+  - role: n3_spec
+    path: metodologia/nucleo-3/spec/00-indice.md
+    commit: f6a1c0d26653b3e1c91690eede758104a25cf41e
+    sha256: a42ebcca76403520c44fb66f1f68b02ca704323a21e8ce8dd508fcb289d8b3ec
+  - role: n3_spec
+    path: metodologia/nucleo-3/spec/01-arquitetura.md
+    commit: f6a1c0d26653b3e1c91690eede758104a25cf41e
+    sha256: 37e8bea9e955bfaf6ed7fbeb5ca40a16d382e17526342534a077fafd8b702be0
+  - role: n3_spec
+    path: metodologia/nucleo-3/spec/02-superficie.md
+    commit: f6a1c0d26653b3e1c91690eede758104a25cf41e
+    sha256: 694ff499b027fccb03396b0e84ec1e8fef30b1d9960fa1ed0332f2e84e7ec9e2
+  - role: n3_spec
+    path: metodologia/nucleo-3/spec/03-sessao-hitl.md
+    commit: f6a1c0d26653b3e1c91690eede758104a25cf41e
+    sha256: 0dd516c0cbd767445a399f055ba44d6902bee1536d9e75f98c1332702d2981ab
+  - role: n3_spec
+    path: metodologia/nucleo-3/spec/04-persistencia.md
+    commit: f6a1c0d26653b3e1c91690eede758104a25cf41e
+    sha256: ce8045cd25452b8e755e3f39eabeab322cf0a429f07604cd90111e2b8340850e
+  - role: n3_spec
+    path: metodologia/nucleo-3/spec/05-transporte.md
+    commit: f6a1c0d26653b3e1c91690eede758104a25cf41e
+    sha256: ec8a86a61cb4aaf63e3316b68a57e5b0eddb7f86cc0da921a3e9e0a892091935
+  - role: n3_spec
+    path: metodologia/nucleo-3/spec/06-engine.md
+    commit: f6a1c0d26653b3e1c91690eede758104a25cf41e
+    sha256: 17d09f2f929fd6ef0abf9f45eda27cafe6663b93b4de936a5d6cc8d13167be5e
+  - role: n3_spec
+    path: metodologia/nucleo-3/spec/07-config-mock.md
+    commit: f6a1c0d26653b3e1c91690eede758104a25cf41e
+    sha256: b5f53da665477724f25609db6c2335c915caced7b07cbd3dff67144fffda259a
+  - role: n3_spec
+    path: metodologia/nucleo-3/spec/08-bancada.md
+    commit: f6a1c0d26653b3e1c91690eede758104a25cf41e
+    sha256: a1f6f61331faf2af86097eb31e0d7a8fdf00b4c5a547b3794fa066837890f611
+  - role: n3_spec
+    path: metodologia/nucleo-3/spec/09-extensoes.md
+    commit: f6a1c0d26653b3e1c91690eede758104a25cf41e
+    sha256: 2455b6a144bb1e0d2b73d3245cd6f9a1184404e6500c75f75d9a2471262e3fb7
+  - role: cenario
+    path: tests/bench/2026-08-12-n3-v01-cli-tiny/cenario.md
+    commit: 36bfb10fce037c35cda50ee8bc5e4ad129547c37
+    sha256: bef939859d3c120020882567a226c4d1e0da720e8c247687f00b1ff71e7a98c3
+  - role: candidato_entrega_manifest
+    path: tests/bench/2026-08-12-n3-v01-cli-tiny/entrega-executor.yaml
+    commit: 512ab8da44aaf2874283806e396d1f8a85250898
+    sha256: da3a7884e7a28e26ca8dee4f6ca052cdc5ff367c95b6baad80deb818539345e5
+  - role: candidato_congelado
+    path: cli/agentfirst/__init__.py
+    commit: 512ab8da44aaf2874283806e396d1f8a85250898
+    sha256: 042c32c80959ed469cad30b4f5bca30713a27ccd2922889ec4ffe5b5bebbb5a0
+  - role: candidato_congelado
+    path: cli/agentfirst/__main__.py
+    commit: 512ab8da44aaf2874283806e396d1f8a85250898
+    sha256: 130acafaef8483625c857235eb995dace14121a5ba10eec2c7464c9f045153a7
+  - role: candidato_congelado
+    path: cli/agentfirst/artifacts.py
+    commit: 512ab8da44aaf2874283806e396d1f8a85250898
+    sha256: d269aad449641de0ab699ceac5c53f18a746d75e3b3b1d3f8f04cf8a75542f3c
+  - role: candidato_congelado
+    path: cli/agentfirst/catalog/tiny-v2.catalog.yaml
+    commit: 512ab8da44aaf2874283806e396d1f8a85250898
+    sha256: 165a3c0a7edfdc356776e04a4dfea21dceb71a860c6f5b0357400803fdc02fb9
+  - role: candidato_congelado
+    path: cli/agentfirst/config.py
+    commit: 512ab8da44aaf2874283806e396d1f8a85250898
+    sha256: 7709e9a7a531fe6b7d4837ed0db8d6ec01e4510bda3f3c8254da134128e6fbcc
+  - role: candidato_congelado
+    path: cli/agentfirst/emitter.py
+    commit: 512ab8da44aaf2874283806e396d1f8a85250898
+    sha256: edbb93c71726b5435ef13e6cd970a4b93fc40d3da7dde86c6b4d3eb6730d1c9b
+  - role: candidato_congelado
+    path: cli/agentfirst/engine.py
+    commit: 512ab8da44aaf2874283806e396d1f8a85250898
+    sha256: 6bb8654c44194c15f415d79dec98e825b4b3c3b024fbb0456e47817d2e6f0c7b
+  - role: candidato_congelado
+    path: cli/agentfirst/failpoints.py
+    commit: 512ab8da44aaf2874283806e396d1f8a85250898
+    sha256: a8d5fd4f0132a60a7b89aa5c2218107c40496df945c471bfed4e4392e6192dfb
+  - role: candidato_congelado
+    path: cli/agentfirst/journal.py
+    commit: 512ab8da44aaf2874283806e396d1f8a85250898
+    sha256: c3b7c8ae5b7d48a587df73043b495bf12d0010e7c5450979ca35fd590d5dbbdb
+  - role: candidato_congelado
+    path: cli/agentfirst/main.py
+    commit: 512ab8da44aaf2874283806e396d1f8a85250898
+    sha256: b164354c493ac88df424dc78899ba7113300f03c8e2a70e63ca951d79470471a
+  - role: candidato_congelado
+    path: cli/agentfirst/mock/__init__.py
+    commit: 512ab8da44aaf2874283806e396d1f8a85250898
+    sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  - role: candidato_congelado
+    path: cli/agentfirst/mock/server.py
+    commit: 512ab8da44aaf2874283806e396d1f8a85250898
+    sha256: 9bfe853418f02df153b657287220259e06f2a3849750920991580386f1c87591
+  - role: candidato_congelado
+    path: cli/agentfirst/ports.py
+    commit: 512ab8da44aaf2874283806e396d1f8a85250898
+    sha256: db12533e7b2b2c753d5a03a349b8413d1de404ea195906329240671f96674603
+  - role: candidato_congelado
+    path: cli/agentfirst/surface.py
+    commit: 512ab8da44aaf2874283806e396d1f8a85250898
+    sha256: 63eae0bfa05f1d7bfcd8a52b39a190e17b263b58f5b330e7650833ac87fbf164
+  - role: candidato_congelado
+    path: cli/agentfirst/transport.py
+    commit: 512ab8da44aaf2874283806e396d1f8a85250898
+    sha256: 94afb126f34d9f5fbe6e2493f3a4f82b724fa709306ef219e9ab7fe0a7c5112d
+  - role: candidato_congelado
+    path: cli/RELATORIO-EXECUTOR.md
+    commit: 512ab8da44aaf2874283806e396d1f8a85250898
+    sha256: d84a63f9a3fe84cf5051506ebfb02297ea290f7a0926d9dcf409d0b57e78dca1
+  - role: candidato_congelado
+    path: cli/tests/conftest.py
+    commit: 512ab8da44aaf2874283806e396d1f8a85250898
+    sha256: d88c2e5d9dd4b12121192f33339ab5e6693ceff93f1b9f4658ecebc571e3bc27
+  - role: candidato_congelado
+    path: cli/tests/test_emissor_e_hash.py
+    commit: 512ab8da44aaf2874283806e396d1f8a85250898
+    sha256: 6acb90a906f4c8154fc2f5d32e97e8f94860523459bc5300ccbce0ca75067121
+  - role: candidato_congelado
+    path: cli/tests/test_engine_e_transporte.py
+    commit: 512ab8da44aaf2874283806e396d1f8a85250898
+    sha256: 3a4fc05ca7771e86d990f5efe5999d1a4cc6aad9880b48dbee6f9b0445057751
+  - role: candidato_congelado
+    path: cli/tests/test_gates_e_superficie.py
+    commit: 512ab8da44aaf2874283806e396d1f8a85250898
+    sha256: d31b0223a7c3f6b63b6e69117c93437cf5f9ef11a3ab6bcbd9624e53e85d9880
