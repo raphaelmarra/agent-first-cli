@@ -20,7 +20,7 @@ Trajetória do N2: pesquisa 3 ondas (10 frentes) → skill v0.1 → causa-raiz (
 ## Aplicação externa (RAVI, 2026-08-12)
 
 - **Auditoria com lente N2** (`tests/bench/2026-08-12-ravi-audit/`): SDK bem implementado; CLI tasks parcialmente (correção embutida apagada no caminho quente; escritas sem idempotência); API parcialmente. **[Issue #410](https://github.com/filipexyz/ravi/issues/410) aberta** com os 2 gaps críticos + 1 importante ancorados.
-- **Em andamento (agent-68):** N2 executado como processo sobre o domínio tasks do RAVI — desenho do workflow completo (openapi + SDK como modelo, código como evidência) em `tests/bench/2026-08-12-ravi-audit/workflow-tasks/`.
+- **N2 executado como processo** (`workflow-tasks/`, commit `a4efbd7`): contrato `contrato-tasks.v1.yaml` — workflow completo do domínio tasks (pivot único `tasks.dispatch`, FSM dupla, 14 passos, 19 warnings, 8 lacunas). Descobertas: launch plan armado, sub-pivot `create --agent`, sucesso-falso do `report`, cancel/reopen inexistentes. Ganho = fluxo explícito e verificável + 6 guards novos.
 
 ## Pendências conhecidas
 
@@ -33,4 +33,4 @@ Trajetória do N2: pesquisa 3 ondas (10 frentes) → skill v0.1 → causa-raiz (
 
 ## Próximo passo
 
-Colher o contrato tasks do RAVI (agent-68) → decidir com o Gouve: abrir **N3** ou **segunda API do N1**.
+Decidir com o Gouve: abrir **N3** (CLI simulado a partir dos contratos + runtime), **segunda API do N1** (Meli/Inter — critério de funcional), ou **v0.3.3** da skill N2 (peças do RAVI: outcome `blocked` como canal, `nextCommand` invocável, `suggestions[]` no erro).

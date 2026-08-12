@@ -1,5 +1,12 @@
 # progress — CLI AGENT-FIRST
 
+## 2026-08-12 (fim) — N2 executado no RAVI: workflow tasks desenhado e verificado
+
+- `[marco]` **N2 rodou como processo num domínio estrangeiro** (`tests/bench/2026-08-12-ravi-audit/workflow-tasks/`, commit `a4efbd7`): agent-68 executou as 4 passadas sobre tasks do RAVI (openapi + SDK como modelo, código como evidência) → contrato `contrato-tasks.v1.yaml` (parse OK, 15 slots, 14 passos, FSM dupla, 19 warnings, 8 lacunas). Adaptações honestas: ER "não se aplica" declarado; lista-mestra derivada na execução.
+- `[descoberta]` Demandas mapeadas que nem a auditoria tinha visto: **launch plan armado** (dispatch com deps não satisfeitas arma auto-dispatch), sub-pivot embutido em `create --agent`, `done` aceito de qualquer status (sem guard), **sucesso-falso** (`report` em terminal = 200 silencioso), supersede de assignment ativo, cancel/reopen inexistentes.
+- `[sucesso]` **Ganho do exercício (veredito honesto):** não é fluxo "melhor" que o original — é o mesmo fluxo **explícito e verificável** + 6 guards novos (status antes de done/fail, busca antes de retry, wasNoop, ramo launch-plan na prévia, correção preservada, side effects declarados). RAVI já tinha dry-run default no dispatch (= nossa confirmação única nativa).
+- `[próximo]` Decidir com o Gouve: N3, segunda API do N1, ou v0.3.3 (peças do RAVI: outcome `blocked`, `nextCommand` invocável, `suggestions[]`).
+
 ## 2026-08-12 (meio) — N2 executado como processo no RAVI + estado consolidado
 
 - `[em andamento]` agent-68 executando as 4 passadas do N2 sobre o domínio tasks do RAVI (openapi + SDK como modelo, código como evidência) → `tests/bench/2026-08-12-ravi-audit/workflow-tasks/`. Pergunta respondida ao Gouve: SDK é o contrato tipado pronto — poupa a modelagem.
