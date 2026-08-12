@@ -1,5 +1,12 @@
 # progress — CLI AGENT-FIRST
 
+## 2026-08-12 — Auditoria do RAVI com a lente N2 (mão dupla)
+
+- `[marco]` **Primeira aplicação externa da skill N2** (`tests/bench/2026-08-12-ravi-audit/`): agente com SOMENTE a skill como referencial auditou SDK + CLI (domínio tasks) do RAVI (`github.com/filipexyz/ravi`). Parecer: **SDK bem implementado; CLI tasks parcialmente** (infra rica, mas caminho quente de falha a contorna); **API parcialmente** (spec não documenta envelope).
+- `[fracasso no objeto]` 2 gaps críticos no RAVI: (1) **correção embutida apagada no caminho quente** — `fail()` vira "Command could not be completed." genérico (~20 call sites); (2) **escritas de tasks sem idempotência** (sem `idempotencyKey`, embora o padrão exista em outros domínios).
+- `[descoberta]` **RAVI tem peças MELHORES que a nossa lente** — candidatas a v0.3.3 da skill: (1) taxonomia "blocked não é erro" (exit 3 + `outcome: blocked` como canal de primeira classe, com invariantes validados); (2) paginação com `nextCommand` **invocável** no payload (a melhor forma de `next_steps[]` já vista); (3) `suggestions[]` com candidatos por similaridade no erro NOT_FOUND (a correção embutida em forma madura).
+- `[próximo]` Decidir: v0.3.3 absorvendo as 3 peças do RAVI; e/ou devolver os 2 gaps críticos ao RAVI (issue/sugestão).
+
 ## 2026-08-12 — N2: política de confirmação pesquisada, acoplada (v0.3.2) e validada
 
 - `[sucesso]` **Pesquisa L** (`pesquisa-L-politica-confirmacao.md`, commit `0d4b99f`): a política do Goupe tem modelo formal canônico — **4 bandas por confiança** (Jurafsky & Martin SLP3 cap.15: `<α` pergunta aberta, `≥α` confirmação explícita, `≥β` implícita, `≥γ` aceitação silenciosa), modulada pelo **custo do erro** (= reversibilidade OWASP); RavenClaw (thresholds aprendíveis de logs), Horvitz (valor esperado), CrowdER/active learning (verificar > rotular), OWA/data profiling (instâncias > enum da doc). Contraponto Shopify: pré-preenchidos são pulados → irreversível precisa de saliência.
