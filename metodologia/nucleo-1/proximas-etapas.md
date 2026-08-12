@@ -20,7 +20,8 @@ Gaps conhecidos, agrupados por tema. Nenhum é bloqueante para avançar.
 
 ### Skill (metodologia)
 
-- **Cross-page:** lacuna declarada onde página irmã respondia. Regra candidata: buscar em todas as fontes congeladas antes de lacunar. Seria a v3.4.
+- **Cross-page:** regra absorvida na v3.3 (buscar em TODAS as fontes congeladas antes de declarar `tabela-indocumentada`) e reforçada na v3.4 — item encerrado.
+- **Dificuldades do executor da bancada v3.4** (`tests/bench/2026-08-12-n1-v034-exemplo-escrita/resultados.md`): target de aresta `writes` quando o dono do recurso não é endpoint modelado; classificação por campo em volume (~75 campos — a regra de grupo da v3.2 não cobre classificação); proveniência de `action` em `errors` quando a fonte não documenta ação; congelamento de fontes da bancada deve incluir o `llms.txt`; rótulo de lacuna para semântica indocumentada (`semantica-indocumentada` foi ad hoc). Candidatas à v3.5.
 - **9 gaps do braço B** do A/B (`tests/tiny-b/RELATORIO.md`) ainda não viraram patch na skill estável.
 
 ### Formato e ferramental

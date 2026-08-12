@@ -159,3 +159,22 @@
 - `tests/bench/2026-08-11-n2-escala-3-cadastros/resultados.md:11` (contrato v031 como referência; contratos de cliente/produto próprios em `contratos/`)
 - `tests/tiny/GRAFO.md:11-26`, `tests/tiny/LACUNAS.md:8-19`, `tests/tiny/modelos/incluir-pedido.md` (nó 9-20, auth 146, errors 147-167), `incluir-contato.md:25`, `pesquisar-contatos.md:27-40,50-65`
 - `metodologia/nucleo-3/construir-testar.md:3,9-13` (placeholder + direção τ-bench)
+
+---
+
+## 5. Atualização pós-bancadas (2026-08-12)
+
+Os itens do N1 (§3.2) e do N2 (§3.3) foram fechados e validados em bancada (`tests/bench/2026-08-12-n1-v034-exemplo-escrita/` MELHOROU; `tests/bench/2026-08-12-n2-v033-envelope-er/` MELHOROU com desvio de critério registrado):
+
+- **INS-2** → entregue: divisão de risco normatizada (ADR 0007 + nota na spec N1 v3.4).
+- **INS-10** → entregue: exemplo serializado obrigatório em escrita (spec v3.4; validado no blind — Q1 0,5→1,0).
+- **Forma do ODG (odg.yaml vs Markdown)** → decisão registrada: Tiny fica como evidência datada; o runner do N3 consumirá `odg.yaml` do pipeline. Sem migração retroativa.
+- **INS-23** → entregue: `envelope.schema.json` v0.2 (dry_run, plano extraído); contrato v033 valida com 0 violações — D6 morta.
+- **INS-24** → entregue: `x-kind-table` normativa na raiz do schema v0.2.
+- **INS-14** → entregue (default conservador): auto só com blocking-key exata única; calibração Platt segue lacuna de bancada futura.
+- **INS-16** → entregue: guardas tipadas + emenda `busca_inconclusiva` + regra anti-colisão (mesma guarda nunca sai 2× do mesmo estado).
+- **INS-20** → entregue: `plano_hash` obrigatório no `$defs/plano` (mecanismo de expiração da prévia).
+- **INS-21** → entregue: regra da chave `WF-<16 hex>`, uma por run, persistida, reuso só em retentativas do mesmo run. **Ressalva da bancada:** a regra cobre o pivot; estender a sub-pivots é candidata à vNext (item 3 do blind).
+- **INS-25** → parcial→mecanismo entregue: `next_steps[].papel` invocavel|descritivo no schema; contratos das tarefas adjacentes seguem pendentes (downgrade declarado cobre o gap).
+
+Os insumos de runtime/N3 (INS-28..39) e bancada (INS-40..42) seguem **ausentes** — são o objeto da spec do N3, próximo passo.

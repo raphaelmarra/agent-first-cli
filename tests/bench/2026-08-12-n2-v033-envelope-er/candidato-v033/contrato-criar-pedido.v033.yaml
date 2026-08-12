@@ -326,9 +326,9 @@ passada_autonomia:
     veredito: pergunta_recusada
     classes:
       a_busca_direta:   { veredito: n/a, motivo: "chave gerada pelo CLI, não existe na API antes do run", fonte: "SKILL:Passada 1 item 4" }
-      b_cadastro:       { veredito: n/a, motivo: idem, fonte: "SKILL:Passada 1 item 4" }
+      b_cadastro:       { veredito: n/a, motivo: "chave gerada pelo CLI, não existe na API antes do run", fonte: "SKILL:Passada 1 item 4" }
       c_historico_vocab: { veredito: n/a, motivo: "reutilizar chave de run anterior é proibido (1 chave/run)", fonte: "SCHEMA:$defs/plano.chave_idempotencia" }
-      d_tabelas:        { veredito: n/a, motivo: "—", fonte: "GRAFO:Nós" }
+      d_tabelas:        { veredito: n/a, motivo: "nenhuma tabela de domínio armazena chaves de idempotência (tabelas cobrem situações/formas/fretes/descontos)", fonte: "M:tabelas-pedido.md:semantics" }
       e_derivacao:      { veredito: aprovada, motivo: "derivação determinística: WF-<16 hex> (UUIDv4 truncado), gerada 1× por run e persistida", fonte: "SCHEMA:$defs/plano.chave_idempotencia; SKILL:Passada 1 item 4" }
     guidewords: { part_of: "5 classes", other_than: "humano nunca é fonte de chave técnica" }
 
@@ -535,8 +535,8 @@ payload_pivot:
 # Persistida a cada transição. Guardas TIPADAS (v0.3.3 — SKILL:Passada 1 item 4):
 # vocabulário nomeado fechado, nunca prosa livre em `quando:`.
 fsm:
-  vocabulario_guardas: [humano_confirmou, humano_rejeitou, slots_completos, escrita_confirmada, timeout_sem_resposta, busca_encontrou, busca_vazia]
-  vocabulario_guardas_fonte: "SKILL:Passada 1 item 4 (v0.3.3)"
+  vocabulario_guardas: [humano_confirmou, humano_rejeitou, slots_completos, escrita_confirmada, timeout_sem_resposta, busca_encontrou, busca_vazia, busca_inconclusiva]
+  vocabulario_guardas_fonte: "SKILL:Passada 1 item 4 (v0.3.3, emenda de bancada 2026-08-12: busca_inconclusiva)"
   estados:
     coletando:
       papel: "parse NL → slots preenchidos/pendentes; estado resumido por turno (o que falta + comandos possíveis), nunca o histórico inteiro"
@@ -890,7 +890,7 @@ decisoes_bancada:
   - { id: D-2, decisao: "gate único cobrindo dois pivots (P7+P8) numa só prévia", motivo: "skill manda gate antes do pivot e prévia consolidada; a junção é decisão de desenho" }
   - { id: D-3, decisao: "preferir preco_promocional quando != 0, senão preco", motivo: "semântica de qual aplicar não documentada (compõe L-INC-4/L-PSPR-2)" }
   - { id: D-4, decisao: "zero-resultados de pesquisar-pedidos = 'não gravou' na saída de incerto", motivo: "formato de erro indocumentado (L-PSP-4); presumido pelo padrão (L-CP-3)" }
-  - { id: D-5, decisao: "incerto em lancar-estoque/lancar-contas escala para HITL com guarda busca_vazia", motivo: "verificação 'já lançou?' não modelada; vocab de guardas não tem 'busca não modelada' — aproximação registrada (achados-passada3.md A-2)" }
+  - { id: D-5, decisao: "incerto em lancar-estoque/lancar-contas escala para HITL com guarda busca_inconclusiva", motivo: "verificação 'já lançou?' não modelada; a guarda busca_inconclusiva (emenda de bancada 2026-08-12) cobre 'sem busca de conteúdo modelada', distinta de busca_vazia (achados-passada3.md A-2 + auditoria externa)" }
   - { id: D-6, decisao: "tabela de retry do CLI com backoff conservador", motivo: "rate limits indocumentados (L-GLOBAL-3); parâmetros de bancada" }
 
 # --- 9. Demais saídas do N2 --------------------------------------------------------------
