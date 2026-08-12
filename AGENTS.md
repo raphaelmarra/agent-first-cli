@@ -24,6 +24,7 @@ Ciclo reproduzível obrigatório (pesquisa → spec → bancada → executor iso
 - **Markdown de domínio é artefato gerado.** Editar à mão é proibido; edita-se o `odg.yaml` e re-renderiza.
 - **Lacuna se registra, não se inventa.** Doc não diz → vira checkbox de lacuna, nunca suposição.
 - **Critério de teste antes de execução** (scenario-testbench): `cenario.md` commitado antes de rodar.
+- **PRESERVAR O BENCHMARK.** A partir do primeiro commit pré-execução, uma bancada é evidência imutável: é proibido editar, completar, corrigir, limpar, reutilizar ou sobrescrever seu cenário, briefings, inputs, implementação entregue, testes, logs, saídas e resultados. Réplica, correção, nova tentativa ou metodologia revisada cria **outro diretório de bancada**, com novo ID, e apenas referencia a anterior. Execução interrompida permanece registrada como interrompida; nunca é convertida retroativamente em execução válida.
 - **Casos em `casos/` são evidência** — nunca reescrever relatórios datados; correção factual vira nota nova ou doc novo.
 - Commits em Conventional Commits; releases via release-please (quando houver executável).
 
