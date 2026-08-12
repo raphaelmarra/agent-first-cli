@@ -1,36 +1,36 @@
 # activeContext — CLI AGENT-FIRST
 
-**Atualizado:** 2026-08-11 (sessão 3, fim — skill N2 v0.3.1 promovida a produção)
+**Atualizado:** 2026-08-12 (estado consolidado — N2 v0.3.2 oficial, escala validada, auditoria RAVI)
 
 ## Estado atual
 
-**N1 funcional como MVP** (skill `modelar-api-agent-first` v3.3) e **N2 com skill oficial v0.3.1** (`projetar-workflow-agent-first`) — validada em série de bancadas com avaliação blind: baseline 6,0 → v0.1 9,0 → v0.2 10,0 → v0.3 11,5/12 → estresse v0.3.1 PASSOU. Estratégia vigente: **funcional primeiro, otimizar depois do E2E** — gaps de otimização no backlog (`metodologia/nucleo-1/proximas-etapas.md`).
+**N1 funcional como MVP** (skill `modelar-api-agent-first` v3.3) e **N2 com skill oficial v0.3.2** (`projetar-workflow-agent-first`). Estratégia vigente: **funcional primeiro, otimizar depois do E2E** — gaps de otimização no backlog (`metodologia/nucleo-1/proximas-etapas.md`).
+
+Trajetória do N2: pesquisa 3 ondas (10 frentes) → skill v0.1 → causa-raiz (regra sem procedimento não executa, postmortem 0002) → v0.2 (passada de autonomia) → v0.3 (óticas + gate de conclusão) → v0.3.1 (gate de parse + varredura lista-mestra) → **v0.3.2 (política "fechamento proativo com confirmação", Jurafsky 4 bandas + vocabulário observado)**. Série blind: baseline 6,0 → 9,0 → 10,0 → 11,5/12 → escala 3/3 tarefas → v0.3.2 VALIDADA.
 
 ## O que está pronto
 
-- **N1:** skill v3.3 — links raw → modelos por endpoint (slots, match_role, default_source, risk, constraints, errors) + grafo + lacunas. E2E Tiny v2 (16 endpoints) em `tests/tiny/`.
-- **N2:** skill v0.3.1 oficial — modelo → **contrato da tarefa em YAML** (fonte única, ADR 0004). Método: 4 passadas em óticas (escopo → criação → auditoria mecânica → estresse → coerência) + gate externo. Descobertas-chave validadas: estado no CLI (piso 1,38% multi-turn sem isso), confirmação única (terraform plan→apply), erro 2 canais + `retentar_com`, ER 3 bandas, idempotência emulada, passada de autonomia com prova de esgotamento.
-- **Formato canônico N2:** `metodologia/nucleo-2/formato/` — contrato YAML + `envelope.schema.json` normativo (sucesso/erro_negocio/erro_protocolo/previa).
-- **Inventário de tarefas (Passo 0 do N2):** tarefa = 1 pivot + fecho de leituras, com 3 emendas (pesquisa-K). Tiny: 5 tarefas-pivot + 6 stubs.
-- **Contrato de referência:** `tests/bench/2026-08-11-n2-v031-estresse/candidato-v031/contrato-criar-pedido.v031.yaml`.
-- **Processo:** ciclo de aperfeiçoamento com bancada blind reproduzível + auditoria de escopo via `wire.jsonl` (executor isolado é auditável).
+- **N1:** skill v3.3 — links raw → modelos por endpoint + grafo + lacunas. E2E Tiny v2 (16 endpoints) em `tests/tiny/` + 17º modelo (incluir-produto) produzido na rodada de escala.
+- **N2 skill v0.3.2 oficial:** modelo → **contrato da tarefa em YAML** (fonte única, ADR 0004). Método: 4 passadas em óticas (escopo → criação → auditoria mecânica → estresse → coerência) + gate externo; política de confirmação de 4 bandas (confirm, don't ask); idempotência emulada; erro 2 canais + `retentar_com`; FSM com estado `incerto`.
+- **Escala provada:** 3 contratos (pedido, cliente, produto) em `tests/bench/2026-08-11-n2-escala-3-cadastros/` — pipeline N1→N2 ponta a ponta, zero invenção.
+- **Formato canônico:** `metodologia/nucleo-2/formato/` (contrato YAML + `envelope.schema.json`).
+- **Inventário de tarefas (Passo 0):** tarefa = 1 pivot + fecho de leituras (pesquisa-K, validada com 3 emendas).
+- **Processo:** ciclo de aperfeiçoamento com bancada blind + auditoria de escopo via `wire.jsonl`; cadência de duas velocidades (checagem leve para iteração, bancada blind para consolidar).
 
-## Evidências (bancadas, todas commitadas em `tests/bench/`)
+## Aplicação externa (RAVI, 2026-08-12)
 
-- `2026-08-11-n2-skill-workflow/` — A/B v0.1: candidato 9,5 vs baseline 7,0 (INCONCLUSIVO; skill ganha nos arquiteturais)
-- `2026-08-11-n2-passada-autonomia/` — hipótese passada de autonomia: VALIDADA
-- `2026-08-11-n2-v02-igual-v01/` — rerun v0.2 + blind 3 artefatos: v0.2 10,0 / v0.1 9,0 / baseline 6,0 (MELHOROU) + auditoria de warnings (52%)
-- `2026-08-11-n2-v03-mesmo-briefing/` — v0.3: 11,5/12 blind, item variação/frete FECHOU
-- `2026-08-11-n2-v031-estresse/` — v0.3.1: PASSOU (parse gate + varredura 73 lacunas; auditoria do orquestrador)
+- **Auditoria com lente N2** (`tests/bench/2026-08-12-ravi-audit/`): SDK bem implementado; CLI tasks parcialmente (correção embutida apagada no caminho quente; escritas sem idempotência); API parcialmente. **[Issue #410](https://github.com/filipexyz/ravi/issues/410) aberta** com os 2 gaps críticos + 1 importante ancorados.
+- **Em andamento (agent-68):** N2 executado como processo sobre o domínio tasks do RAVI — desenho do workflow completo (openapi + SDK como modelo, código como evidência) em `tests/bench/2026-08-12-ravi-audit/workflow-tasks/`.
 
 ## Pendências conhecidas
 
-- **v0.3.1→v0.4 (backlog):** 3 lacunas ainda escaparam da varredura na v0.3 (L-INC-2, L-OBP-2, L-OBPR-1 — mapeadas na v0.3.1); variação por filtro parcial vs blocking-key (regressão pontual do rerun); linter determinístico do contrato (N3).
 - **N1:** segunda API (Meli/Inter) com skill v3.3 sem adaptar passos — critério de "funcional".
-- **N3:** CLI simulado a partir do contrato + bancada 0.8B (`tests/bench/2026-08-11-n2-workflow-piloto/cenario.md` já desenhado).
-- **Artefatos fora da estrutura:** `pipeline/`, `tests_pipeline/`, `casos/tiny/odg/` (pipeline pausado do N1) — decisão pendente do Gouve.
-- **Postmortems:** 0001 (skill single-endpoint), 0002 (regra sem procedimento). Lição-mãe: regra sem procedimento verificável não executa.
+- **N3:** CLI simulado a partir dos contratos + bancada 0.8B (`tests/bench/2026-08-11-n2-workflow-piloto/cenario.md` desenhado). Peças de runtime identificadas: controlador FSM, transporte, geradores (render/Arazzo/introspecção), persistência, linter.
+- **v0.3.3 candidatas (do RAVI):** outcome `blocked` como canal de primeira classe, `nextCommand` invocável, `suggestions[]` por similaridade no erro.
+- **Artefatos fora da estrutura:** `pipeline/`, `tests_pipeline/`, `casos/tiny/odg/` — decisão pendente do Gouve.
+- **Validação dinâmica Tiny:** `origem` fiscal e vocabs indocumentados travam tarefas — precisa credencial.
+- **Postmortems:** 0001, 0002. Lição-mãe: regra sem procedimento verificável não executa.
 
 ## Próximo passo
 
-Abrir o **N3** (construir CLI simulado a partir do contrato YAML de referência) ou rodar a **segunda API do N1** em paralelo — decisão do Gouve.
+Colher o contrato tasks do RAVI (agent-68) → decidir com o Gouve: abrir **N3** ou **segunda API do N1**.

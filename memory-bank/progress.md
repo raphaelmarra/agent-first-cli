@@ -1,5 +1,11 @@
 # progress — CLI AGENT-FIRST
 
+## 2026-08-12 (meio) — N2 executado como processo no RAVI + estado consolidado
+
+- `[em andamento]` agent-68 executando as 4 passadas do N2 sobre o domínio tasks do RAVI (openapi + SDK como modelo, código como evidência) → `tests/bench/2026-08-12-ravi-audit/workflow-tasks/`. Pergunta respondida ao Gouve: SDK é o contrato tipado pronto — poupa a modelagem.
+- `[registro]` Estado consolidado em `activeContext.md`: trajetória completa do N2 (10 frentes → v0.3.2 oficial), escala 3/3, auditoria RAVI + issue #410, pendências (N3, segunda API N1, candidatas v0.3.3 do RAVI).
+- `[nota]` Modelo dos subagentes: não é selecionável por tarefa (herda o runtime). Se quiser testar k2.7 vs atual: mesmo briefing, 2 modelos, comparar contratos — desenho A/B pronto.
+
 ## 2026-08-12 — Auditoria do RAVI com a lente N2 (mão dupla)
 
 - `[marco]` **Primeira aplicação externa da skill N2** (`tests/bench/2026-08-12-ravi-audit/`): agente com SOMENTE a skill como referencial auditou SDK + CLI (domínio tasks) do RAVI (`github.com/filipexyz/ravi`). Parecer: **SDK bem implementado; CLI tasks parcialmente** (infra rica, mas caminho quente de falha a contorna); **API parcialmente** (spec não documenta envelope).

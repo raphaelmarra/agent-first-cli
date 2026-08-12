@@ -17,7 +17,7 @@ Ciclo reproduzível obrigatório (pesquisa → spec → bancada → executor iso
 ## Skill executável
 
 - **`skills/modelar-api-agent-first/`** — a forma executável do Núcleo 1: briefing versionado que o agente executor recebe. A spec em `metodologia/nucleo-1/` é a referência normativa; a skill é o roteiro operacional. Mudança de metodologia = mudança nos dois (spec manda, skill reflete). Toda versão da skill é validada em bancada antes de consolidar.
-- **`skills/projetar-workflow-agent-first/`** — a forma executável do Núcleo 2 (v0.3.1, oficial): modelo da API → contrato da tarefa em YAML (fonte única, `metodologia/nucleo-2/formato/`). Mesma regra: spec/referência manda, skill reflete, consolidação só após bancada.
+- **`skills/projetar-workflow-agent-first/`** — a forma executável do Núcleo 2 (v0.3.2, oficial): modelo da API → contrato da tarefa em YAML (fonte única, `metodologia/nucleo-2/formato/`). Mesma regra: spec/referência manda, skill reflete, consolidação só após bancada.
 
 ## Regras deste projeto
 
