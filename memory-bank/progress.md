@@ -1,5 +1,13 @@
 # progress — CLI AGENT-FIRST
 
+## 2026-08-11 (sessão 3, noite) — N2: gaps de formato fechados (contrato YAML + inventário + auditoria)
+
+- `[marco]` **Contrato da tarefa em YAML v0.1** (`metodologia/nucleo-2/formato/`, commit `386ff0c`): workflow criar-pedido destilado da prosa para YAML canônico (~720 linhas, 21 chaves) — slots com fontes esgotadas, Helland×OWASP, FSM, ER, mapa de erros com `retentar_com`, lacunas tipadas inline. **Nada normativo se perdeu**; perdas são renderizáveis. `envelope.schema.json` normativo (4 ramos).
+- `[sucesso]` **Inventário de tarefas (Passo 0 do N2):** hipótese "tarefa = 1 pivot + fecho transitivo de leituras" **VALIDADA COM 3 EMENDAS** (pesquisa-K): fecho inclui escritas aninhadas como sub-pivots; canal separado p/ leitura-puras; MECE só sobre escritas-como-pivot + vínculo `compensa → tarefa-mãe`. Inventário Tiny: 5 tarefas-pivot + 6 stubs + N leitura-puras.
+- `[fracasso parcial]` **Auditoria de warnings[]: cobertura 52%** (ponderada ~68%) — mecanismo existe, falta **regra de completude**: 11 lacunas operativas no fluxo e nenhuma virava warning. Top ausentes: L-LES-5, L-OBP-2 (afeta read-after-write), L-INC-7. Input direto p/ v0.3.
+- `[sucesso]` **Avaliação blind do rerun v0.2** (`tests/bench/2026-08-11-n2-v02-igual-v01/`): **B(v0.2)=10,0 · A(v0.1)=9,0 · C(baseline)=6,0** — MELHOROU sob instrumento idêntico. Blind mais estrito que o orquestrador nos dois braços anteriores (~0,5–1,0 inflado). Persiste: nenhum braço infere frete/variação do histórico.
+- `[próximo]` Acoplar na skill v0.3: regra de completude de warnings + Passo 0 (inventário) na spec + teste com o mesmo briefing da v0.1.
+
 ## 2026-08-11 (sessão 3, fim) — N2: skill v0.1 criada e testada (INCONCLUSIVO honesto)
 
 - `[marco]` **Skill N2 v0.1** `skills/projetar-workflow-agent-first/SKILL.md` (commit `6728293`): core das 10 frentes acoplado com nomes citados (Helland, Fellegi-Sunter, terraform plan→apply, rustc, MCP, OWASP, Platt, BFCL V4, APIGen, Stripe).
