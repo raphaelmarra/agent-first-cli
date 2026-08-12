@@ -34,4 +34,4 @@ Trajetória do dia: estudo N3 em 5 frentes + matriz de 42 insumos verificados (v
 
 ## Próximo passo
 
-**Escrever a spec v0 do N3** (superfície, sessão, journal, transporte, engine) sobre a base teórica consolidada — depois bancada τ-style com mock dirigido pelo ODG. Alternativas em aberto: segunda API do N1 (critério de funcional) ou vNext do N2 (itens acima).
+**Piloto N3 v0.1 em andamento** (2026-08-12): spec v0.1 oficial em `metodologia/nucleo-3/spec/` (10 arquivos, 152 reqs, 4 achados ALTOS da auditoria corrigidos — evidência em `metodologia/auditorias/2026-08-12-auditoria-coerencia-spec-n3.md`); ADR 0008; cenario commitado em `tests/bench/2026-08-12-n3-v01-cli-tiny/cenario.md`. **Desvio de token:** suíte independente ADIADA — verificação dos 3 gates (idempotência sob crash, envelope 100% válido, resume) feita pelo coordenador; suíte completa fica para quando houver budget. Falta: executor isolado implementa `cli/` (briefing no cenario.md) → verificação → veredito + consolidação. Alternativas em aberto: segunda API do N1; vNext do N2 (sub-pivots, nextCommand, blocked).
