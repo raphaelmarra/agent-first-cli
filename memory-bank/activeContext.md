@@ -1,6 +1,14 @@
 # activeContext — CLI AGENT-FIRST
 
-**Atualizado:** 2026-08-12 (fim de ciclo — estudo N3 + fechamento dos gaps N1/N2 validados em bancada)
+**Atualizado:** 2026-08-12 (N3 em execução — Pesquisa F concluída; Fase 1 = spec v0)
+
+## N3 — plano v2 aprovado (2026-08-12)
+
+Plano de 6 fases para o N3 v0 (aprovado pelo Gouve após pré-mortem): **0** Pesquisa F (métodos de verificação) → **1** spec v0 fatiada (núcleo mínimo + extensões adiáveis) → **2** ADRs (stack, journal, transporte, fatiamento) → **3** bancada: gerar `odg.yaml` do Tiny via pipeline (artefato novo, não migração) + `cenario.md` commitado antes de codar + suíte de conformidade por agente independente → **4** executor isolado implementa o núcleo (vertical slice: `criar-pedido` Tiny) → **5** verificação (suíte indep. + fault injection + replay + auditoria adversarial) → **6** veredito por rubrica + consolidação.
+
+**Pré-mortem (10 modos de falha — a embutir no cenario.md da Fase 3):** os 3 graves corrigidos no plano: (1) Tiny não tem `odg.yaml` — gerar via pipeline antes da bancada; (2) quem implementa não escreve a suíte que o avalia — suíte independente derivada da spec; (3) big-bang — spec fatiada, bancada v0 cobre só o núcleo. Médios: requisito sem ID não entra (N3-R-xxx); stack é decisão explícita + ADR (candidato Python); replay exige transporte gravado (VCR) + fault injection por enumeração de crash points; HITL na bancada = disposições scriptadas; política de extensão do envelope verificada contra o schema v0.2; veredito por rubrica 0–2 + gates binários nos críticos; executor com inputs permitidos/proibidos declarados (não lê pesquisas/memory-bank).
+
+**Pesquisa F concluída** (commit 7623070): `metodologia/pesquisas/2026-08-12-nucleo3/pesquisa-F1..F5-*.md` — 87 instruções candidatas N3-R, 21 lacunas. Achados-mãe: gate de runtime validando envelope contra schema; meta-testes 100% da árvore de comandos; goldens com comparação semântica; suíte de conformidade versionada estilo test262; invariantes do journal como `@invariant()` Hypothesis; crash testing = enumeração exaustiva de crash points (SQLite/CrashMonkey), sem chaos-monkey; DST mínimo = IO injetado + seed logado (não construir simulador); cobertura da engine ≠ cobertura da FSM (0/1-Switch sobre o grafo do contrato); RTM bidirecional gerada por script (OASIS Test Assertions); harness τ²-bench (estado fresco por fixture, hash canônico do banco inteiro, juiz LLM proibido no gate). Lacunas notáveis: HITL scriptado não existe na literatura (contribuição potencial do projeto); stateful testing de subprocessos que morrem é desenho nosso.
 
 ## Estado atual
 
