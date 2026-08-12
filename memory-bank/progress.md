@@ -151,3 +151,12 @@
 - `[pendente]` Post LinkedIn: rascunho aprovado? (Gouve decidir)
 
 **Próximo:** N1 curto prazo = v3.4 (cross-page + 9 gaps) → segunda API (critério de validação: mesma skill, sem adaptar passos). Endurecimento: `odg.yaml` real + linter, pipeline determinístico (agent-9), validação dinâmica (credencial Tiny), inventário completo v2. Gate de saída do N1 (ao abrir o N2): desenhar `pedido.criar` só com o modelo — **é teste de prontidão, não tarefa do N1** (correção da sessão: desenhar workflow é N2).
+
+## 2026-08-12 (tarde) — N3: especificado e em piloto
+
+- `[feito]` Estudo N3 completo (pesquisas A–E + matriz 42 insumos) → gaps N1/N2 fechados: N1 v3.4 e N2 v0.3.3 oficiais, ambas MELHOROU em bancada. Envelope v0.2 normativo.
+- `[feito]` Pesquisa F (métodos de verificação de implementação) — 5 frentes paralelas, 87 instruções N3-R candidatas, 21 lacunas. HITL scriptado não existe na literatura (contribuição potencial).
+- `[feito]` Spec N3 v0.1: `metodologia/nucleo-3/spec/` (9 blocos, 152 requisitos numerados, fatiamento núcleo/extensão) + auditoria de coerência (4 ALTAS corrigidas) + ADR 0008 (runtime/Python/journal/fatiamento).
+- `[descoberta]` `casos/tiny/odg/odg.yaml` já existia (pipeline, 197 nós) — matriz procurou no lugar errado; mas é estrutural (sem erros/constraints enriquecidos).
+- `[em andamento]` Piloto: executor isolado implementa `cli/` (criar-pedido). Cenario commitado antes (`tests/bench/2026-08-12-n3-v01-cli-tiny/`).
+- `[desvio]` Suíte de conformidade independente adiada (budget de token) — gates verificados pelo coordenador; suíte completa pendente.
