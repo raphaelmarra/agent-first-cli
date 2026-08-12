@@ -23,7 +23,7 @@ Meta-framework que transforma qualquer API raw em CLI agent-first (ADR 0001: o p
 
 ## Em andamento AGORA
 
-**Piloto N3 v0.1:** subagente executor isolado (agent-63) implementando o núcleo do CLI em `cli/` (vertical slice `criar-pedido`, Python, mock dirigido pelo ODG, sem rede real). Quando terminar: coordenador verifica os 3 gates (idempotência sob crash, envelope 100% válido contra schema, resume de qualquer estado) → `resultados.md` com veredito FUNCIONA/PARCIAL/NÃO-FUNCIONA (rubrica no cenario.md) → consolidação.
+**Piloto N3 v0.1:** subagente executor isolado implementando o núcleo do CLI em `cli/` (vertical slice `criar-pedido`, Python, mock dirigido pelo ODG, sem rede real). **Retomada em sessão nova:** subagentes não sobrevivem à sessão — se `cli/` não existir ou estiver incompleto/sem `RELATORIO-EXECUTOR.md`, re-despachar o executor com o briefing da seção "Candidato" de `tests/bench/2026-08-12-n3-v01-cli-tiny/cenario.md`. Com o CLI pronto: verificar os 3 gates (idempotência sob crash, envelope 100% válido contra schema, resume de qualquer estado) → `resultados.md` com veredito FUNCIONA/PARCIAL/NÃO-FUNCIONA (rubrica no cenario.md) → consolidação.
 
 **Desvio de token (registrado):** suíte de conformidade independente ADIADA por falta de budget; verificação dos gates pelo coordenador. Fazer a suíte completa quando houver budget (requisito BAN-01 segue pendente de instanciação).
 
