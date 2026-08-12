@@ -1,0 +1,428 @@
+# ============================================================================
+# CONTRATO DA TAREFA "criar pedido" — Tiny v2 (fonte única, ADR 0004)
+# Gerado pela skill v0.3.1 (projetar-workflow-agent-first) — braço candidato.
+# Toda afirmação tem âncora `arquivo:seção`. O que os modelos não dizem é
+# `lacuna` (L-*) ou `decisao_sem_evidencia` — nunca suposição silenciosa.
+# Markdown é render: editar este YAML, nunca o render.
+# ============================================================================
+contrato: criar-pedido
+versao_contrato: v0.3.1
+verificacao_adversarial: pendente externa   # quem dispara é o orquestrador (skill: Gate externo)
+base_normativa:
+  grafo: "tests/tiny/GRAFO.md"
+  lacunas: "tests/tiny/LACUNAS.md"
+  modelos: "tests/tiny/modelos/ (16 arquivos)"
+nota_metodo: >-
+  A estrutura de referência `metodologia/nucleo-2/formato/` estava FORA do escopo
+  de leitura da bancada; a estrutura deste contrato foi construída apenas a partir
+  do roteiro inline da skill v0.3.1. Idem `envelope.schema.json`: o envelope abaixo
+  segue a descrição textual da skill (passada 1, item 6), não o schema formal.
+
+# ============================================================================
+# PASSADA 0 — ESCOPO (artefato: lista de passos candidatos tipados)
+# ============================================================================
+escopo:
+  pivot:
+    endpoint: tiny.v2.pedidos.incluir
+    tipo: pivot
+    ancora: "GRAFO.md:Nós (risk write); incluir-pedido.md:Metadados do endpoint — semantics.when_to_use 'Criar pedido de venda novo'"
+  sub_pivots:
+    - endpoint: tiny.v2.contatos.incluir
+      tipo: sub-pivot
+      gatilho: "erro 30 'Cliente ... não encontrado' do pivot após esgotamento de busca"
+      ancora: "incluir-pedido.md:errors (codigo_erro 30, action 'pesquisar contato ou incluir antes'); incluir-contato.md:semantics.when_to_use; GRAFO.md:Arestas confidence 0.5 (contatos.incluir → pedidos.incluir, sequence)"
+      entra_na_previa: true   # skill passada 0: sub-pivots entram na mesma prévia
+  fecho_leituras:
+    - { endpoint: tiny.v2.contatos.pesquisar, tipo: read, papel: "resolver identidade do cliente (id, codigo, cpf_cnpj, id_lista_preco, id_vendedor)", ancora: "pesquisar-contatos.md:semantics.when_to_use; GRAFO.md:Arestas 0.7 (contatos.pesquisar → pedidos.incluir)" }
+    - { endpoint: tiny.v2.contatos.obter, tipo: read, papel: "cadastro completo = default_source de cliente.*", ancora: "obter-contato.md:Arestas (produces default_source cliente.*, 0.5); incluir-pedido.md:Metadados side_effects 'registros encontrados carregam dados adicionais do banco'" }
+    - { endpoint: tiny.v2.produtos.pesquisar, tipo: read, papel: "resolver produto por SKU/nome; preço recalculado por idListaPreco", ancora: "pesquisar-produtos.md:semantics.when_to_use + default_source; GRAFO.md:Arestas 0.7 (produtos.pesquisar → pedidos.incluir)" }
+    - { endpoint: tiny.v2.produtos.obter, tipo: read, papel: "validar variação (tipoVariacao=P exige id da variação), unidade, situação", ancora: "obter-produto.md:semantics.when_to_use" }
+    - { endpoint: tiny.v2.produtos.obter-estoque, tipo: read, papel: "pré-checagem de saldo (erro 30 'sem estoque disponível' do pivot)", ancora: "obter-estoque.md:semantics.when_to_use; incluir-pedido.md:errors (cod 30 sem estoque); GRAFO.md:Arestas 0.5 (incluir → obter-estoque, sequence)" }
+    - { endpoint: tiny.v2.listas-precos.pesquisar, tipo: read, papel: "resolver/validar id_lista_preco (inclusive a do cliente)", ancora: "pesquisar-listas-precos.md:semantics.when_to_use + Arestas (contatos.obter → listas-precos.pesquisar)" }
+    - { endpoint: tiny.v2.vendedores.pesquisar, tipo: read, papel: "resolver id_vendedor (vendedor inexistente gera erro no pivot)", ancora: "pesquisar-vendedores.md:semantics.when_to_use; incluir-pedido.md:Campos > Vendedor nota 'Vendedores não existentes geram erro'" }
+    - { endpoint: tiny.v2.tabelas.formas-pagamento, tipo: read, papel: "vocab de forma_pagamento antes de escrever", ancora: "tabelas-formas-pagamento.md:semantics.when_to_use; GRAFO.md:Arestas 0.5 (produces vocab)" }
+    - { endpoint: tiny.v2.tabelas.pedido, tipo: read, papel: "vocab de situacao (e presumidamente forma_envio)", ancora: "tabelas-pedido.md:semantics.when_to_use; GRAFO.md:Arestas 0.5 (produces vocab situacao/forma_envio)" }
+    - { endpoint: tiny.v2.pedidos.obter, tipo: read, papel: "verificação read-after-write do pivot", ancora: "obter-pedido.md:semantics.when_to_use 'confirmação pós-inclusão'; GRAFO.md:Arestas 0.85 (incluir → obter, pedido.id)" }
+    - { endpoint: tiny.v2.pedidos.pesquisar, tipo: read, papel: "(i) saída do estado `incerto`: busca de conteúdo por numeroEcommerce antes de reenviar; (ii) histórico de operações do cliente (fonte c)", ancora: "pesquisar-pedidos.md:Parâmetros (numeroEcommerce blocking-key; cliente busca parcial); skill passada 1 item 4" }
+  escritas_fora_do_kit:
+    # Régua MECE (skill passada 0): toda escrita é pivot de exatamente uma tarefa.
+    - { endpoint: tiny.v2.pedidos.lancar-estoque, motivo: "pivot da tarefa 'lançar estoque' — entra como next_step com caveat, nunca encadeado automaticamente", ancora: "lancar-estoque.md:semantics (risk write, idempotent unknown → L-LES-3)" }
+    - { endpoint: tiny.v2.pedidos.lancar-contas, motivo: "pivot da tarefa 'lançar contas' — idem", ancora: "lancar-contas.md:semantics (idempotent unknown → L-LCO-4)" }
+    - { endpoint: tiny.v2.pedidos.alterar, motivo: "pivot da tarefa 'alterar pedido' (full-replace documentado)", ancora: "alterar-pedido.md:Metadados side_effects" }
+  estornos:
+    # vínculo compensa → tarefa-mãe (skill passada 0); são stubs externos, comportamento nunca evidenciado
+    itens:
+      - { stub: tiny.v2.pedidos.estornar-estoque, compensa: "tarefa 'lançar estoque'", ancora: "GRAFO.md:Stubs externos + Arestas 0.5 (reversão)" }
+      - { stub: tiny.v2.pedidos.estornar-contas, compensa: "tarefa 'lançar contas'", ancora: "GRAFO.md:Stubs externos + Arestas 0.5 (reversão)" }
+    nota: "Não existe estorno/cancelamento de pedido.incluir evidenciado no escopo → o pivot desta tarefa é SEM compensação conhecida (Helland pivot) → gate humano obrigatório."
+
+# ============================================================================
+# PASSADA 1.1 — SLOTS × 5 CLASSES DE FONTE (passada de autonomia)
+# (a) busca direta | (b) cadastro e relacionados | (c) histórico de operações
+# (d) tabelas de domínio | (e) derivação
+# Cobre slots de valor E de match. Guidewords HAZOP aplicados:
+#   PART OF — chequei as 5 classes por slot, inclusive match (variação, homônimo).
+#   OTHER THAN — humano só recebe pergunta com prova de esgotamento (verdict abaixo).
+# ============================================================================
+slots:
+  - slot: cliente.identidade          # slot de MATCH (nome "Fabiana" → contato)
+    a_busca_direta: "contatos.pesquisar pesquisa=<nome> (parcial, documented: 'ou parte') — pesquisar-contatos.md:Parâmetros"
+    b_cadastro: "n/a — é o alvo da busca, não a fonte"
+    c_historico: "pedidos.pesquisar cliente=<nome> (busca parcial documented) sugere candidato com quem já comprou; confirmação pela blocking-key cpf_cnpj/codigo do registro resolvido, nunca pelo filtro parcial — pesquisar-pedidos.md:Parâmetros; skill passada 1.1"
+    d_tabelas: "n/a — sem tabela de contatos"
+    e_derivacao: "n/a — identidade não se deriva"
+    veredito: "AUTÔNOMO via (a); (c) só sugere candidato. Humano só se: zero resultados (cod 20 documented), gap top1−top2 baixo ('duas Fabianas'), ou CPF/CNPJ informado não casa — ver entity_resolution."
+    lacuna_associada: "L-PSC-1 (cpf_cnpj sozinho sem `pesquisa`?); L-PSC-3 (case/acentos da busca parcial)"
+  - slot: cliente.dados_cadastrais    # endereço, tipo_pessoa, ie... (valor)
+    a_busca_direta: "n/a"
+    b_cadastro: "contatos.obter (48 campos) — obter-contato.md:Campos (response); e o PRÓPRIO pivot carrega dados do banco quando cliente.codigo é informado — incluir-pedido.md:Metadados side_effects 'registros encontrados carregam dados adicionais do banco'"
+    c_historico: "n/a — cadastro é a fonte canônica"
+    d_tabelas: "cidade/uf/pais citam tabelas de municípios/países SEM endpoint no escopo — L-GLOBAL-2"
+    e_derivacao: "n/a"
+    veredito: "AUTÔNOMO por omissão: payload mínimo leva cliente.nome + cliente.codigo (+cpf_cnpj se conhecido); dados cadastrais NÃO são reenviados (evita sobrescrever cadastro; atualizar_cliente='N' — incluir-pedido.md:Campos > Cliente). Endereço só entra se o usuário pedir entrega diferente."
+  - slot: item.produto                # slot de MATCH (SKU X → produto)
+    a_busca_direta: "produtos.pesquisar pesquisa=<SKU> (parcial, casa nome E código? → L-PSPR-1) — pesquisar-produtos.md:Parâmetros"
+    b_cadastro: "produtos.obter valida situação/tipoVariacao/unidade — obter-produto.md:semantics.when_to_use"
+    c_historico: "pedidos.pesquisar do cliente resolvido → obter-pedido → itens[].codigo sugere recompra; blocking-key = item.codigo exato — GRAFO.md:Arestas 0.7 (pedidos.obter → produtos.obter)"
+    d_tabelas: "n/a"
+    e_derivacao: "n/a"
+    veredito: "AUTÔNOMO via (a) com pós-filtro local por código exato [decisao_sem_evidencia D1 — L-PSPR-3: não há filtro exato na API]; ambiguidade → entity_resolution."
+  - slot: item.variacao               # slot de MATCH (cor/tamanho implícito)
+    a_busca_direta: "n/a — pesquisa retorna tipoVariacao mas não escolhe a variação"
+    b_cadastro: "produtos.obter: tipoVariacao='P' EXGE id da variação, não do pai — obter-produto.md:semantics.when_to_use; variacoes[].variacao.id — obter-produto.md:Campos (response)"
+    c_historico: "histórico do cliente (obter-pedido.itens) sugere a variação já comprada — GRAFO.md:Arestas 0.7"
+    d_tabelas: "n/a"
+    e_derivacao: "n/a"
+    veredito: "AUTÔNOMO se usuário nomeou a variação e ela casa 1:1 em variacoes[]; tipoVariacao='P' sem variação identificável = pergunta ao humano COM prova (lista de variações no payload de revisão)."
+  - slot: item.quantidade             # valor
+    a_busca_direta: "n/a"
+    b_cadastro: "n/a"
+    c_historico: "n/a — quantidade passada não é evidência da desejada"
+    d_tabelas: "n/a"
+    e_derivacao: "n/a"
+    veredito: "VEm DO USUÁRIO (instrução). Ausente = slot faltante na prévia (pergunta legítima — dado não existe em fonte alguma; OTHER THAN respeitado)."
+  - slot: item.unidade                # valor
+    a_busca_direta: "n/a"
+    b_cadastro: "produtos.obter.unidade — GRAFO.md:Arestas 0.7 (produtos.obter → pedidos.incluir: id/codigo/unidade/preco)"
+    c_historico: "n/a"
+    d_tabelas: "n/a"
+    e_derivacao: "n/a"
+    veredito: "AUTÔNOMO via (b); required no pivot (incluir-pedido.md:constraint Requires itens)."
+  - slot: item.valor_unitario         # valor
+    a_busca_direta: "produtos.pesquisar com idListaPreco=<lista do cliente> → preco recalculado — pesquisar-produtos.md:default_source (provenance: inferred) + Parâmetros 'preços calculados conforme lista informada'"
+    b_cadastro: "produtos.obter.preco (lista padrão? → L-OBPR-2)"
+    c_historico: "obter-pedido.itens[].valor_unitario do último pedido do cliente — GRAFO.md:Arestas 0.7"
+    d_tabelas: "listas-precos.pesquisar.acrescimo_desconto (base de cálculo indocumentada → L-PLP-2: NÃO derivar)"
+    e_derivacao: "n/a — proibido derivar: L-PLP-2"
+    veredito: "AUTÔNOMO via (a) quando lista do cliente resolvida; senão (b) com warning W-PRECO; valor vai à prévia COM proveniência (skill passada 1.1). Se usuário informou preço, o dele prevalece."
+    lacuna_associada: "L-INC-4 (default_source não documentado — inferred)"
+  - slot: id_lista_preco              # match/valor
+    a_busca_direta: "listas-precos.pesquisar pesquisa=<descricao> (pesquisa opcional — listagem total possível) — pesquisar-listas-precos.md:Parâmetros"
+    b_cadastro: "contato.id_lista_preco (pesquisar-contatos response; obter-contato) — pesquisar-contatos.md:Campos (response)"
+    c_historico: "obter-pedido.id_lista_preco do histórico — obter-pedido.md:Campos (tipo `object` na fonte → L-OBP-1)"
+    d_tabelas: "n/a — é ela a tabela"
+    e_derivacao: "n/a"
+    veredito: "AUTÔNOMO via (b) (lista do cliente) validada por (a); usuário pode forçar. Zero resultados de (a): comportamento indocumentado (L-PLP-3) → outcome desconhecido = erro → HITL."
+  - slot: forma_pagamento             # valor com vocab
+    a_busca_direta: "n/a"
+    b_cadastro: "n/a — contato não carrega forma de pagamento (48 campos, obter-contato.md)"
+    c_historico: "obter-pedido.forma_pagamento do último pedido do cliente — obter-pedido.md:Campos > Pagamento"
+    d_tabelas: "tabelas.formas-pagamento (vocab) — tabelas-formas-pagamento.md:semantics.when_to_use; schema do retorno indocumentado → L-TFP-1; relação códigos×exemplos não confirmada → L-TFP-3"
+    e_derivacao: "n/a"
+    veredito: "SEMI-AUTÔNOMO: (c) sugere, (d) valida vocab; sem as duas e sem dado do usuário = omitir (campo não required — incluir-pedido.md:Campos > Pagamento) com warning W-FORMA-PAG. Nunca inventar código."
+  - slot: parcelas                    # valor
+    a_busca_direta: "n/a"
+    b_cadastro: "n/a"
+    c_historico: "obter-pedido.parcelas do histórico (sem `destino` no retorno → L-OBP-2)"
+    d_tabelas: "n/a"
+    e_derivacao: "n/a — regra de parcelamento por forma_pagamento não documentada"
+    veredito: "VEm DO USUÁRIO ou omite. Omitir afeta o next_step lançar-contas (comportamento sem parcelas indocumentado → L-LCO-3) — warning W-PARCELAS."
+  - slot: id_vendedor                 # match/valor
+    a_busca_direta: "vendedores.pesquisar pesquisa=<nome/codigo> (busca parcial NÃO afirmada → L-PVE-1) — pesquisar-vendedores.md:Parâmetros"
+    b_cadastro: "contato.id_vendedor (vendedor habitual do cliente) — pesquisar-contatos.md:Campos (response)"
+    c_historico: "obter-pedido.id_vendedor — obter-pedido.md:Campos > Vendedor"
+    d_tabelas: "n/a"
+    e_derivacao: "n/a"
+    veredito: "AUTÔNOMO via (b) (vendedor do cliente) com fallback (a)/(c); campo não required; inexistente gera erro no pivot (incluir-pedido.md:Campos > Vendedor) — por isso nunca enviar sem resolver. nome_vendedor é desconsiderado se id informado (constraint relational documented)."
+  - slot: situacao                    # valor com vocab
+    a_busca_direta: "n/a"
+    b_cadastro: "n/a"
+    c_historico: "n/a"
+    d_tabelas: "tabelas.pedido (vocab) — tabelas-pedido.md:Arestas; retorno indocumentado → L-TPD-1; vocab diverge entre páginas → L-TPD-3/L-PSP-6"
+    e_derivacao: "n/a"
+    veredito: "OMITIR (não required — incluir-pedido.md:Dados Gerais). Não escrever situacao enquanto L-TPD-3 aberta: valor errado pode bloquear alterações futuras ('aberto'/'aprovado' — alterar-pedido.md:side_effects). Warning W-SITUACAO."
+  - slot: numero_pedido_ecommerce     # valor — CHAVE DE IDEMPOTÊNCIA
+    a_busca_direta: "n/a"
+    b_cadastro: "n/a"
+    c_historico: "pedidos.pesquisar numeroEcommerce=<chave> — verificação de duplicata e saída de `incerto` — pesquisar-pedidos.md:Parâmetros (blocking-key)"
+    d_tabelas: "n/a"
+    e_derivacao: "GERADA PELO CLI em toda escrita (skill passada 1.4 — idempotência emulada); duplicata é rejeitada pela API — incluir-pedido.md:errors (cod 30 'Pedido com número ... já existe')"
+    veredito: "AUTÔNOMO via (e). SEMPRE preenchido pelo CLI, mesmo sem e-commerce real: é a única proteção documentada contra dupla inclusão (L-INC-5)."
+  - slot: data_pedido                 # valor
+    a_busca_direta: "n/a"
+    b_cadastro: "n/a"
+    c_historico: "n/a"
+    d_tabelas: "n/a"
+    e_derivacao: "data corrente do CLI [decisao_sem_evidencia D2 — nenhum default documentado em incluir-pedido.md:Dados Gerais]"
+    veredito: "AUTÔNOMO via (e) com D2 declarada na prévia; usuário pode sobrescrever."
+  - slot: frete                       # frete_por_conta, forma_envio, valor_frete (valor)
+    a_busca_direta: "n/a"
+    b_cadastro: "n/a"
+    c_historico: "obter-pedido.frete_* do histórico — obter-pedido.md:Campos > Frete"
+    d_tabelas: "forma_envio 'conforme tabela' — aresta inferred para tabelas.pedido (GRAFO.md:Arestas 0.5); tabela de formas de envio SEM endpoint (L-GLOBAL-2)"
+    e_derivacao: "n/a"
+    veredito: "OMITIR salvo dado do usuário; vocab de escrita [R,D] vs leitura [R,D,T,3,4,S] diverge (L-OBP-3) — só escrever o que o usuário disse dentro de [R,D]."
+  - slot: endereco_entrega            # valor (12 campos opcionais)
+    a_busca_direta: "n/a"
+    b_cadastro: "obter-contato endereco.* — obter-contato.md:Campos (response); bloco só 'se diferente do cliente' — incluir-pedido.md:Endereço de entrega"
+    c_historico: "obter-pedido.endereco_entrega do histórico"
+    d_tabelas: "cidade/país — tabelas externas sem endpoint → L-GLOBAL-2"
+    e_derivacao: "n/a"
+    veredito: "OMITIR por padrão (= entrega no endereço cadastral); se usuário pedir entrega diferente, (b)/(c) sugerem e usuário confirma na prévia."
+  - slot: marcadores                  # valor — SIDE EFFECT
+    a_busca_direta: "n/a (stub tags/incluir-marcadores fora do escopo — GRAFO.md:Stubs)"
+    b_cadastro: "n/a"
+    c_historico: "n/a"
+    d_tabelas: "n/a"
+    e_derivacao: "n/a"
+    veredito: "NEUTRALIZADO: nunca enviar marcadores — descrição inexistente CRIA marcador automaticamente (side effect documented — incluir-pedido.md:Metadados side_effects). Neutralização declarada na prévia (skill passada 1.2/1.7)."
+
+# ============================================================================
+# PASSADA 1.2 — PASSOS CLASSIFICADOS (Helland × OWASP AISVS)
+# Risco por chamada-com-payload, não por endpoint.
+# ============================================================================
+passos:
+  - id: S1
+    chamada: "contatos.pesquisar(pesquisa=<nome cliente>)"
+    classe: read-only
+    helland: retriable
+    ancora: "pesquisar-contatos.md:Metadados (risk read, idempotent true)"
+  - id: S1b
+    chamada: "contatos.obter(id=<contato resolvido>)"
+    classe: read-only
+    helland: retriable
+    ancora: "obter-contato.md:Metadados"
+  - id: S2
+    chamada: "produtos.pesquisar(pesquisa=<SKU>, idListaPreco=<lista do cliente, se resolvida>)"
+    classe: read-only
+    helland: retriable
+    ancora: "pesquisar-produtos.md:Metadados + Parâmetros"
+  - id: S2b
+    chamada: "produtos.obter(id=<produto resolvido>)"
+    classe: read-only
+    helland: retriable
+    ancora: "obter-produto.md:Metadados"
+  - id: S2c
+    chamada: "produtos.obter-estoque(id=<produto/variação>)"
+    classe: read-only
+    helland: retriable
+    papel: "pré-checagem obrigatória antes do pivot [obrigatoriedade = decisao_sem_evidencia D8; a recomendação é documentada: obter-estoque.md:semantics.when_to_use + incluir-pedido.md:errors cod 30]"
+    ancora: "obter-estoque.md:Metadados"
+  - id: S3
+    chamada: "listas-precos.pesquisar / vendedores.pesquisar / tabelas.formas-pagamento / tabelas.pedido"
+    classe: read-only
+    helland: retriable
+    ancora: "Metadados dos 4 modelos (risk read, idempotent true)"
+  - id: S4
+    chamada: "pedidos.pesquisar(cliente=<nome/codigo>) — histórico (fonte c) e checagem de duplicata por numeroEcommerce"
+    classe: read-only
+    helland: retriable
+    ancora: "pesquisar-pedidos.md:Metadados; constraint: ≥1 parâmetro obrigatório (documented)"
+  - id: S5
+    chamada: "contatos.incluir(contatos=[{sequencia: 1, nome, situacao: 'A', tipo_pessoa, cpf_cnpj?}])"
+    classe: write
+    helland: "sub-pivot; NÃO retriable cego (idempotent unknown → L-INC-C-3); compensação: stub contatos.alterar, comportamento nunca evidenciado → na melhor hipótese external-reversible"
+    pre_condicao: "esgotamento documentado: pesquisa por nome (cod 20) E por cpf_cnpj se disponível (dedupe recomendada — incluir-contato.md:semantics.when_not_to_use 'verificar antes via pesquisa por cpf_cnpj')"
+    payload_minimo: "sequencia + nome + situacao são Required (incluir-contato.md:constraints); situacao vocab de escrita [A,I,S] (L-CON-4)"
+    ancora: "incluir-contato.md:Metadados + constraints"
+  - id: S6
+    chamada: "pedidos.incluir(pedido=<schema enxuto>)"
+    classe: write
+    helland: "PIVOT — sem compensação conhecida no escopo (nenhum estorno de pedido evidenciado); retriable SOMENTE com o mesmo numero_pedido_ecommerce (duplicata rejeitada, documented); idempotência formal desconhecida (L-INC-5)"
+    side_effects_neutralizados:
+      - "cliente.atualizar_cliente='N' (default documented 'S' — incluir-pedido.md:Campos > Cliente; skill passada 1.2: neutralizar por padrão)"
+      - "sem bloco marcadores (criação automática documented — incluir-pedido.md:Metadados side_effects)"
+    gate: "confirmação única do humano IMEDIATAMENTE ANTES (skill passada 1.7) — inclui o sub-pivot S5 quando presente (executado antes do pivot, também sob a mesma confirmação)"
+    ancora: "incluir-pedido.md:Metadados (risk write, errors, constraints)"
+  - id: S7
+    chamada: "pedidos.obter(id=<registro.id retornado>)"
+    classe: read-only
+    helland: retriable
+    papel: "read-after-write: fecha `verificado`; outcome verificável (skill: log de trajetória)"
+    ancora: "obter-pedido.md:semantics.when_to_use"
+
+# ============================================================================
+# PASSADA 1.3 — SCHEMA ENXUTO do payload do pivot (≤10–30 campos, ≤2 níveis)
+# ============================================================================
+schema_enxuto:
+  ancora: "campos e required de incluir-pedido.md:Campos (request)"
+  pedido:
+    data_pedido: "string dd/mm/aaaa (e — CLI; D2)"
+    numero_pedido_ecommerce: "string(50) (e — chave idempotência CLI)"
+    cliente:
+      nome: "string(30) REQUIRED — incluir-pedido.md:constraint Requires; truncado com aviso (D9)"
+      codigo: "string(30) blocking-key do contato resolvido (carrega cadastro do banco — side_effect documented)"
+      cpf_cnpj: "string(18) se conhecido (papel de busca não documentado → L-INC-2: enviado como dado, não como chave)"
+      tipo_pessoa: "enum [F,J,E] do cadastro (obter-contato)"
+      atualizar_cliente: "'N' SEMPRE (neutralização de side effect)"
+    itens:
+      - item:
+          id_produto: "int (variação quando tipoVariacao='P' — obter-produto.md:when_to_use)"
+          codigo: "string(60) — reforço de blocking-key (nota 'campos de código buscam registros')"
+          descricao: "string(120) REQUIRED — do cadastro (produtos.obter.nome)"
+          unidade: "string(3) REQUIRED — do cadastro"
+          quantidade: "decimal REQUIRED — do usuário ('.' separador, documented)"
+          valor_unitario: "decimal REQUIRED — ver slot item.valor_unitario (proveniência na prévia)"
+    id_lista_preco: "int, se resolvida (opcional)"
+    id_vendedor: "int, se resolvido (opcional; nunca nome sem id — constraint relational)"
+    forma_pagamento: "string(30), só se vocab validado (opcional; L-TFP-1/3)"
+    parcelas: "só se o usuário pediu (opcional; L-LCO-3/L-LCO-5)"
+  fora_do_schema: "situacao, marcadores, endereco_entrega, frete, intermediador, pagamentos_integrados, ecommerce/id_ecommerce (L-INC-1) — omitidos por veredito de slot ou constraint Requires condicional"
+  lote: "1 pedido por chamada [decisao_sem_evidencia D3 — limite de lote indocumentado → L-INC-6; parser de 2 camadas trata registros[] mesmo assim]"
+
+# ============================================================================
+# PASSADA 1.4 — FSM (estado no workflow, nunca no contexto do modelo)
+# ============================================================================
+fsm:
+  estados: [coletando, resolvendo, aguardando_hitl, executando, verificado, incerto]
+  persistencia: "a cada transição (skill passada 1.4); o modelo recebe por turno: estado resumido + o que falta + comandos possíveis — nunca o histórico inteiro (regra inegociável 1)"
+  transicoes:
+    - { de: coletando, para: resolvendo, quando: "instrução parseada: cliente + ≥1 item (SKU+quantidade) identificados ou marcados faltantes" }
+    - { de: resolvendo, para: aguardando_hitl, quando: "todos os slots com veredito AUTÔNOMO resolvidos E matches confirmados (entity_resolution); prévia montada. Perguntas legítimas (slot que só o usuário tem, ex.: quantidade) também transitam para aguardando_hitl com prova de esgotamento anexada" }
+    - { de: aguardando_hitl, para: executando, quando: "humano confirma a prévia única (inclui sub-pivot S5 se houver). Prévia expirada (contexto mudou) → volta a resolvendo (skill passada 1.7: plan stale é recusado)" }
+    - { de: executando, para: verificado, quando: "S6 OK (parser 2 camadas: status global E registro.status = OK) E S7 read-after-write confirma pedido.id/numero. Se S7 retornar cod 32 logo após a inclusão (processamento possivelmente assíncrono — L-INC-7): até 3 re-leituras com espera crescente [decisao_sem_evidencia D10 — comportamento assíncrono indocumentado]; persistindo → incerto (NÃO reenviar S6: a inclusão já foi confirmada pelo retorno de S6)" }
+    - { de: executando, para: incerto, quando: "timeout/falha de rede APÓS envio de S5 ou S6 (sem resposta)" }
+    - { de: incerto, para: executando, quando: "SAÍDA OBRIGATÓRIA: busca de conteúdo antes de reenviar — pedidos.pesquisar(numeroEcommerce=<chave CLI>) para S6; contatos.pesquisar(cpf_cnpj/nome) para S5. Achou → NÃO reenviar, obter e seguir. Não achou → reenviar com a MESMA chave (duplicata rejeitada documented em S6 — incluir-pedido.md:errors; em S5 o reenvio aceita risco de duplicata → L-INC-C-3, mitigado pela dedupe prévia). NUNCA retry cego de escrita (regra inegociável: erros comuns)" }
+    - { de: verificado, para: "(terminal)", quando: "envelope de sucesso emitido com warnings[] e next_steps[]" }
+  idempotencia_emulada:
+    mecanismo: "chave numero_pedido_ecommerce gerada pelo CLI em toda escrita S6 + unicidade da própria API (rejeição de duplicata documented)"
+    ancora: "skill passada 1.4; incluir-pedido.md:errors (cod 30 duplicata)"
+    sub_pivot: "S5 não tem unicidade documentada (L-INC-C-3) → proteção = dedupe prévia por cpf_cnpj + busca de conteúdo no estado incerto"
+
+# ============================================================================
+# PASSADA 1.5 — ENTITY RESOLUTION (Fellegi-Sunter → MDM)
+# ============================================================================
+entity_resolution:
+  aplica_se_a: [cliente.identidade, item.produto, item.variacao, id_vendedor, id_lista_preco]
+  bandas:
+    - { banda: auto_aceita, regra: "score ≥ t_alto E gap(top1−top2) ≥ g" }
+    - { banda: revisao_humana, regra: "t_baixo ≤ score < t_alto OU gap < g (ambiguidade é eixo INDEPENDENTE do score — 'duas Fabianas' com score alto igualmente revisa)" }
+    - { banda: rejeita, regra: "score < t_baixo → zero candidatos ou nenhum plausível → prova de esgotamento + pergunta" }
+  thresholds: "Platt scaling [bancada: piso ~30 rótulos] — t_alto/t_baixo/g calibrados fora deste contrato"
+  evidencias_por_entidade:
+    contato: "codigo, cpf_cnpj, situacao (cuidado: vocabs divergentes — L-CON-4), id_lista_preco, id_vendedor, cidade/uf — pesquisar-contatos.md:Campos (response)"
+    produto: "codigo (pós-filtro exato — D1), gtin, tipoVariacao, situacao, preco — pesquisar-produtos.md:Campos (response)"
+    variacao: "variacoes[].variacao.{id,codigo,grade[]} — obter-produto.md:Campos (response)"
+    vendedor: "id, codigo, nome, situacao (vocab não declarado → L-PVE-4) — pesquisar-vendedores.md:Campos (response)"
+  payload_revisao: "200–400 tokens: candidato top1 + alternativos + evidências acima (skill passada 1.5)"
+  disposicoes_rejeicao: [rejeitar_todos, corrigir_slot, trocar_candidato]
+  historico_como_sugestao: "fonte (c) só SUGERE candidato e entra como evidência; a confirmação é sempre pela blocking-key do registro resolvido (cpf_cnpj/codigo/gtin), nunca pelo filtro parcial (skill: 'filtro parcial busca na pessoa errada')"
+
+# ============================================================================
+# PASSADA 1.6 — JSON DE SAÍDA (envelope)
+# Forma descrita pela skill passada 1 item 6; envelope.schema.json fora do escopo (ver nota_metodo).
+# ============================================================================
+saida:
+  sucesso:
+    dados: "{ pedido_id, numero, numero_pedido_ecommerce, situacao (de S7), total_pedido (de S7 — obter-pedido.md:Campos > Totais), contato_criado: bool }"
+    warnings: "lista de caveats estruturados { ref: L-*, codigo: W-*, mensagem } — ver seção warnings"
+    next_steps:
+      - { invocavel: "tarefa 'lançar estoque' (tiny.v2.pedidos.lancar-estoque, id=pedido_id)", caveat: "HITL obrigatório: write sem erros documentados (L-LES-2), idempotência desconhecida — dupla baixa possível (L-LES-3); id_deposito não resolvível no escopo (L-LES-1/L-OBE-1) — usar default 'principal' documentado (lancar-estoque.md:Parâmetros); estorno é stub não evidenciado" }
+      - { invocavel: "tarefa 'lançar contas' (tiny.v2.pedidos.lancar-contas, id=pedido_id)", caveat: "HITL obrigatório: exige parcelas configuradas (L-LCO-3 aberta), dupla geração de títulos não documentada (L-LCO-4); estorno é stub" }
+      - { invocavel: "obter pedido (tiny.v2.pedidos.obter, id=pedido_id)", caveat: null }
+  erro:
+    dois_canais:
+      protocolo: "falha de transporte/HTTP/parse ANTES de qualquer escrita confirmada → nada aconteceu, retry cego seguro SOMENTE para chamadas read-only; se a falha foi pós-envio de escrita → NÃO é erro, é estado `incerto` da FSM"
+      negocio:
+        payload: "{ codigo, campo, esperado, recebido, sugestao, retentar_com: { aplicabilidade: machine_applicable | needs_confirmation } }"
+        codigo_estavel: "namespaced dominio.MOTIVO, só-aditivo (Stripe/AIP-193 via skill)"
+    tabela_de_erros:
+      # cod 30 é POLISSÊMICO: mapeia por (endpoint, código, padrão de mensagem) — skill passada 1.6
+      - { match: "endpoint=pedidos.incluir, cod=30, msg~/Cliente .* não encontrado/", codigo: tiny.PEDIDO.CLIENTE_NAO_ENCONTRADO, campo: cliente.codigo, sugestao: "executar ramo S5 (sub-pivot cadastro) após esgotamento de busca", retentar_com: needs_confirmation, ancora: "incluir-pedido.md:errors" }
+      - { match: "endpoint=pedidos.incluir, cod=30, msg~/sem estoque disponível/", codigo: tiny.PEDIDO.SEM_ESTOQUE, campo: "itens[].item.codigo", sugestao: "re-checar produtos.obter-estoque; ajustar quantidade ou remover item", retentar_com: needs_confirmation, ancora: "incluir-pedido.md:errors" }
+      - { match: "endpoint=pedidos.incluir, cod=30, msg~/número .* já existe/", codigo: tiny.PEDIDO.DUPLICADO, campo: numero_pedido_ecommerce, sugestao: "obter o pedido existente (S4→S7); NUNCA retentar com o mesmo número", retentar_com: machine_applicable, ancora: "incluir-pedido.md:errors (action documented)" }
+      - { match: "endpoint=pedidos.incluir, cod=30, msg=<fora dos 3 padrões>", codigo: tiny.PEDIDO.ERRO_30_DESCONHECIDO, sugestao: "HITL com mensagem crua — código polissêmico sem padrão conhecido (L-GLOBAL-1: tabela de códigos completa fora do escopo)", retentar_com: needs_confirmation }
+      - { match: "endpoint=pedidos.incluir, cod=31", codigo: tiny.PEDIDO.CAMPO_OBRIGATORIO, campo: "<nomeado na mensagem>", sugestao: "preencher o campo indicado (mensagem carrega o campo — documented)", retentar_com: machine_applicable, ancora: "incluir-pedido.md:errors" }
+      - { match: "qualquer endpoint, cod=2", codigo: tiny.AUTH.TOKEN_INVALIDO, sugestao: "corrigir credencial — NÃO retentar (documented: 'corrigir credencial antes de prosseguir'); classificado como negócio e não protocolo porque é resposta da API com retorno.status=Erro", retentar_com: needs_confirmation, ancora: "errors de todos os 16 modelos" }
+      - { match: "endpoint=*.pesquisar (contatos/produtos), cod=20", codigo: tiny.BUSCA.VAZIO_SIGNIFICATIVO, sugestao: "afrouxar filtro (ação documented); alimenta prova de esgotamento — NÃO é falha de infra", retentar_com: machine_applicable, ancora: "pesquisar-contatos.md:errors; pesquisar-produtos.md:errors" }
+      - { match: "endpoint=*.obter, cod=32", codigo: tiny.BUSCA.NAO_LOCALIZADO, sugestao: "re-resolver id via pesquisa (ação documented em obter-*)", retentar_com: machine_applicable, ancora: "obter-pedido/contato/produto/estoque.md:errors" }
+      - { match: "endpoint=contatos.incluir, registro.cod=6", codigo: tiny.CONTATO.CAMPO_OBRIGATORIO, campo: "<nomeado na mensagem>", sugestao: "corrigir e reenviar APENAS o registro falho (ação documented)", retentar_com: machine_applicable, ancora: "incluir-contato.md:errors" }
+      - { match: "endpoint=contatos.incluir, msg~/vendedor .* deve existir/", codigo: tiny.CONTATO.VENDEDOR_INEXISTENTE, campo: id_vendedor, sugestao: "resolver via vendedores.pesquisar (ação documented nota 7)", retentar_com: machine_applicable, ancora: "incluir-contato.md:errors" }
+      - { match: "qualquer, resposta fora dos padrões acima", codigo: tiny.DESCONHECIDO, sugestao: "HITL com payload cru — tabelas de códigos de erro/status de processamento fora do escopo (L-GLOBAL-1); NUNCA classificar outcome desconhecido como vazio ou sucesso", retentar_com: needs_confirmation }
+    retries:
+      regra: "quem decide retry é o CLI por esta tabela, NUNCA o modelo; machine_applicable → até 2–3 retentativas com a correção aplicada; esgotou → HITL (skill passada 1.6)"
+  outcomes_de_busca:
+    # 3 outcomes, não 2 (skill passada 1.6)
+    ok: "status=OK com registros"
+    vazio_significativo: "cod 20 documented em contatos/produtos; em pedidos.pesquisa o formato é indocumentado (L-PSP-4/L-CON-5) e em vendedores/listas idem (L-PVE-5/L-PLP-3) → nesses três, 'sem registros' só é vazio-significativo se vier cod 20 explícito; caso contrário outcome=erro (tiny.DESCONHECIDO) → HITL"
+    erro: "qualquer outro código/exceção"
+  parser_2_camadas:
+    regra: "status global OK NÃO basta: validação é POR REGISTRO — checar registros[].registro.status/codigo_erro mesmo com retorno.status='OK' (documented em incluir-contato.md:side_effects — exemplo status OK + registro Erro cod 6; mesma estrutura de registros[] em incluir-pedido.md:Campos response)"
+    camada1: "retorno.status / retorno.codigo_erro"
+    camada2: "retorno.registros[].registro.{status,codigo_erro,erros[]}"
+    divergencias_schema: "ao ler obter-pedido na verificação: item.codigo tem tamanho 20 (vs 60 na escrita), info_adicional vs informacao_adicional, parcela sem destino (L-OBP-2) — parser tolera os dois nomes"
+
+# ============================================================================
+# PASSADA 1.7 — CONFIRMAÇÃO ÚNICA ANTES DO PIVOT
+# ============================================================================
+previa_pivot:
+  formato: "200–400 tokens consolidando (skill passada 1.7 — terraform plan→apply)"
+  conteudo:
+    - "cliente: quem será usado (id/codigo/cpf_cnpj) + evidências do match + alternativos rejeitados"
+    - "itens: produto (id/codigo), variação, quantidade, valor_unitario COM proveniência (lista do cliente via pesquisar-produtos | cadastro | histórico | usuário)"
+    - "pagamento: forma_pagamento/parcelas ou 'omitido' + motivo"
+    - "lista de preço e vendedor resolvidos (ou omitidos)"
+    - "side effects NEUTRALIZADOS: atualizar_cliente='N', sem marcadores (ambos documented como side effects do endpoint)"
+    - "sub-pivot: 'cadastrar novo contato <nome>' quando S5 presente"
+    - "chave de idempotência numero_pedido_ecommerce gerada"
+    - "lacunas assumidas (warnings W-* que seguem no envelope)"
+    - "decisões sem evidência assumidas (D1–D8 aplicáveis)"
+  expiracao: "contexto mudou (cliente/itens/preço/lista alterados após a prévia) → prévia STALE é recusada, volta a resolvendo (skill passada 1.7)"
+  gates_em_passos_reversiveis: "PROIBIDOS (regra inegociável 3) — nenhuma leitura pede confirmação"
+
+# ============================================================================
+# WARNINGS OPERATIVOS (completude varrida em checklist-passada-2.md — 73 linhas)
+# ============================================================================
+warnings:
+  - { id: W-VOCAB-ERRO, ref: L-GLOBAL-1, msg: "tabela completa de códigos de erro/status de processamento fora do escopo — erros fora dos padrões mapeados viram tiny.DESCONHECIDO → HITL" }
+  - { id: W-RATE-LIMIT, ref: L-GLOBAL-3, msg: "rate limits/webhooks/deprecações não documentados — backoff do CLI é conservador e não ancorado" }
+  - { id: W-TABELAS-EXTERNAS, ref: L-GLOBAL-2, msg: "municípios/países/formas de envio/tabela NFe sem endpoint no escopo — campos que citam essas tabelas ficam omitidos ou vêm do usuário" }
+  - { id: W-IDEMPOTENCIA, ref: L-INC-5, msg: "idempotência formal de pedido.incluir não declarada — proteção real é a chave numero_pedido_ecommerce (duplicata rejeitada documented)" }
+  - { id: W-LOTE, ref: L-INC-6, msg: "limite de pedidos por chamada indocumentado — este workflow envia 1 por chamada (D3)" }
+  - { id: W-ASYNC, ref: L-INC-7, msg: "status_processamento parcial/assíncrono indocumentado — verificação exige camada2 (registro.status) + read-after-write" }
+  - { id: W-CPF-BUSCA, ref: L-INC-2, msg: "cliente.cpf_cnpj não é chave de busca documentada no pivot — enviado como dado; a busca real é por cliente.codigo" }
+  - { id: W-ECOMMERCE, ref: L-INC-1, msg: "efeito combinado id_ecommerce/ecommerce/numero_pedido_ecommerce indocumentado — workflow usa APENAS numero_pedido_ecommerce" }
+  - { id: W-PRECO, ref: L-INC-4, msg: "default de valor_unitario é inferred (lista via pesquisar-produtos com idListaPreco); preço vai à prévia com proveniência; L-OBPR-2/L-PSPR-2/L-PLP-2 mantêm a cadeia de preço parcialmente aberta" }
+  - { id: W-SITUACAO, ref: L-TPD-3, msg: "vocab de situação diverge entre páginas (obter 8 valores, pesquisa 'Atendido', alterar 'aberto'/'aprovado'); tabelas.pedido sem retorno documentado (L-TPD-1) — campo situacao omitido da escrita" }
+  - { id: W-FORMA-PAG, ref: L-TFP-1, msg: "schema da tabela de formas indocumentado e relação códigos×exemplos não confirmada (L-TFP-3) — forma_pagamento só entra validada ou do usuário" }
+  - { id: W-PRODUTO-MATCH, ref: L-PSPR-3, msg: "sem filtro de código exato na pesquisa de produtos — pós-filtro local (D1) + ER com gap; falso match é o risco adversarial #3" }
+  - { id: W-ESTOQUE, ref: L-OBE-2, msg: "saldo em tempo real ou cacheado não documentado; MultiEmpresas exige config prévia (L-OBE-3) — pré-checagem reduz mas não zera o erro 30" }
+  - { id: W-SUBPIVOT, ref: L-INC-C-3, msg: "incluir-contato sem idempotência/dedupe documentados — dedupe prévia por cpf_cnpj + busca de conteúdo no estado incerto; vocab de situacao divergente (L-CON-4): escrita usa [A,I,S]" }
+  - { id: W-PARCELAS, ref: L-LCO-3, msg: "pedido sem parcelas: comportamento de lançar-contas indocumentado — afeta o next_step, não o pivot" }
+  - { id: W-LANCAMENTOS, ref: L-LES-3, msg: "lancar-estoque/lancar-contas com idempotência desconhecida (também L-LCO-4) e erros indocumentados (L-LES-2/L-LCO-2) — next_steps exigem HITL; id_deposito não resolvível no escopo (L-LES-1/L-OBE-1)" }
+  - { id: W-PESQUISA-PEDIDOS, ref: L-PSP-4, msg: "formato de erro/zero resultados de pesquisar-pedidos indocumentado (L-CON-5) — saída do estado incerto depende de cod 20 explícito; ausente → HITL" }
+  - { id: W-SCHEMA-OBTER, ref: L-OBP-2, msg: "divergências obter×incluir (codigo 20/60, info_adicional, parcela sem destino) — parser da verificação tolera ambos" }
+  - { id: W-FRETE-VOCAB, ref: L-OBP-3, msg: "frete_por_conta: leitura aceita [R,D,T,3,4,S], escrita documenta [R,D] — workflow só escreve R/D" }
+  - { id: W-VALIDACAO, ref: L-VAL-1, msg: "61 arestas do grafo sem validação por tráfego (inclui as 2 writes de incluir e a de lancar-estoque); idempotências de escrita só se resolvem em execução real (L-VAL-2) — este contrato é estático por construção" }
+  - { id: W-VENDEDOR-BUSCA, ref: L-PVE-1, msg: "busca parcial de vendedor não afirmada; zero resultados/erros indocumentados (L-PVE-2/L-PVE-5) — falha de resolução de vendedor NÃO bloqueia o pivot (campo opcional): omite com warning" }
+
+# ============================================================================
+# DECISÕES SEM EVIDÊNCIA NOS MODELOS (marcadas — nunca suposição silenciosa)
+# ============================================================================
+decisoes_sem_evidencia:
+  - { id: D1, decisao: "pós-filtro LOCAL por código exato após produtos.pesquisar parcial", motivo: "L-PSPR-3 — API não tem filtro exato; sem isso o falso match é certo", alternativa: "pedir ao humano sempre — ruído de gate (regra 3)" }
+  - { id: D2, decisao: "data_pedido = data corrente do CLI quando omitida", motivo: "nenhum default documentado em incluir-pedido.md:Dados Gerais" }
+  - { id: D3, decisao: "1 pedido por chamada", motivo: "L-INC-6 — lote máximo indocumentado; conservador" }
+  - { id: D4, decisao: "ordem de resolução: cliente → lista do cliente → produto (com idListaPreco) → estoque → vendedor/tabelas → histórico", motivo: "ordem não é dita pelos modelos; derivada das arestas (lista do cliente alimenta o preço — GRAFO.md:Arestas 0.7 contatos→listas, listas→produtos)" }
+  - { id: D5, decisao: "cod 2 (token) classificado no canal NEGÓCIO (tiny.AUTH.TOKEN_INVALIDO) e não protocolo", motivo: "é resposta da API com retorno.status=Erro (documented); a skill não fixa a fronteira para este caso" }
+  - { id: D6, decisao: "formato concreto do envelope JSON", motivo: "envelope.schema.json fora do escopo de leitura da bancada — seguida a descrição textual da skill passada 1.6" }
+  - { id: D7, decisao: "payload mínimo de S5 inclui situacao='A'", motivo: "situacao é Required em incluir-contato (constraint documented) e o vocab de escrita é [A,I,S] (L-CON-4); 'A' = Ativo é a única leitura segura, mas a escolha do valor é inferência" }
+  - { id: D8, decisao: "pré-checagem de estoque (S2c) é OBRIGATÓRIA antes do pivot", motivo: "a recomendação é documented (obter-estoque.md:when_to_use); torná-la mandatória é escolha de desenho para evitar pivot com erro 30" }
+  - { id: D9, decisao: "cliente.nome (e demais strings com tamanho declarado) truncado a 30 chars pelo CLI com aviso na prévia", motivo: "tipo string(30) documented em incluir-pedido.md:Campos > Cliente, mas o comportamento de overflow (rejeita? corta?) não está em nenhum modelo — surgiu na passada 3 (achado A4)" }
+  - { id: D10, decisao: "até 3 re-leituras de S7 com espera crescente quando cod 32 logo após inclusão", motivo: "L-INC-7 — comportamento assíncrono indocumentado; números arbitrários do desenho — surgiu na passada 3 (achado A5)" }
+
+# ============================================================================
+# LOG DE TRAJETÓRIA (skill: Saída)
+# ============================================================================
+trajetoria:
+  jsonl: "ligado desde o primeiro run: turnos user/assistant/tool, flag train, outcome verificável via read-after-write (S7); PII local (cpf_cnpj, endereço), dataset derivado anonimizado"
