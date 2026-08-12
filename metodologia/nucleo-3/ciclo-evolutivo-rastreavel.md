@@ -1,6 +1,6 @@
 # Desenho — ciclo evolutivo rastreável do N3
 
-> **Status:** Draft v0.1, aprovado conceitualmente pelo Gouve em 2026-08-12; aguarda revisão deste artefato escrito antes da implementação.
+> **Status:** v1.0, aprovado pelo Gouve em 2026-08-12. Decisão registrada no ADR 0009.
 > **Escopo:** especializa, sem substituir, o ciclo geral de `metodologia/ciclo-aperfeicoamento.md` para a evolução do Núcleo 3.
 
 ## 1. Objetivo

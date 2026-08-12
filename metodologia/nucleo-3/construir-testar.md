@@ -2,7 +2,7 @@
 
 > **Status: spec v0.1 oficial em `metodologia/nucleo-3/spec/` (2026-08-12); piloto de implementação em andamento (`tests/bench/2026-08-12-n3-v01-cli-tiny/`).** Consolidação final após o veredito da bancada (`metodologia/ciclo-aperfeicoamento.md`).
 
-> **Desenho de evolução em revisão:** `_WIP-ciclo-evolutivo-rastreavel.md` define a cadeia execução → gap confirmado → causa raiz → pesquisa → versão candidata → nova bancada, com versionamento e rastreabilidade obrigatórios.
+> **Ciclo evolutivo oficial:** `ciclo-evolutivo-rastreavel.md` define a cadeia execução → gap confirmado → causa raiz → pesquisa → versão candidata → nova bancada, com versionamento e rastreabilidade obrigatórios (ADR 0009).
 
 ## O que é
 
