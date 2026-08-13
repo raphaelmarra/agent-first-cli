@@ -3,7 +3,7 @@ name: modelar-api-agent-first
 description: Use quando o usuário pedir para levantar ou modelar uma API, transformar documentação raw em ODG, executar o Núcleo 1 ou preparar o insumo do Núcleo 2 para uma tarefa de negócio.
 ---
 
-# Modelar API agent-first — N1 v4.0-candidate
+# Modelar API agent-first — N1 v4.1-candidate
 
 Produza um `odg.yaml` suficiente para o Núcleo 2 ou prove, sem inventar, por que o handoff está bloqueado.
 
@@ -63,11 +63,15 @@ Toda fonte termina em `visited | excluded | access_gap`. Toda operação candida
 
 Registre buscas, visitas, versões, duplicatas e divergências. Pare apenas após duas expansões completas consecutivas sem novo candidato pertinente, operação/resolver, evidência que altere contrato/gap, divergência ou controle de risco.
 
+Cada expansão final deve revisitar a fila inteira ainda pertinente: superfícies/versões, candidatos operacionais, dependências do fecho e gaps materiais. Duas queries diferentes não equivalem a duas expansões. Registre a fronteira examinada antes da passada e o que foi descoberto depois; só aceite a passada quando `material_changes` estiver vazio.
+
 Só declare ausência com fontes e queries tentadas, resultado negativo e razão de cobertura. Bloqueio de acesso encerra apenas o ramo bloqueado.
 
 ### 2. Derivar o fecho da tarefa
 
 Identifique a capacidade pivot pelo objetivo. Para cada input ou referência necessária, descubra como coletar, resolver ou derivar o valor e repita para as novas dependências.
+
+Não transforme a tarefa em “payload pronto” nem presuma IDs já resolvidos. Cada input da tarefa deve apontar para os campos consumidores. Marque sua obrigatoriedade apenas quando ela vier do briefing ou de evidência da API; caso contrário use `unknown` com gap. Identificador não fornecido exige resolver completo ou gap bloqueante.
 
 Quando houver escrita, inclua no fecho:
 
@@ -140,154 +144,409 @@ Se o acesso impedir até identificar o pivot, use `pivot_ref: null`, registre o 
 
 Esta forma é parte da skill; não depende de schema ou exemplo externo. Substitua os marcadores e não deixe lista vazia quando houver conteúdo material.
 
+Emita somente YAML em *block style*. Não use `{...}` nem coloque itens dentro de `[...]`; `[]` é permitido apenas para uma lista realmente vazia. Coloque entre aspas todo ID, ref, URL, path, locator, shape, pattern, excerpt e texto livre. Use `true`, `false` e `null` sem aspas. Essas regras também valem para valores aninhados em exemplos.
+
 Todo `id` é globalmente único, minúsculo e qualificado por ponto. Use estes prefixos: `api.`, `base.`, `auth.`, `task.`, `slot.`, `op.`, `field.`, `resolver.`, `resource.`, `edge.`, `binding.`, `constraint.`, `error.`, `effect.`, `outcome.`, `signal.`, `example.`, `gap.`, `evidence.`, `source.`, `candidate.`, `search.`, `divergence.` e `gap-evidence.`. Toda chave terminada em `_ref` contém o ID exato do alvo; `_refs` contém apenas esses IDs. Nunca use nome curto, YAML path ou texto livre como ref. IDs de campo incluem o dono e o lado `request|response|resource`.
 
 ```yaml
 odg:
-  contract_version: n1-odg/4.0-candidate
+  contract_version: "n1-odg/4.1-candidate"
   operational_core:
     api:
-      id: <id>
-      version: {value: <version-or-unknown>, evidence_refs: [], gap_ref: <ref-or-null>}
+      id: "<api-id>"
+      version:
+        value: "<version-or-unknown>"
+        evidence_refs: []
+        gap_ref: null
       base_urls:
-        - {id: <base-url-id>, url: <url>, evidence_refs: [<evidence-ref>]}
+        - id: "<base-url-id>"
+          url: "<url>"
+          evidence_refs:
+            - "<evidence-ref>"
       auth_schemes:
-        - id: <auth-id>
-          type: <type>
+        - id: "<auth-id>"
+          type: "<type>"
           fields:
-            - {id: <auth-field-id>, name: <name>, placement: <header-or-query-or-body-or-cookie>, required: <bool>, evidence_refs: [<evidence-ref>], gap_ref: <ref-or-null>}
-          evidence_refs: [<evidence-ref>]
-          gap_ref: <ref-or-null>
+            - id: "<auth-field-id>"
+              name: "<name>"
+              placement: "<header-or-query-or-body-or-cookie>"
+              required: true
+              evidence_refs:
+                - "<evidence-ref>"
+              gap_ref: null
+          evidence_refs:
+            - "<evidence-ref>"
+          gap_ref: null
     target_task:
-      id: <task-id>
-      objective: <objective>
-      pivot_ref: <operation-ref-or-null-when-BLOCKED>
-      closure_policy: <policy>
+      id: "<task-id>"
+      objective: "<objective>"
+      pivot_ref: "<operation-ref>"
+      closure_policy: "<policy>"
       input_slots:
-        - {id: <slot-id>, type: <type>, required: <bool>, cardinality: <one-or-many>, description: <text>}
+        - id: "<slot-id>"
+          type: "<type>"
+          cardinality: "<one-or-many>"
+          description: "<text>"
+          requiredness:
+            value: "<true-or-false-or-unknown>"
+            epistemic_status: "<documented-or-inferred-or-validated-or-unknown>"
+            evidence_refs: []
+            gap_ref: null
+          consumer_field_refs:
+            - "<request-field-ref>"
       operation_refs: []
       resolver_refs: []
       resource_refs: []
       blocking_gap_refs: []
     operations:
-      - id: <operation-id>
-        capability: {action: <action>, resource: <resource>, evidence_refs: [<evidence-ref>]}
-        invocation: {method: <method>, path: <path>, base_url_ref: <ref>, auth_ref: <ref>, encoding: <encoding>, content_type: <type>, evidence_refs: [<evidence-ref>], gap_refs: []}
+      - id: "<operation-id>"
+        capability:
+          action: "<action>"
+          resource: "<resource>"
+          evidence_refs:
+            - "<evidence-ref>"
+        invocation:
+          method: "<method>"
+          path: "<path>"
+          base_url_ref: "<base-url-ref>"
+          auth_ref: "<auth-ref>"
+          encoding: "<encoding>"
+          content_type: "<content-type>"
+          evidence_refs:
+            - "<evidence-ref>"
+          gap_refs: []
         request:
-          envelope: {shape: <shape-or-null>, evidence_refs: [], gap_ref: <ref-or-null>}
+          envelope:
+            shape: "<shape-or-null>"
+            evidence_refs: []
+            gap_ref: null
           fields:
-            - {id: <field-id>, path: <path>, type: <type>, required: <true-or-false-or-conditional-or-unknown>, nullable: <true-or-false-or-unknown>, format: <format-or-null>, vocab: {mode: <open-or-closed-or-unknown>, values: []}, documented_default: <value-or-null-or-unknown>, slot: <informable-or-requestable-or-data>, match_role: <blocking-key-or-match-evidence-or-none-or-unknown>, constraint_refs: [], default_binding_refs: [], evidence_refs: [], gap_ref: <ref-or-null>}
+            - id: "<field-id>"
+              path: "<path>"
+              type: "<type>"
+              required: "<true-or-false-or-conditional-or-unknown>"
+              nullable: "<true-or-false-or-unknown>"
+              format: null
+              vocab:
+                mode: "<open-or-closed-or-unknown>"
+                values: []
+              documented_default: null
+              slot: "<informable-or-requestable-or-data>"
+              match_role: "<blocking-key-or-match-evidence-or-none-or-unknown>"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs: []
+              gap_ref: null
         response:
-          success_envelope: {shape: <shape>, evidence_refs: [], gap_ref: <ref-or-null>}
-          error_envelope: {shape: <shape>, evidence_refs: [], gap_ref: <ref-or-null>}
-          parser_layers: [<layer>]
-          pagination: {mode: <none-or-kind>, request_field_refs: [], response_field_refs: [], evidence_refs: [], gap_ref: <ref-or-null>}
+          success_envelope:
+            shape: "<shape>"
+            evidence_refs: []
+            gap_ref: null
+          error_envelope:
+            shape: "<shape>"
+            evidence_refs: []
+            gap_ref: null
+          parser_layers:
+            - "<layer>"
+          pagination:
+            mode: "<none-or-kind>"
+            request_field_refs: []
+            response_field_refs: []
+            evidence_refs: []
+            gap_ref: null
           outcomes:
-            - id: <outcome-id>
-              kind: <success-or-empty-or-error>
+            - id: "<outcome-id>"
+              kind: "<success-or-empty-or-error>"
               signals:
-                - {kind: <http-status-or-body-code-or-message-pattern-or-empty-collection>, path: <path-or-null>, value: <value>, evidence_refs: [<evidence-ref>]}
+                - kind: "<http-status-or-body-code-or-message-pattern-or-empty-collection>"
+                  path: null
+                  value: "<value>"
+                  evidence_refs:
+                    - "<evidence-ref>"
               field_refs: []
               evidence_refs: []
-              gap_ref: <ref-or-null>
+              gap_ref: null
           fields:
-            - {id: <field-id>, path: <path>, type: <type>, required: <true-or-false-or-conditional-or-unknown>, nullable: <true-or-false-or-unknown>, format: <format-or-null>, vocab: {mode: <open-or-closed-or-unknown>, values: []}, documented_default: <value-or-null-or-unknown>, slot: <informable-or-requestable-or-data>, match_role: <blocking-key-or-match-evidence-or-none-or-unknown>, constraint_refs: [], default_binding_refs: [], evidence_refs: [], gap_ref: <ref-or-null>}
+            - id: "<field-id>"
+              path: "<path>"
+              type: "<type>"
+              required: "<true-or-false-or-conditional-or-unknown>"
+              nullable: "<true-or-false-or-unknown>"
+              format: null
+              vocab:
+                mode: "<open-or-closed-or-unknown>"
+                values: []
+              documented_default: null
+              slot: "<informable-or-requestable-or-data>"
+              match_role: "<blocking-key-or-match-evidence-or-none-or-unknown>"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs: []
+              gap_ref: null
         semantics:
-          when_to_use: {value: <text>, evidence_refs: [<evidence-ref>], gap_ref: <ref-or-null>}
-          when_not_to_use: {value: <text-or-unknown>, evidence_refs: [], gap_ref: <ref-or-null>}
+          when_to_use:
+            value: "<text>"
+            evidence_refs:
+              - "<evidence-ref>"
+            gap_ref: null
+          when_not_to_use:
+            value: "<text-or-unknown>"
+            evidence_refs: []
+            gap_ref: null
           side_effects:
-            - {id: <effect-id>, resource_ref: <resource-ref>, effect: <effect>, evidence_refs: [<evidence-ref>], gap_ref: <ref-or-null>}
-        api_risk: {value: <read-or-write-or-destructive>, evidence_refs: [<evidence-ref>]}
-        native_role: {value: <null-or-validation-or-preview-or-match>, evidence_refs: [], gap_ref: <ref-or-null>}
-        idempotency:
-          value: <true-or-false-or-unknown-or-not_applicable>
-          epistemic_status: <documented-or-inferred-or-validated-or-unknown>
-          scope: <scope-or-null>
-          key_field_ref: <ref-or-null>
-          duplicate_signal_ref: <error-ref-or-null>
-          unknown_commit: {reconciliation_operation_ref: <ref-or-null>, query_binding_refs: [], safe_behavior: <behavior-or-not_applicable>}
-          read_back_ref: <operation-ref-or-null>
+            - id: "<effect-id>"
+              resource_ref: "<resource-ref>"
+              effect: "<effect>"
+              evidence_refs:
+                - "<evidence-ref>"
+              gap_ref: null
+        api_risk:
+          value: "<read-or-write-or-destructive>"
+          evidence_refs:
+            - "<evidence-ref>"
+        native_role:
+          value: null
           evidence_refs: []
-          gap_ref: <ref-or-null>
+          gap_ref: null
+        idempotency:
+          value: "<true-or-false-or-unknown-or-not_applicable>"
+          epistemic_status: "<documented-or-inferred-or-validated-or-unknown>"
+          scope: null
+          key_field_ref: null
+          duplicate_signal_ref: null
+          unknown_commit:
+            reconciliation_operation_ref: null
+            query_binding_refs: []
+            safe_behavior: "<behavior-or-not_applicable>"
+          read_back_ref: null
+          evidence_refs: []
+          gap_ref: null
         constraints:
-          - id: <constraint-id>
-            type: <requires-or-only_one-or-all_or_none-or-zero_or_one-or-at_least_one>
-            field_refs: [<field-ref>]
+          - id: "<constraint-id>"
+            type: "<requires-or-only_one-or-all_or_none-or-zero_or_one-or-at_least_one>"
+            field_refs:
+              - "<field-ref>"
             predicate: null
-            evidence_refs: [<evidence-ref>]
-            gap_ref: <ref-or-null>
-          - id: <relational-constraint-id>
-            type: relational
-            field_refs: [<field-ref>]
-            predicate: {left_field_ref: <field-ref>, operator: <eq-or-ne-or-gt-or-gte-or-lt-or-lte-or-in-or-not_in-or-matches>, right_field_ref: <ref-or-null>, literal: <value-or-null>}
-            evidence_refs: [<evidence-ref>]
-            gap_ref: <ref-or-null>
+            evidence_refs:
+              - "<evidence-ref>"
+            gap_ref: null
         errors:
-          - id: <error-id>
-            signal: {http_status: <value-or-null>, api_code: <value-or-null>, message_pattern: <value-or-null>, location: <global-or-item>, evidence_refs: [<evidence-ref>]}
-            condition: {value: <condition>, evidence_refs: [<evidence-ref>], gap_ref: <ref-or-null>}
-            corrective_action: {status: <documented-or-unknown>, value: <action-or-null>, evidence_refs: [], gap_ref: <ref-or-null>}
+          - id: "<error-id>"
+            signal:
+              http_status: null
+              api_code: null
+              message_pattern: null
+              location: "<global-or-item>"
+              evidence_refs:
+                - "<evidence-ref>"
+            condition:
+              value: "<condition>"
+              evidence_refs:
+                - "<evidence-ref>"
+              gap_ref: null
+            corrective_action:
+              status: "<documented-or-unknown>"
+              value: null
+              evidence_refs: []
+              gap_ref: null
         example_refs: []
         evidence_refs: []
         gap_refs: []
     resolvers:
-      - id: <resolver-id>
-        goal: <goal>
-        operation_ref: <operation-ref>
+      - id: "<resolver-id>"
+        goal: "<goal>"
+        operation_ref: "<operation-ref>"
         query_bindings:
-          - {id: <binding-id>, from: <source-ref>, to: <request-field-ref>, transform: <transform>, condition: <condition>, required: <bool>, evidence_ref: <evidence-ref>, gap_ref: <ref-or-null>}
+          - id: "<binding-id>"
+            from: "<source-ref>"
+            to: "<request-field-ref>"
+            transform: "<transform>"
+            condition: "<condition>"
+            required: true
+            evidence_ref: "<evidence-ref>"
+            gap_ref: null
         blocking_keys:
-          - {field_ref: <field-ref>, exactness: <exact-or-partial-or-unknown>, uniqueness_value: <true-or-false-or-unknown>, uniqueness_epistemic_status: <documented-or-inferred-or-validated-or-unknown>, evidence_refs: [], gap_ref: <ref-or-null>}
+          - field_ref: "<field-ref>"
+            exactness: "<exact-or-partial-or-unknown>"
+            uniqueness_value: "<true-or-false-or-unknown>"
+            uniqueness_epistemic_status: "<documented-or-inferred-or-validated-or-unknown>"
+            evidence_refs: []
+            gap_ref: null
         match_evidence:
-          - {field_ref: <field-ref>, semantics: <meaning>, evidence_refs: [<evidence-ref>]}
+          - field_ref: "<field-ref>"
+            semantics: "<meaning>"
+            evidence_refs:
+              - "<evidence-ref>"
         ambiguity:
           signals_available:
-            - {id: <signal-id>, kind: <candidate-count-or-score-gap-or-exact-key-collision-or-field-disagreement>, source_field_refs: [], evidence_refs: [], gap_ref: <ref-or-null>}
-          behavior: <behavior-or-unknown>
+            - id: "<signal-id>"
+              kind: "<candidate-count-or-score-gap-or-exact-key-collision-or-field-disagreement>"
+              source_field_refs: []
+              evidence_refs: []
+              gap_ref: null
+          behavior: "<behavior-or-unknown>"
           evidence_refs: []
-          gap_ref: <ref-or-null>
+          gap_ref: null
         outcomes:
-          success: {condition: <condition>, produced_field_refs: []}
-          empty: {condition: <condition>, produced_field_refs: []}
-          error: {condition: <condition>, produced_field_refs: []}
+          success:
+            condition: "<condition>"
+            produced_field_refs: []
+          empty:
+            condition: "<condition>"
+            produced_field_refs: []
+          error:
+            condition: "<condition>"
+            produced_field_refs: []
         produced_bindings:
-          - {id: <binding-id>, from: <response-field-ref>, to: <consumer-field-ref>, transform: <transform>, condition: <condition>, evidence_ref: <evidence-ref>, gap_ref: <ref-or-null>}
+          - id: "<binding-id>"
+            from: "<response-field-ref>"
+            to: "<consumer-field-ref>"
+            transform: "<transform>"
+            condition: "<condition>"
+            evidence_ref: "<evidence-ref>"
+            gap_ref: null
         evidence_refs: []
         gap_refs: []
     resources:
-      - id: <resource-id>
-        type: <type>
+      - id: "<resource-id>"
+        type: "<type>"
         fields:
-          - {id: <field-id>, path: <path>, type: <type>, evidence_refs: [<evidence-ref>]}
-        evidence_refs: [<evidence-ref>]
+          - id: "<field-id>"
+            path: "<path>"
+            type: "<type>"
+            evidence_refs:
+              - "<evidence-ref>"
+        evidence_refs:
+          - "<evidence-ref>"
     edges:
-      - {id: <edge-id>, type: <consumes-or-produces-or-writes>, from: {owner_ref: <operation-or-resource-ref>, field_ref: <field-ref-or-null-for-whole-write>}, to: {owner_ref: <operation-or-resource-ref>, field_ref: <field-ref-or-null-for-whole-resource-write>}, purpose: <resolver-or-default-or-readback-or-dedupe-or-side-effect>, epistemic_status: <documented-or-inferred-or-validated>, evidence_ref: <evidence-ref>, confidence: <high-or-medium-or-low>, validated: <bool>, gap_ref: <ref-or-null>}
+      - id: "<edge-id>"
+        type: "<consumes-or-produces-or-writes>"
+        from:
+          owner_ref: "<operation-or-resource-ref>"
+          field_ref: null
+        to:
+          owner_ref: "<operation-or-resource-ref>"
+          field_ref: null
+        purpose: "<resolver-or-default-or-readback-or-dedupe-or-side-effect>"
+        epistemic_status: "<documented-or-inferred-or-validated>"
+        evidence_ref: "<evidence-ref>"
+        confidence: "<high-or-medium-or-low>"
+        validated: false
+        gap_ref: null
     examples:
-      - {id: <example-id>, operation_ref: <operation-ref>, kind: <request-or-response>, structured_value: <value>, serialized_wire: <wire-or-null>, content_type: <type>, transformation: <literal-or-normalized-or-translated-or-composed>, epistemic_status: <status>, evidence_ref: <evidence-ref>, gap_ref: <ref-or-null>}
+      - id: "<example-id>"
+        operation_ref: "<operation-ref>"
+        kind: "<request-or-response>"
+        structured_value: null
+        serialized_wire: null
+        content_type: "<content-type>"
+        transformation: "<literal-or-normalized-or-translated-or-composed>"
+        epistemic_status: "<documented-or-inferred-or-validated>"
+        evidence_ref: "<evidence-ref>"
+        gap_ref: null
     gaps:
-      - {id: <gap-id>, subject_ref: <ref>, question: <unknown>, impact: <impact>, blocking_for: [], safe_behavior: <behavior>, assurance_ref: <gap-evidence-ref>}
-    handoff_claim: {result: <READY-or-BLOCKED>, blocking_gap_refs: [], external_audit: pending}
+      - id: "<gap-id>"
+        subject_ref: "<ref>"
+        question: "<unknown>"
+        impact: "<impact>"
+        blocking_for: []
+        safe_behavior: "<behavior>"
+        assurance_ref: "<gap-evidence-ref>"
+    handoff_claim:
+      result: "<READY-or-BLOCKED>"
+      blocking_gap_refs: []
+      external_audit: "pending"
   assurance:
-    scope: {seed_refs: [<source-ref>], allowed_sources: [], access_date: <date>, restrictions: <text>}
+    scope:
+      seed_refs:
+        - "<source-ref>"
+      allowed_sources: []
+      access_date: "<date>"
+      restrictions: "<text>"
     sources:
-      - {id: <source-id>, kind: <url-or-corpus>, authority: <authority>, ref: <url-or-corpus-ref>, version: <version-or-unknown>, accessed_at: <date>, state: <visited-or-excluded-or-access_gap>, reason: <reason>}
+      - id: "<source-id>"
+        kind: "<url-or-corpus>"
+        authority: "<authority>"
+        ref: "<url-or-corpus-ref>"
+        version: "<version-or-unknown>"
+        accessed_at: "<date>"
+        state: "<visited-or-excluded-or-access_gap>"
+        reason: "<reason>"
     operation_candidates:
-      - {id: <candidate-id>, operation_ref: <operation-ref-or-null>, discovered_from: <source-ref>, state: <modeled_deep-or-stub_external-or-excluded-or-access_gap>, reason: <reason>, evidence_refs: []}
+      - id: "<candidate-id>"
+        operation_ref: null
+        discovered_from: "<source-ref>"
+        state: "<modeled_deep-or-stub_external-or-excluded-or-access_gap>"
+        reason: "<reason>"
+        evidence_refs: []
     search_ledger:
-      - {id: <search-id>, question: <question>, source_refs: [], result: <result>, generated_candidate_refs: [], material_changes: []}
+      - id: "<search-id>"
+        question: "<question>"
+        source_refs: []
+        result: "<result>"
+        generated_candidate_refs: []
+        material_changes: []
     saturation:
-      rule: two-complete-expansions-without-material-change
+      rule: "two-complete-expansions-without-material-change"
       final_passes:
-        - {sequence: 1, search_refs: [], material_changes: []}
-        - {sequence: 2, search_refs: [], material_changes: []}
-      result: <saturated-or-saturated_with_access_gaps>
+        - sequence: 1
+          source_frontier_refs: []
+          candidate_frontier_refs: []
+          gap_refs: []
+          search_refs: []
+          discovered_source_refs: []
+          generated_candidate_refs: []
+          material_changes: []
+        - sequence: 2
+          source_frontier_refs: []
+          candidate_frontier_refs: []
+          gap_refs: []
+          search_refs: []
+          discovered_source_refs: []
+          generated_candidate_refs: []
+          material_changes: []
+      result: "<saturated-or-saturated_with_access_gaps>"
     evidence:
-      - {id: <evidence-id>, source_ref: <source-ref>, locator: <locator>, excerpt: <short-literal-excerpt>, epistemic_status: <documented-or-inferred-or-validated>, transformation: <literal-or-normalized-or-translated-or-composed>, support_refs: []}
+      - id: "<evidence-id>"
+        source_ref: "<source-ref>"
+        locator: "<locator>"
+        excerpt: "<short-literal-excerpt>"
+        epistemic_status: "<documented-or-inferred-or-validated>"
+        transformation: "<literal-or-normalized-or-translated-or-composed>"
+        support_refs: []
     divergences:
-      - {id: <divergence-id>, subject_ref: <ref>, variants: [], impact: <impact>, evidence_refs: []}
+      - id: "<divergence-id>"
+        subject_ref: "<ref>"
+        variants: []
+        impact: "<impact>"
+        evidence_refs: []
     gap_evidence:
-      - {id: <gap-evidence-id>, gap_ref: <gap-ref>, searched_source_refs: [], queries: [], negative_result: <result>, saturation_basis: <basis>, missing_authority: <authority-or-null>, unlock_experiment: <experiment>, pass_evidence: <criterion>}
-    coverage: {operation_candidates_discovered: 0, classified: 0, pending: 0, modeled_deep: 0, stub_external: 0, excluded: 0, access_gap: 0}
+      - id: "<gap-evidence-id>"
+        gap_ref: "<gap-ref>"
+        searched_source_refs: []
+        queries: []
+        negative_result: "<result>"
+        saturation_basis: "<basis>"
+        missing_authority: null
+        unlock_experiment: "<experiment>"
+        pass_evidence: "<criterion>"
+    coverage:
+      operation_candidates_discovered: 0
+      classified: 0
+      pending: 0
+      modeled_deep: 0
+      stub_external: 0
+      excluded: 0
+      access_gap: 0
+    validation:
+      yaml_parser: "<parser-and-version>"
+      syntax_ok: true
+      structure_ok: true
+      string_round_trip_ok: true
+      unknown_keys: []
+      duplicate_ids: []
+      unresolved_refs: []
+      forbidden_placeholders: []
 ```
 
 Uma evidência contém `id`, `source_ref`, `locator`, `excerpt`, `epistemic_status` e `transformation`; `support_refs` aponta somente para IDs de outras evidências que sustentam uma inferência. Um binding contém origem, destino, transformação, condição e `evidence_ref`. Um gap contém pergunta, impacto, `blocking_for`, comportamento seguro e ref da sua prova.
@@ -300,14 +559,20 @@ Em constraint `requires`, o primeiro `field_ref` exige os demais. `only_one`, `a
 
 Antes de entregar, confirme:
 
+- carregue o arquivo final com um parser YAML disponível; não basta inspecionar o texto;
+- percorra a árvore carregada e rejeite qualquer chave ausente ou desconhecida em relação ao contrato embutido;
+- confirme zero ID duplicado, ref sem alvo e marcador `<...>` residual; registre parser e resultados em `assurance.validation`;
+- confirme que todo string permaneceu idêntico depois do parse; truncamento ou chave nula inesperada reprova;
 - não há candidato pendente e a saturação está provada;
+- cada uma das duas passadas finais cobre a fronteira completa de fontes, candidatos e gaps; uma lista vazia só é válida quando a fronteira correspondente realmente era vazia;
 - toda necessidade da tarefa está fechada ou classificada como gap;
+- todo input tem consumidor e proveniência de requiredness; nenhum payload opaco ou ID presumido substitui o fecho;
 - toda operação do fecho é invocável e todo resolver possui bindings, ambiguidade e três outcomes;
 - todas as refs de campo, constraint, binding, default, edge, evidence e gap resolvem;
 - nenhum claim inferido ou composto está marcado como documentado;
 - quando houver escrita, ela tem exemplo fiel, side effects, duplicata, unknown commit e read-back, ou gaps explícitos;
 - o core continua suficiente quando assurance, raw, renders e relatórios são ocultados;
-- nenhum requisito foi satisfeito apenas por valor vazio ou `unknown` sem `gap_ref` e impacto.
+- nenhum requisito material foi satisfeito apenas por valor vazio ou `unknown` sem `gap_ref` e impacto.
 
 Use `READY` somente se todos os gates passarem e não houver gap bloqueante. Caso falte fato, acesso ou autoridade essencial, use `BLOCKED` e indique o experimento que pode desbloquear.
 
