@@ -3,7 +3,7 @@ name: construir-cli-agent-first-e2e
 description: Use quando for preciso transformar uma tarefa de negócio e a documentação de uma API em um CLI agent-first funcional, seguro e testado, cobrindo descoberta, modelagem, workflow, implementação e validação numa única execução.
 ---
 
-# Construir CLI agent-first E2E — candidata v0.1
+# Construir CLI agent-first E2E — candidata v0.2
 
 Receba uma tarefa e documentação de API. Entregue o código executável, seus contratos internos e testes. Execute o trabalho em passes internos; não exponha N1, N2 e N3 como handoffs separados.
 
@@ -46,6 +46,7 @@ Status live avalia se a operação real pode ser executada. Status build avalia 
 - Modelar somente o fecho necessário à tarefa, não a API inteira.
 - Manter fatos da API e política da tarefa em `agent-first.yaml`; não escondê-los no código.
 - Interpretar o contrato em runtime. Endpoint, campo, default, efeito, erro e binding específicos da API não podem ser regra hardcoded na engine.
+- Não acessar o input de negócio por chaves literais específicas. Requiredness, paths, tipos e constraints devem ser percorridos a partir do contrato.
 - Fazer o workflow retornar ao passe anterior quando descobrir uma ausência. Nunca contornar o contrato para fazer o código funcionar.
 - Tratar omissão de campo como comportamento, não como ausência de comportamento.
 - Neutralizar por valor explícito todo default que cause efeito fora do objetivo. Se não houver neutralização documentada, bloquear antes da escrita.
@@ -107,7 +108,7 @@ Criar `contracts/agent-first.yaml` em YAML block style. Citar IDs, refs, URLs, p
 Usar este shape mínimo; substituir todos os marcadores. Listas vazias só são válidas quando não houver item real:
 
 ```yaml
-contract_version: "agent-first-e2e/0.1-candidate"
+contract_version: "agent-first-e2e/0.2-candidate"
 task:
   id: "<task-id>"
   objective: "<objective>"
@@ -379,6 +380,8 @@ Criar `contracts/agent-first.schema.json` em JSON Schema 2020-12. Fechar objetos
 
 Validar contrato e schema com parsers reais, validar o contrato contra o schema e executar round-trip sem perda semântica.
 
+Quando `pagination.mode != none`, exigir binding de página, predicado `has_next` e laço até a última página; sem isso, registrar gap bloqueante. Para cada efeito fora do objetivo, exigir invariante com observações `before` e `after` não vazias e predicado não tautológico; se a API não permitir a observação, registrar a limitação e provar o estado final no mock independente.
+
 ### Igualdades obrigatórias
 
 Comparar os conjuntos, não apenas suas contagens:
@@ -434,6 +437,8 @@ Para cada default que possa alterar recurso fora do objetivo:
 4. comparar snapshots e provar que somente o recurso pretendido mudou;
 5. remover ou mutar a neutralização e confirmar que o teste falha.
 
+Persistir esses controles na suíte entregue. Teste mutante ad hoc ou apenas relatado não satisfaz o gate.
+
 Cobrir no mínimo:
 
 - happy path e estado final completo;
@@ -456,6 +461,7 @@ Expor:
 - comando de negócio, não apenas nome do endpoint;
 - `--input <arquivo-ou->` para receber um objeto JSON da tarefa por arquivo ou stdin;
 - `--json`, `--dry-run`, `--yes`, `--state-dir` e configuração de base URL;
+- `--resume <run-id>` para retomar sem criar outra escrita;
 - stdout somente para resultado estruturado e stderr para diagnóstico;
 - journal JSONL append-only por run;
 - write-ahead e chave de idempotência persistida antes do pivot;
@@ -477,6 +483,8 @@ Campos comuns: `schema_version`, `run_id`, `task`, `outcome` e `state`. Validar 
 
 Executar parser, validação de schema, testes e varredura de hardcode. Demonstrar que cada path, campo, default, efeito e erro específico encontrado no código de produção é carregado do contrato. Literais em fixtures e testes são permitidos.
 
+Derivar do contrato o conjunto de comando, paths de API, paths de campos, nomes de inputs e valores fechados; nenhum deles pode aparecer como decisão no código de produção. Reprovar acesso direto como `input["<campo-da-tarefa>"]`. Executar ainda um teste de tradução que altera no contrato uma regra não estrutural e prova que o comportamento muda sem editar a engine.
+
 Revisar o diff de estado do mock:
 
 - exatamente o efeito pedido ocorreu;
@@ -496,10 +504,10 @@ O executor declara `BUILD_CANDIDATE` somente quando os itens 1–11 forem verdad
 4. workflow não relê raw nem contém refs implícitas;
 5. mock reproduz todos os defaults e efeitos documentados do fecho;
 6. para cada efeito perigoso documentado, o controle prova que a omissão o causa; quando nenhum existir, a ausência tem evidência e é confirmada pelo verificador;
-7. para cada efeito fora do objetivo, o CLI o neutraliza e o teste mutante detecta a remoção; quando nenhum existir, o item é `not_applicable` com evidência confirmada pelo verificador;
+7. para cada efeito fora do objetivo, o CLI o neutraliza e testes persistidos de remoção e mutação detectam a mudança; quando nenhum existir, o item é `not_applicable` com evidência confirmada pelo verificador;
 8. estado final, zero-write, erro, timeout e crash/resume passam;
 9. todo output valida no schema;
-10. zero regra específica da API hardcoded na engine;
+10. zero regra específica da API ou da tarefa hardcoded na engine, confirmado por varredura derivada do contrato e teste de tradução;
 11. `READY_LIVE` ou `BLOCKED_LIVE` corresponde aos gaps reais;
 12. verificação independente passou sobre o hash congelado do pacote.
 
