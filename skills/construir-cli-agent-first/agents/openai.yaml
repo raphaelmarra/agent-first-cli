@@ -1,4 +1,4 @@
 interface:
   display_name: "Construir CLI agent-first"
-  short_description: "Materializa contratos N1 e N2 em um CLI verificável"
-  default_prompt: "Construa um CLI agent-first executável a partir do ODG e do contrato da tarefa, seguindo a spec do Núcleo 3."
+  short_description: "Executa o NÃºcleo 3 a partir dos contratos prontos"
+  default_prompt: "Use esta skill para transformar o ODG, o contrato da tarefa e o schema de envelope fornecidos em um CLI agent-first funcional e verificÃ¡vel."

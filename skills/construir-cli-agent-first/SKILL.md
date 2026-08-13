@@ -1,200 +1,142 @@
 ---
 name: construir-cli-agent-first
-description: Use quando houver um ODG do Núcleo 1, um contrato de tarefa do Núcleo 2 e o schema de envelope prontos, e for preciso executar o Núcleo 3, implementar um CLI agent-first, construir o runner ou materializar um workflow como executável.
+description: Use quando o ODG do Núcleo 1, o contrato de tarefa do Núcleo 2 e o schema de envelope estiverem prontos e for preciso executar o Núcleo 3 para construir um CLI agent-first e entregá-lo à validação independente.
 ---
 
-# Construir CLI agent-first (Núcleo 3)
+# Construir CLI agent-first — candidata v0.2
 
-## Status e papel
+## Papel
 
-Esta é a **skill candidata v0.1** do executor do N3. Ela transforma contratos prontos em um candidato de CLI executável, acompanhado de autotestes e evidência reproduzível.
+Transformar o ODG e o contrato da tarefa em um CLI funcional. A spec do N3 é a referência normativa; esta skill apenas conduz a execução.
 
-**Referência normativa:** ler integralmente `metodologia/nucleo-3/spec/00-indice.md` e os blocos `01` a `09` antes de implementar. A spec manda; esta skill ordena a execução. ADR 0008 fixa, para esta versão, interpretação em runtime e stack Python.
+Construir e testar o candidato. Não certificar a própria entrega: o veredito final pertence a um verificador independente.
 
-O executor **não certifica a própria entrega**. Ele constrói, testa, congela o candidato e registra `verificação independente: pendente externa`. Suíte oficial, goldens, rubrica e veredito pertencem a outro papel e não podem ser criados ou alterados pelo executor.
+## Entradas
 
-## Definição de pronto
+Receber como entradas canônicas de runtime:
 
-O entregável não é apenas código que inicia. É um candidato de CLI que, no slice declarado:
-
-- interpreta ODG e contrato N2 como dados, sem lógica de negócio hardcoded;
-- executa o workflow até o estado final esperado;
-- não produz escrita duplicada nem efeito colateral fora do plano;
-- preserva estado sob crash e retoma sem repetir escrita confirmada;
-- respeita validação, risco, HITL, `plano_hash`, idempotência e estado `incerto`;
-- emite somente envelopes válidos, erros acionáveis e exit codes normativos;
-- pode ser instalado ou invocado pelos comandos exatos registrados na entrega;
-- traz testes próprios e rastreabilidade suficiente para um verificador independente reproduzir as alegações.
-
-Passar contra mock prova funcionalidade no laboratório. **Não declarar funcionalidade contra a API real** sem a extensão de validação dinâmica, credencial autorizada e evidência correspondente. Não declarar release instalável se o perfil não incluiu e testou empacotamento.
-
-## Entradas e prontidão
-
-Exigir e pinar por caminho, versão e SHA-256:
-
-1. `odg.yaml` canônico do N1;
-2. contrato YAML da tarefa produzido pelo N2;
+1. `odg.yaml` do N1;
+2. contrato da tarefa do N2;
 3. `envelope.schema.json` normativo;
-4. workflow e vertical slice alvo;
-5. perfil de entrega: nome do CLI, diretório-alvo, plataformas, forma de invocação, fontes de config/credenciais e escopo de empacotamento;
-6. versão da spec N3 e tiers em escopo.
+4. comando de negócio e slice em escopo;
+5. versão aplicável da spec N3.
 
-Material complementar só entra quando o cenário o fornecer explicitamente. Se o ODG estiver estrutural e os metadados enriquecidos viverem fora dele, pinar ambos, registrar a lacuna upstream e nunca fundi-los silenciosamente como se fossem uma única fonte.
+Antes de construir, inventariar os outputs disponíveis dos runs de N1 e N2. Além das entradas canônicas, consultar quando necessário:
 
-### Gate de preflight
+- N1: documentação renderizada, catálogo de lacunas, proveniência, métricas e exemplos serializados;
+- N2: checklist, achados, decisões, renders, introspecção e demais evidências da geração do contrato.
 
-Antes de escrever código:
+Registrar no relatório o que foi consumido e o que foi descartado com motivo. Artefato auxiliar não substitui a fonte canônica: conflito com `odg.yaml`, contrato ou schema bloqueia a etapa e vira lacuna.
 
-- parsear os três contratos;
-- verificar versões e compatibilidade do envelope;
-- cruzar cada endpoint, estado, guarda, slot, erro e `next_step` referenciado;
-- confirmar que todo slot usado possui binding inequívoco para request/path/query/header;
-- confirmar que endpoints do slice têm método, path, risco, forma do request, forma da resposta, constraints e erros necessários;
-- validar os envelopes de exemplo e a `x-kind-table` contra o schema real;
-- registrar toda divergência como lacuna com origem e impacto.
+## Métodos essenciais
 
-Lacuna semântica, binding ausente, incompatibilidade entre contratos ou artefato inválido **bloqueiam a implementação**. Decisão mecânica reversível pode prosseguir somente como `D-N3-*`, com alternativa, justificativa e teste. Nunca corrigir N1/N2 por conveniência dentro do runner.
+| Método | Etapa | Aplicação | Validação |
+|---|---|---|---|
+| Interpretação de contratos como dados | Construção | Derivar o comportamento do ODG e do contrato | Nenhuma regra do caso fica hardcoded na engine |
+| Vertical slice | Construção | Implementar um comando de negócio ponta a ponta | O fluxo alcança o estado final esperado |
+| Write-ahead + ledger de idempotência | Segurança | Persistir intenção e identidade antes da escrita | Crash + resume não duplica efeitos |
+| Validação de contrato em runtime | Interface | Validar o envelope antes de emitir | 100% das saídas estruturadas passam no schema |
+| Avaliação por estado final | Bancada | Comparar o estado completo do mock com o objetivo | Estado correto e nenhum efeito colateral |
+| Suíte de conformidade independente | Handoff | Verificar o candidato a partir da spec | Requisitos aplicáveis cobertos sem autoteste como oráculo |
 
-## Regras inegociáveis
+Método adicional deve declarar etapa, entrada, resultado e validação. Não reensinar o método dentro desta skill. Se uma entrada estiver ausente ou contraditória, registrar a lacuna e bloquear apenas o que ela impede.
 
-- **Determinismo do decisor:** LLM é cliente, nunca componente do CLI. FSM, guardas, ER, retry, risco e disposições vêm de contratos e tabelas.
-- **Engine genérica:** nomes, payloads e regras do caso não entram no código da engine. Um segundo contrato sintético deve provar que o runner não depende do caso inicial.
-- **Validação antes da rede:** input ou contrato inválido produz zero requests.
-- **Escrita incerta nunca é falha simples:** timeout/reset após envio entra em `incerto`; busca de conteúdo precede qualquer reenvio.
-- **Write-ahead:** intenção persistida antes do efeito; resultado persistido antes da próxima transição.
-- **Uma escrita lógica, uma identidade:** chave persistida por operação e reutilizada apenas nas retentativas daquela escrita.
-- **HITL congelável:** nenhuma espera bloqueante em modo agente. Prévia e disposição atravessam processos por journal e `--resume`.
-- **Plano imutável:** confirmação vale apenas para o `plano_hash` emitido; plano stale não escreve.
-- **Envelope antes de stdout:** toda saída estruturada é validada antes da emissão. Payload vai para stdout; diagnóstico vai para stderr.
-- **Segredo não vira artefato:** credenciais não entram em argv, stdout, stderr, journal, request log, fixture ou relatório.
-- **Benchmark é evidência:** nunca editar cenário, candidato, teste, log ou resultado congelado. Nova tentativa usa novo diretório.
-- **Lacuna se registra, não se inventa.**
+## Entregável
 
-## Roteiro
+Entregar um CLI que:
 
-### 0. Congelar escopo e insumos
+- interprete ODG e contrato em runtime, sem regra de negócio hardcoded;
+- execute o slice de negócio ponta a ponta;
+- ofereça interface não interativa e saída estruturada para agentes;
+- preserve a sessão e retome após crash sem repetir escrita confirmada;
+- respeite validação, risco, HITL, idempotência e tratamento do estado incerto;
+- emita envelopes válidos e erros acionáveis;
+- inclua testes próprios e instruções reproduzíveis de execução.
 
-Executar o preflight. Registrar hashes, versões, requisitos `tier: nucleo` aplicáveis, extensões pedidas e exclusões justificadas. Limitar a primeira entrega a um comando de negócio ponta a ponta.
+Ao final, entregar um pacote executável — não apenas arquivos de código — com implementação, testes, fixtures, comando de invocação e relatório de handoff.
 
-Produzir antes do código uma matriz de implementação `requisito → comportamento observável → componente → teste planejado`. Ela auxilia o executor; a RTM oficial continua sendo gerada pela suíte independente.
+## Etapas
 
-### 1. Erguer o walking skeleton
+### 1. Confirmar prontidão
 
-Construir o menor caminho executável com:
+Ler a spec N3 aplicável e validar a compatibilidade entre ODG, contrato e schema. Cruzar os elementos usados pelo slice. Registrar lacunas sem inventar bindings, defaults ou comportamento da API.
 
-- carregador e validador dos três artefatos;
-- parser do comando de negócio e flags derivadas dos slots;
-- portas injetáveis para transporte, relógio, RNG, persistência e emissão;
-- emissor que valida o envelope;
-- mock determinístico dirigido pelos insumos;
-- happy path completo sem atalhos específicos do caso.
+**Validação:** os três artefatos parseiam, as referências do slice resolvem e não existe divergência crítica aberta.
 
-O primeiro teste ponta a ponta deve falhar antes da implementação e passar ao final desta fase.
+### 2. Construir o slice funcional
 
-### 2. Implementar a semântica do workflow
+Implementar o menor caminho completo do comando de negócio. Derivar superfície, FSM, payloads, guardas, erros e efeitos dos artefatos recebidos. Manter a engine genérica e as decisões de negócio nos dados.
 
-- interpretar FSM, estados e guardas tipadas;
-- rejeitar transição inexistente ou guarda desconhecida;
-- resolver entidades pelo scorer conservador do contrato;
-- montar plano, payload e dry-run pela mesma função pura;
-- executar `retentar_com` somente quando a aplicabilidade permitir;
-- tratar busca como `ok | vazio-significativo | erro`;
-- validar o envelope de todo outcome antes de emitir.
+**Validação:** o comando percorre o fluxo completo contra um mock dirigido pelo ODG e chega ao estado esperado.
 
-### 3. Implementar sessão, HITL e persistência
+### 3. Tornar a execução segura e retomável
 
-- gerar `run_id` e chaves conforme a spec;
-- manter journal JSONL versionado, append-only e com commit atômico;
-- aplicar lock, write-ahead, ledger por escrita e fingerprint dos contratos;
-- emitir prévia com `plano_hash` canônico;
-- aceitar as quatro disposições pelo canal scriptável;
-- congelar em `aguardando_disposicao` e retomar em novo processo;
-- instrumentar todos os crash points nomeados;
-- reconstruir o estado por replay, sem reexecutar efeitos confirmados.
+Adicionar validação antes do transporte, sessão, HITL não bloqueante, journal, write-ahead, ledger de idempotência, política de retry e recuperação do estado incerto. Persistir antes de produzir efeitos e reconciliar escrita sem resposta antes de reenviar.
 
-### 4. Implementar transporte e configuração
+**Validação:** crash seguido de resume alcança o mesmo estado final, sem duplicar escrita; abortar ou executar dry-run produz zero writes.
 
-- classificar HTTP, erros de protocolo e erros de negócio pela tabela normativa;
-- aplicar timeout, `Retry-After`, backoff e jitter injetável;
-- retentar leitura somente nos casos declarados;
-- propagar `incerto` em escrita sem resposta definitiva;
-- carregar config pela precedência única declarada;
-- obter credenciais por env, arquivo ou stdin, nunca por flag;
-- mascarar segredos no momento do registro.
+### 4. Fechar a interface agent-first
 
-### 5. Fechar a superfície agent-first
+Expor o comando de negócio em modo não interativo, com help, JSON, exit codes e separação de stdout/stderr. Validar todo envelope antes de emiti-lo e impedir vazamento de credenciais.
 
-- expor comando de negócio, não endpoints crus;
-- suportar `--json`, `--agent`/`--non-interactive`, `--dry-run` e `--resume`;
-- tornar `--help` completo e parsível em todos os nós;
-- mapear exit codes exclusivamente pela `x-kind-table`;
-- manter stdout limpo e emitir erro estruturado com código, kind, retryability, campo, esperado, recebido, sugestão e próximo comando aplicável.
+**Validação:** 100% das saídas estruturadas validam contra o schema; erros indicam código e próxima ação; logs e artefatos não contêm segredos.
 
-### 6. Construir o mock de desenvolvimento
+### 5. Testar e entregar
 
-Derivar endpoint, constraint, risco e erro somente dos artefatos pinados. Usar fixture fresca por run, IDs e relógio determinísticos, falhas programáveis por ocorrência e request log com redaction. Comportamento que a fonte não descreve vira lacuna, não mock criativo.
+Executar os autotestes do candidato em ambiente limpo. Registrar comandos, escopo, inputs consumidos, decisões, lacunas e limitações. Congelar a entrega e encaminhá-la ao verificador independente.
 
-O mock do executor serve aos autotestes. Não substitui o ambiente nem o oráculo da verificação independente.
+**Validação:** os comandos registrados reproduzem os testes; a entrega declara `verificação independente: pendente`.
 
-### 7. Atacar o candidato com autotestes
+## Rotina de testes
 
-Cobrir, no mínimo:
+1. Criar `cenario.md`, com critérios e inputs, e commitá-lo antes da execução.
+2. Rodar os autotestes do executor e guardar o resultado bruto.
+3. Congelar o candidato.
+4. Rodar a suíte independente, derivada da spec e sem usar os autotestes como oráculo.
+5. Executar os cenários de estado final, crash/resume, zero-write, HITL e envelopes.
+6. Registrar o veredito e suas evidências. Correção exige novo candidato e nova bancada; evidência congelada nunca é reescrita.
 
-- parse e compatibilidade dos contratos;
-- help e superfície inteira;
-- happy path, dry-run e zero-write;
-- input inválido e credencial ausente com zero requests;
-- ER inequívoca e ambígua;
-- quatro disposições HITL e prévia stale;
-- 4xx, 429, 5xx, `Retry-After`, connect/read/total timeout;
-- resposta perdida depois de escrita e reconciliação de `incerto`;
-- cada crash point, seguido de resume;
-- replay determinístico e ausência de escrita duplicada;
-- canário de segredo em todos os canais e artefatos;
-- segundo contrato sintético sem alteração da engine;
-- 100% das saídas contra o schema do envelope.
+## Formato e armazenamento
 
-Bug encontrado vira teste que falha antes da correção. Não reduzir ou apagar teste para tornar a suíte verde.
+Se o cenário não definir outro destino, usar:
 
-### 8. Empacotar, registrar e congelar
+```text
+<destino-do-candidato>/
+  <pacote-cli>/             implementação
+  tests/                    autotestes e fixtures do executor
+  RELATORIO-EXECUTOR.md     escopo, inputs, comandos, resultados, decisões e lacunas
 
-Entregar:
+tests/bench/<id>/
+  cenario.md                critério congelado antes da execução
+  inputs/                   inputs ou referências pinadas usados pela bancada
+  entrega-executor.yaml     caminhos, versão, comandos e status do candidato
+  suite/                    testes do verificador independente
+  runs/                     stdout, stderr, exit codes, logs e estado observado
+  resultados.md             veredito final e limitações
+```
 
-- código do runner e metadados de projeto;
-- contratos e manifest de hashes, ou referências pinadas conforme o perfil;
-- testes próprios e fixtures do executor;
-- comandos exatos de instalação/invocação, smoke e testes;
-- matriz de implementação atualizada;
-- `RELATORIO-EXECUTOR.md` com escopo, resultados, requisitos cobertos, decisões `D-N3-*`, lacunas e limitações;
-- declaração `verificação independente: pendente externa`.
+Guardar estado operacional fora do pacote, em `<state_dir>/runs/<run-id>.jsonl`, conforme a spec. Não versionar credenciais. Se o repositório já possuir convenção mais específica no `cenario.md`, ela prevalece.
 
-Congelar a entrega antes de o verificador receber acesso. Depois do congelamento, toda correção é outro candidato versionado; nunca reescrever a evidência.
+## Gate independente
 
-## Gates próprios do executor
+O candidato só pode ser consolidado quando uma bancada externa confirmar:
 
-O executor só pode entregar o candidato quando:
+1. estado final completo igual ao objetivo;
+2. nenhum efeito colateral fora do objetivo;
+3. nenhuma escrita duplicada sob crash e resume;
+4. envelope válido em todas as saídas;
+5. comportamento compatível com os requisitos aplicáveis da spec.
 
-1. todos os autotestes declarados passam em ambiente limpo;
-2. os três gates críticos passam localmente: idempotência sob crash, envelope válido em 100% das saídas e resume funcional;
-3. nenhuma lacuna crítica está mascarada por fallback ou hardcode;
-4. os comandos registrados reproduzem os resultados;
-5. o candidato e os insumos estão identificados por hash.
+O executor não altera cenário, suíte, goldens, rubrica ou resultado da bancada.
 
-Isso autoriza **handoff**, não release. O release depende do gate independente definido no bloco BAN.
+## Regras invioláveis
 
-## Erros que invalidam a entrega
-
-- recriar um CLI específico para a API em vez de uma engine que interpreta contratos;
-- inventar binding slot→request ou completar silenciosamente dado ausente do ODG;
-- tratar timeout pós-escrita como falha segura para retry;
-- manter estado apenas em memória ou no contexto do agente;
-- pedir confirmação bloqueando stdin em modo agente;
-- emitir JSON sem validar contra o schema carregado;
-- colocar credencial em flag, log, journal, fixture ou relatório;
-- usar autoteste como prova de certificação;
-- editar suíte independente, golden, cenário ou candidato congelado;
-- afirmar suporte a empacotamento ou API real sem executar o gate correspondente.
+- Lacuna se registra, não se inventa.
+- O agente é cliente do CLI, nunca componente decisor do runtime.
+- Timeout após escrita não autoriza reenvio cego.
+- Autoteste não equivale a certificação.
+- Resultado contra mock não prova integração com API real.
 
 ## Saída
 
-Um **candidato de CLI agent-first executável**, limitado ao slice e tiers declarados, acompanhado de contratos pinados, testes próprios, evidæncia reproduzível e handoff para verificação independente. Se um gate falhar, a saída correta é `candidato não liberado` com evidência do bloqueio, nunca uma declaração de funcionalidade.
+Produzir o candidato executável, seus testes e o relatório de handoff. Se um gate próprio falhar, entregar a evidência do bloqueio em vez de declarar o CLI funcional.
