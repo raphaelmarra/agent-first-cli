@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/tiny-pedido-envelope.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "run_id", "task", "outcome", "state"],
+  "properties": {
+    "schema_version": {"const": "agent-first-output/0.1"},
+    "run_id": {"type": "string", "minLength": 1},
+    "task": {"const": "cadastrar-pedido"},
+    "outcome": {"enum": ["preview", "ok", "dry_run", "blocked", "error"]},
+    "state": {"enum": ["awaiting_confirmation", "verified", "dry_run", "blocked", "failed", "incerto"]},
+    "plan": {"type": "object"},
+    "plan_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "intended_effects": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "neutralized_effects": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "gaps": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "action_required": {"type": ["string", "null"]},
+    "data": {"type": "object"},
+    "warnings": {"type": "array", "items": {"type": "string"}},
+    "next_steps": {"type": "array", "items": {"type": "string"}},
+    "writes": {"type": "integer", "minimum": 0},
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["channel", "code", "kind", "retryable", "field", "expected", "received", "suggestion"],
+      "properties": {
+        "channel": {"enum": ["input", "transport", "response_body", "journal", "contract"]},
+        "code": {"type": "string", "minLength": 1},
+        "kind": {"type": "string", "minLength": 1},
+        "retryable": {"type": "boolean"},
+        "field": {"type": ["string", "null"]},
+        "expected": {},
+        "received": {},
+        "suggestion": {"type": "string"}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"outcome": {"enum": ["preview", "dry_run"]}}, "required": ["outcome"]},
+      "then": {"required": ["plan", "plan_hash", "intended_effects", "neutralized_effects", "writes"]}
+    },
+    {
+      "if": {"properties": {"outcome": {"const": "ok"}}, "required": ["outcome"]},
+      "then": {"required": ["data", "warnings", "next_steps", "plan_hash"]}
+    },
+    {
+      "if": {"properties": {"outcome": {"const": "blocked"}}, "required": ["outcome"]},
+      "then": {"required": ["gaps", "action_required", "writes"]}
+    },
+    {
+      "if": {"properties": {"outcome": {"const": "error"}}, "required": ["outcome"]},
+      "then": {"required": ["error"]}
+    }
+  ]
+}

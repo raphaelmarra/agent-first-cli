@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/agent-first-e2e.schema.json",
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
+    "refs": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "kv": {
+      "type": "object", "additionalProperties": false, "required": ["name", "value"],
+      "properties": {"name": {"type": "string"}, "value": {}}
+    },
+    "vocab": {
+      "type": "object", "additionalProperties": false, "required": ["status", "values"],
+      "properties": {"status": {"enum": ["open", "closed", "unknown", "not_applicable"]}, "values": {"type": "array"}}
+    },
+    "default": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "value", "omission_effect_refs", "evidence_refs", "gap_ref"],
+      "properties": {
+        "status": {"enum": ["documented", "unknown", "not_applicable"]}, "value": {},
+        "omission_effect_refs": {"$ref": "#/$defs/refs"}, "evidence_refs": {"$ref": "#/$defs/refs"},
+        "gap_ref": {"type": ["string", "null"]}
+      }
+    },
+    "field": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "path", "type", "required", "nullable", "format", "vocabulary", "constraint_refs", "default", "evidence_refs", "gap_ref"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "path": {"type": "string"}, "type": {"type": "string"},
+        "required": {"enum": [true, false, "conditional", "unknown"]}, "nullable": {"enum": [true, false, "unknown"]},
+        "format": {"type": "string"}, "vocabulary": {"$ref": "#/$defs/vocab"}, "constraint_refs": {"$ref": "#/$defs/refs"},
+        "default": {"$ref": "#/$defs/default"}, "evidence_refs": {"$ref": "#/$defs/refs"}, "gap_ref": {"type": ["string", "null"]}
+      }
+    },
+    "responseField": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "path", "type", "required", "nullable", "format", "vocabulary", "constraint_refs", "evidence_refs", "gap_ref"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "path": {"type": "string"}, "type": {"type": "string"},
+        "required": {"enum": [true, false, "conditional", "unknown"]}, "nullable": {"enum": [true, false, "unknown"]},
+        "format": {"type": "string"}, "vocabulary": {"$ref": "#/$defs/vocab"}, "constraint_refs": {"$ref": "#/$defs/refs"},
+        "evidence_refs": {"$ref": "#/$defs/refs"}, "gap_ref": {"type": ["string", "null"]}
+      }
+    },
+    "operation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "capability", "invocation", "request", "response", "effects", "reliability", "evidence_refs", "gap_refs"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "capability": {"type": "string"},
+        "invocation": {
+          "type": "object", "additionalProperties": false, "required": ["method", "path", "encoding", "content_type", "evidence_refs", "gap_ref"],
+          "properties": {"method": {"enum": ["GET", "POST"]}, "path": {"type": "string"}, "encoding": {"enum": ["form_urlencoded", "json"]}, "content_type": {"type": "string"}, "evidence_refs": {"$ref": "#/$defs/refs"}, "gap_ref": {"type": ["string", "null"]}}
+        },
+        "request": {"type": "object", "additionalProperties": false, "required": ["fields"], "properties": {"fields": {"type": "array", "items": {"$ref": "#/$defs/field"}}}},
+        "response": {
+          "type": "object", "additionalProperties": false,
+          "required": ["success_signal_refs", "empty_signal_refs", "error_contracts", "pagination", "fields"],
+          "properties": {
+            "success_signal_refs": {"$ref": "#/$defs/refs"}, "empty_signal_refs": {"$ref": "#/$defs/refs"},
+            "error_contracts": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "signal_ref", "condition_predicate_ref", "action_ref", "evidence_refs", "gap_ref"], "properties": {"id": {"$ref": "#/$defs/id"}, "signal_ref": {"type": "string"}, "condition_predicate_ref": {"type": ["string", "null"]}, "action_ref": {"type": "string"}, "evidence_refs": {"$ref": "#/$defs/refs"}, "gap_ref": {"type": ["string", "null"]}}}},
+            "pagination": {"type": "object", "additionalProperties": false, "required": ["mode", "request_binding_refs", "response_field_refs", "has_next_predicate_ref", "evidence_refs", "gap_ref"], "properties": {"mode": {"type": "string"}, "request_binding_refs": {"$ref": "#/$defs/refs"}, "response_field_refs": {"$ref": "#/$defs/refs"}, "has_next_predicate_ref": {"type": ["string", "null"]}, "evidence_refs": {"$ref": "#/$defs/refs"}, "gap_ref": {"type": ["string", "null"]}}},
+            "fields": {"type": "array", "items": {"$ref": "#/$defs/responseField"}}
+          }
+        },
+        "effects": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "trigger_predicate_ref", "resource_ref", "kind", "field_refs", "intended_by_task", "neutralization_binding_ref", "evidence_refs", "gap_ref"], "properties": {"id": {"$ref": "#/$defs/id"}, "trigger_predicate_ref": {"type": "string"}, "resource_ref": {"type": "string"}, "kind": {"enum": ["create", "update", "delete", "emit", "unknown"]}, "field_refs": {"$ref": "#/$defs/refs"}, "intended_by_task": {"type": "boolean"}, "neutralization_binding_ref": {"type": ["string", "null"]}, "evidence_refs": {"$ref": "#/$defs/refs"}, "gap_ref": {"type": ["string", "null"]}}}},
+        "reliability": {"type": "object", "additionalProperties": false, "required": ["idempotency", "key_field_refs", "duplicate_signal_refs", "unknown_commit_action_ref", "read_back_operation_ref", "evidence_refs", "gap_refs"], "properties": {"idempotency": {"enum": ["documented", "emulated", "unknown", "not_applicable"]}, "key_field_refs": {"$ref": "#/$defs/refs"}, "duplicate_signal_refs": {"$ref": "#/$defs/refs"}, "unknown_commit_action_ref": {"type": "string"}, "read_back_operation_ref": {"type": ["string", "null"]}, "evidence_refs": {"$ref": "#/$defs/refs"}, "gap_refs": {"$ref": "#/$defs/refs"}}},
+        "evidence_refs": {"$ref": "#/$defs/refs"}, "gap_refs": {"$ref": "#/$defs/refs"}
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "task", "sources", "evidence", "runtime_types", "api_model", "workflow", "gaps", "validation"],
+  "properties": {
+    "contract_version": {"const": "agent-first-e2e/0.1-candidate"},
+    "task": {"type": "object", "additionalProperties": false, "required": ["id", "objective", "command", "status", "pivot_ref", "operation_refs", "resolver_refs", "blocking_gap_refs", "inputs"], "properties": {"id": {"$ref": "#/$defs/id"}, "objective": {"type": "string"}, "command": {"type": "string"}, "status": {"enum": ["READY_LIVE", "BLOCKED_LIVE"]}, "pivot_ref": {"type": "string"}, "operation_refs": {"$ref": "#/$defs/refs"}, "resolver_refs": {"$ref": "#/$defs/refs"}, "blocking_gap_refs": {"$ref": "#/$defs/refs"}, "inputs": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "type", "required", "consumer_field_refs", "evidence_refs", "gap_ref"], "properties": {"id": {"$ref": "#/$defs/id"}, "type": {"type": "string"}, "required": {"enum": [true, false, "unknown"]}, "consumer_field_refs": {"$ref": "#/$defs/refs"}, "evidence_refs": {"$ref": "#/$defs/refs"}, "gap_ref": {"type": ["string", "null"]}}}}}},
+    "sources": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "url", "version", "accessed_at"], "properties": {"id": {"$ref": "#/$defs/id"}, "url": {"type": "string", "format": "uri"}, "version": {"type": "string"}, "accessed_at": {"type": "string", "format": "date"}}}},
+    "evidence": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "source_ref", "locator", "excerpt", "status"], "properties": {"id": {"$ref": "#/$defs/id"}, "source_ref": {"type": "string"}, "locator": {"type": "string"}, "excerpt": {"type": "string"}, "status": {"enum": ["documented", "inferred", "validated"]}}}},
+    "runtime_types": {
+      "type": "object", "additionalProperties": false, "required": ["bindings", "signals", "predicates", "actions"],
+      "properties": {
+        "bindings": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "from_ref", "literal", "destination", "transform", "evidence_refs"], "properties": {"id": {"$ref": "#/$defs/id"}, "from_ref": {"type": ["string", "null"]}, "literal": {}, "destination": {"type": "object", "additionalProperties": false, "required": ["location", "path"], "properties": {"location": {"enum": ["request", "slot", "state", "output"]}, "path": {"type": "string"}}}, "transform": {"type": "object", "additionalProperties": false, "required": ["kind", "args"], "properties": {"kind": {"enum": ["identity", "string", "integer", "decimal", "date", "list", "object", "serialize_json", "url_encode"]}, "args": {"type": "array", "items": {"$ref": "#/$defs/kv"}}}}, "evidence_refs": {"$ref": "#/$defs/refs"}}, "oneOf": [{"properties": {"from_ref": {"type": "string"}, "literal": {"type": "null"}}}, {"properties": {"from_ref": {"type": "null"}}, "not": {"properties": {"literal": {"type": "null"}}}}]}},
+        "signals": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "channel", "path", "operator", "expected", "evidence_refs", "gap_ref"], "properties": {"id": {"$ref": "#/$defs/id"}, "channel": {"enum": ["http_status", "response_body", "transport", "journal"]}, "path": {"type": ["string", "null"]}, "operator": {"enum": ["equals", "not_equals", "exists", "absent", "matches", "in", "gt", "gte", "lt", "lte"]}, "expected": {}, "evidence_refs": {"$ref": "#/$defs/refs"}, "gap_ref": {"type": ["string", "null"]}}}},
+        "predicates": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "left_ref", "operator", "right_ref", "right_literal"], "properties": {"id": {"$ref": "#/$defs/id"}, "left_ref": {"type": ["string", "null"]}, "operator": {"enum": ["always", "equals", "not_equals", "exists", "absent", "matches", "in", "gt", "gte", "lt", "lte"]}, "right_ref": {"type": ["string", "null"]}, "right_literal": {}}, "allOf": [{"if": {"properties": {"operator": {"const": "always"}}}, "then": {"properties": {"right_ref": {"type": "null"}, "right_literal": {"type": "null"}}}, "else": {"oneOf": [{"properties": {"right_ref": {"type": "string"}, "right_literal": {"type": "null"}}}, {"properties": {"right_ref": {"type": "null"}}, "not": {"properties": {"right_literal": {"type": "null"}}}}]}}]}},
+        "actions": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "kind", "target_ref", "parameters"], "properties": {"id": {"$ref": "#/$defs/id"}, "kind": {"enum": ["continue", "block", "ask", "retry_read", "reconcile", "emit_error", "transition"]}, "target_ref": {"type": ["string", "null"]}, "parameters": {"type": "array", "items": {"$ref": "#/$defs/kv"}}}}}
+      }
+    },
+    "api_model": {
+      "type": "object", "additionalProperties": false, "required": ["base_url", "auth", "resources", "constraints", "operations", "resolvers"],
+      "properties": {
+        "base_url": {"type": "string", "format": "uri"},
+        "auth": {"type": "object", "additionalProperties": false, "required": ["type", "placement", "name", "evidence_refs", "gap_ref"], "properties": {"type": {"type": "string"}, "placement": {"type": "string"}, "name": {"type": "string"}, "evidence_refs": {"$ref": "#/$defs/refs"}, "gap_ref": {"type": ["string", "null"]}}},
+        "resources": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "identity_field_refs"], "properties": {"id": {"$ref": "#/$defs/id"}, "identity_field_refs": {"$ref": "#/$defs/refs"}}}},
+        "constraints": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "field_refs", "predicate_ref", "evidence_refs", "gap_ref"], "properties": {"id": {"$ref": "#/$defs/id"}, "field_refs": {"$ref": "#/$defs/refs"}, "predicate_ref": {"type": "string"}, "evidence_refs": {"$ref": "#/$defs/refs"}, "gap_ref": {"type": ["string", "null"]}}}},
+        "operations": {"type": "array", "items": {"$ref": "#/$defs/operation"}},
+        "resolvers": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "operation_ref", "input_refs", "query_binding_refs", "blocking_keys", "ambiguity_action_ref", "produced_binding_refs", "outcomes", "evidence_refs", "gap_refs"], "properties": {"id": {"$ref": "#/$defs/id"}, "operation_ref": {"type": "string"}, "input_refs": {"$ref": "#/$defs/refs"}, "query_binding_refs": {"$ref": "#/$defs/refs"}, "blocking_keys": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["field_ref", "exactness", "uniqueness", "evidence_refs"], "properties": {"field_ref": {"type": "string"}, "exactness": {"enum": ["exact", "normalized"]}, "uniqueness": {"enum": ["unique", "non_unique", "unknown"]}, "evidence_refs": {"$ref": "#/$defs/refs"}}}}, "ambiguity_action_ref": {"type": "string"}, "produced_binding_refs": {"$ref": "#/$defs/refs"}, "outcomes": {"type": "object", "additionalProperties": false, "required": ["success_predicate_ref", "empty_predicate_ref", "error_signal_refs"], "properties": {"success_predicate_ref": {"type": "string"}, "empty_predicate_ref": {"type": "string"}, "error_signal_refs": {"$ref": "#/$defs/refs"}}}, "evidence_refs": {"$ref": "#/$defs/refs"}, "gap_refs": {"$ref": "#/$defs/refs"}}}}
+      }
+    },
+    "workflow": {
+      "type": "object", "additionalProperties": false, "required": ["slots", "steps", "fsm", "pivot", "safety", "output_schema_ref"],
+      "properties": {
+        "slots": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "source", "binding_ref", "confirmation"], "properties": {"id": {"$ref": "#/$defs/id"}, "source": {"enum": ["input", "resolver", "default", "derived"]}, "binding_ref": {"type": "string"}, "confirmation": {"enum": ["silent", "implicit", "explicit", "open"]}}}},
+        "steps": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "kind", "uses_ref", "input_binding_refs", "output_binding_refs", "precondition_predicate_refs", "success_predicate_refs", "on_error_action_ref"], "properties": {"id": {"$ref": "#/$defs/id"}, "kind": {"enum": ["resolve", "read", "write", "verify"]}, "uses_ref": {"type": "string"}, "input_binding_refs": {"$ref": "#/$defs/refs"}, "output_binding_refs": {"$ref": "#/$defs/refs"}, "precondition_predicate_refs": {"$ref": "#/$defs/refs"}, "success_predicate_refs": {"$ref": "#/$defs/refs"}, "on_error_action_ref": {"type": "string"}}}},
+        "fsm": {"type": "object", "additionalProperties": false, "required": ["initial", "states", "transitions"], "properties": {"initial": {"type": "string"}, "states": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "final", "outcome"], "properties": {"id": {"$ref": "#/$defs/id"}, "final": {"type": "boolean"}, "outcome": {"type": ["string", "null"]}}}}, "transitions": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["from", "predicate_ref", "to", "action_refs"], "properties": {"from": {"type": "string"}, "predicate_ref": {"type": "string"}, "to": {"type": "string"}, "action_refs": {"$ref": "#/$defs/refs"}}}}}},
+        "pivot": {"type": "object", "additionalProperties": false, "required": ["step_ref", "confirmation", "plan_hash", "preview_field_refs", "intended_effect_refs", "neutralized_effect_refs"], "properties": {"step_ref": {"type": "string"}, "confirmation": {"const": "required"}, "plan_hash": {"const": "sha256-canonical-plan"}, "preview_field_refs": {"$ref": "#/$defs/refs"}, "intended_effect_refs": {"$ref": "#/$defs/refs"}, "neutralized_effect_refs": {"$ref": "#/$defs/refs"}}},
+        "safety": {"type": "object", "additionalProperties": false, "required": ["invariants", "dry_run_writes", "abort_writes", "timeout_after_write"], "properties": {"invariants": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "resource_ref", "before_binding_refs", "after_binding_refs", "predicate_ref"], "properties": {"id": {"$ref": "#/$defs/id"}, "resource_ref": {"type": "string"}, "before_binding_refs": {"$ref": "#/$defs/refs"}, "after_binding_refs": {"$ref": "#/$defs/refs"}, "predicate_ref": {"type": "string"}}}}, "dry_run_writes": {"const": 0}, "abort_writes": {"const": 0}, "timeout_after_write": {"const": "incerto"}}},
+        "output_schema_ref": {"const": "contracts/envelope.schema.json"}
+      }
+    },
+    "gaps": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "subject_ref", "unknown", "impact", "safe_behavior", "authority_or_experiment", "blocking"], "properties": {"id": {"$ref": "#/$defs/id"}, "subject_ref": {"type": "string"}, "unknown": {"type": "string"}, "impact": {"type": "string"}, "safe_behavior": {"type": "string"}, "authority_or_experiment": {"type": "string"}, "blocking": {"type": "boolean"}}}},
+    "validation": {"type": "object", "additionalProperties": false, "required": ["saturation", "coverage", "integrity"], "properties": {
+      "saturation": {"type": "object", "additionalProperties": false, "required": ["discovered_relevant_refs", "inspected_refs", "justified_exclusions", "relevant_source_refs", "relevant_operation_refs", "relevant_gap_refs", "pass_1_source_refs", "pass_2_source_refs", "pass_1_material_changes", "pass_2_material_changes"], "properties": {"discovered_relevant_refs": {"$ref": "#/$defs/refs"}, "inspected_refs": {"$ref": "#/$defs/refs"}, "justified_exclusions": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["ref", "reason"], "properties": {"ref": {"type": "string"}, "reason": {"type": "string"}}}}, "relevant_source_refs": {"$ref": "#/$defs/refs"}, "relevant_operation_refs": {"$ref": "#/$defs/refs"}, "relevant_gap_refs": {"$ref": "#/$defs/refs"}, "pass_1_source_refs": {"$ref": "#/$defs/refs"}, "pass_2_source_refs": {"$ref": "#/$defs/refs"}, "pass_1_material_changes": {"const": 0}, "pass_2_material_changes": {"const": 0}}},
+      "coverage": {"type": "object", "additionalProperties": false, "required": ["task_needs", "modeled_or_gapped_task_needs", "documented_error_signals", "modeled_error_signals", "documented_default_effect_refs", "modeled_default_effect_refs", "pagination_contract_refs", "complete_or_gapped_pagination_refs"], "properties": {"task_needs": {"$ref": "#/$defs/refs"}, "modeled_or_gapped_task_needs": {"$ref": "#/$defs/refs"}, "documented_error_signals": {"$ref": "#/$defs/refs"}, "modeled_error_signals": {"$ref": "#/$defs/refs"}, "documented_default_effect_refs": {"$ref": "#/$defs/refs"}, "modeled_default_effect_refs": {"$ref": "#/$defs/refs"}, "pagination_contract_refs": {"$ref": "#/$defs/refs"}, "complete_or_gapped_pagination_refs": {"$ref": "#/$defs/refs"}}},
+      "integrity": {"type": "object", "additionalProperties": false, "required": ["parser", "syntax_ok", "unknown_without_gap", "unresolved_refs", "forbidden_placeholders", "api_literals_hardcoded_in_engine"], "properties": {"parser": {"type": "string"}, "syntax_ok": {"const": true}, "unknown_without_gap": {"$ref": "#/$defs/refs"}, "unresolved_refs": {"$ref": "#/$defs/refs"}, "forbidden_placeholders": {"$ref": "#/$defs/refs"}, "api_literals_hardcoded_in_engine": {"$ref": "#/$defs/refs"}}}
+    }}
+  }
+}
