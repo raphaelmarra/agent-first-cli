@@ -454,6 +454,7 @@ Implementar em Python 3 uma engine pequena que carregue `agent-first.yaml` em ru
 Expor:
 
 - comando de negócio, não apenas nome do endpoint;
+- `--input <arquivo-ou->` para receber um objeto JSON da tarefa por arquivo ou stdin;
 - `--json`, `--dry-run`, `--yes`, `--state-dir` e configuração de base URL;
 - stdout somente para resultado estruturado e stderr para diagnóstico;
 - journal JSONL append-only por run;
