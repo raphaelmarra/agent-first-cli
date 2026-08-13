@@ -1,0 +1,3170 @@
+odg:
+  contract_version: "n1-odg/4.1-candidate"
+  operational_core:
+    api:
+      id: "api.olist-erp-v3"
+      version:
+        value: "3.1"
+        evidence_refs:
+          - "evidence.api.version"
+        gap_ref: null
+      base_urls:
+        - id: "base.olist-erp-v3.production"
+          url: "https://api.tiny.com.br/public-api/v3"
+          evidence_refs:
+            - "evidence.api.base-url"
+      auth_schemes:
+        - id: "auth.olist-erp-v3.bearer"
+          type: "http-bearer-oauth2"
+          fields:
+            - id: "auth.olist-erp-v3.bearer.authorization"
+              name: "Authorization"
+              placement: "header"
+              required: true
+              evidence_refs:
+                - "evidence.auth.bearer"
+              gap_ref: null
+          evidence_refs:
+            - "evidence.auth.bearer"
+          gap_ref: null
+    target_task:
+      id: "task.cadastrar-pedido"
+      objective: "Cadastrar um pedido de venda no Olist ERP pela API oficial vigente."
+      pivot_ref: "op.pedidos.criar"
+      closure_policy: "Resolver contato e produtos sem presumir IDs, permitir chave externa para deduplicação, criar o pedido, reconciliar resposta perdida e ler de volta o recurso criado; toda necessidade sem contrato oficial suficiente permanece como gap bloqueante."
+      input_slots:
+        - id: "slot.contato.chaves"
+          type: "object"
+          cardinality: "one"
+          description: "Um ou mais identificadores de negócio do contato: código, CPF/CNPJ ou nome."
+          requiredness:
+            value: "unknown"
+            epistemic_status: "unknown"
+            evidence_refs: []
+            gap_ref: "gap.create.requiredness"
+          consumer_field_refs:
+            - "field.op-contatos-listar.request.codigo"
+            - "field.op-contatos-listar.request.cpf-cnpj"
+            - "field.op-contatos-listar.request.nome"
+        - id: "slot.itens.produto-chaves"
+          type: "array<object>"
+          cardinality: "many"
+          description: "Para cada item, código, GTIN ou nome usado para localizar o produto."
+          requiredness:
+            value: "unknown"
+            epistemic_status: "unknown"
+            evidence_refs: []
+            gap_ref: "gap.create.requiredness"
+          consumer_field_refs:
+            - "field.op-produtos-listar.request.codigo"
+            - "field.op-produtos-listar.request.gtin"
+            - "field.op-produtos-listar.request.nome"
+        - id: "slot.itens.quantidades"
+          type: "array<number>"
+          cardinality: "many"
+          description: "Quantidade de cada item do pedido."
+          requiredness:
+            value: "unknown"
+            epistemic_status: "unknown"
+            evidence_refs: []
+            gap_ref: "gap.create.requiredness"
+          consumer_field_refs:
+            - "field.op-pedidos-criar.request.itens.quantidade"
+        - id: "slot.itens.valores-unitarios"
+          type: "array<number>"
+          cardinality: "many"
+          description: "Valor unitário de cada item do pedido."
+          requiredness:
+            value: "unknown"
+            epistemic_status: "unknown"
+            evidence_refs: []
+            gap_ref: "gap.create.requiredness"
+          consumer_field_refs:
+            - "field.op-pedidos-criar.request.itens.valor-unitario"
+        - id: "slot.pedido.numero-externo"
+          type: "string"
+          cardinality: "one"
+          description: "Número estável do pedido no e-commerce ou sistema de origem."
+          requiredness:
+            value: "unknown"
+            epistemic_status: "unknown"
+            evidence_refs: []
+            gap_ref: "gap.create.deduplication"
+          consumer_field_refs:
+            - "field.op-pedidos-criar.request.ecommerce.numero-pedido-ecommerce"
+            - "field.op-pedidos-listar.request.numero-pedido-ecommerce"
+      operation_refs:
+        - "op.contatos.listar"
+        - "op.produtos.listar"
+        - "op.pedidos.listar"
+        - "op.pedidos.criar"
+        - "op.pedidos.obter"
+      resolver_refs:
+        - "resolver.contato.para-id"
+        - "resolver.produto.para-id"
+        - "resolver.pedido.numero-externo"
+      resource_refs:
+        - "resource.contato"
+        - "resource.produto"
+        - "resource.pedido"
+      blocking_gap_refs:
+        - "gap.create.requiredness"
+        - "gap.contact.uniqueness"
+        - "gap.product.match-binding"
+        - "gap.create.idempotency"
+        - "gap.create.deduplication"
+        - "gap.create.unknown-commit"
+        - "gap.readback.binding"
+    operations:
+      - id: "op.contatos.listar"
+        capability:
+          action: "list-and-filter"
+          resource: "contacts"
+          evidence_refs:
+            - "evidence.contacts.capability"
+        invocation:
+          method: "GET"
+          path: "/contatos"
+          base_url_ref: "base.olist-erp-v3.production"
+          auth_ref: "auth.olist-erp-v3.bearer"
+          encoding: "query-string"
+          content_type: "application/json"
+          evidence_refs:
+            - "evidence.contacts.invocation"
+          gap_refs: []
+        request:
+          envelope:
+            shape: "query parameters"
+            evidence_refs:
+              - "evidence.contacts.filters"
+            gap_ref: null
+          fields:
+            - id: "field.op-contatos-listar.request.nome"
+              path: "query.nome"
+              type: "string"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "informable"
+              match_role: "match-evidence"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.contacts.filters"
+              gap_ref: null
+            - id: "field.op-contatos-listar.request.codigo"
+              path: "query.codigo"
+              type: "string"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "informable"
+              match_role: "blocking-key"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.contacts.filters"
+              gap_ref: "gap.contact.uniqueness"
+            - id: "field.op-contatos-listar.request.cpf-cnpj"
+              path: "query.cpfCnpj"
+              type: "string"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "informable"
+              match_role: "match-evidence"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.contacts.filters"
+              gap_ref: null
+            - id: "field.op-contatos-listar.request.limit"
+              path: "query.limit"
+              type: "integer"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: 100
+              slot: "data"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.pagination.defaults"
+              gap_ref: null
+            - id: "field.op-contatos-listar.request.offset"
+              path: "query.offset"
+              type: "integer"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: 0
+              slot: "data"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.pagination.defaults"
+              gap_ref: null
+        response:
+          success_envelope:
+            shape: "object with itens[] and paginacao"
+            evidence_refs:
+              - "evidence.contacts.response"
+            gap_ref: null
+          error_envelope:
+            shape: "ErrorDTO object with mensagem and optional detalhes[]"
+            evidence_refs:
+              - "evidence.error-envelope"
+            gap_ref: null
+          parser_layers:
+            - "http"
+            - "json"
+          pagination:
+            mode: "limit-offset"
+            request_field_refs:
+              - "field.op-contatos-listar.request.limit"
+              - "field.op-contatos-listar.request.offset"
+            response_field_refs:
+              - "field.op-contatos-listar.response.paginacao.limit"
+              - "field.op-contatos-listar.response.paginacao.offset"
+              - "field.op-contatos-listar.response.paginacao.total"
+            evidence_refs:
+              - "evidence.pagination.defaults"
+            gap_ref: null
+          outcomes:
+            - id: "outcome.op-contatos-listar.success"
+              kind: "success"
+              signals:
+                - kind: "http-status"
+                  path: null
+                  value: "200"
+                  evidence_refs:
+                    - "evidence.contacts.response"
+              field_refs:
+                - "field.op-contatos-listar.response.itens.id"
+              evidence_refs:
+                - "evidence.contacts.response"
+              gap_ref: null
+            - id: "outcome.op-contatos-listar.empty"
+              kind: "empty"
+              signals:
+                - kind: "empty-collection"
+                  path: "body.itens"
+                  value: "[]"
+                  evidence_refs:
+                    - "evidence.contacts.response"
+              field_refs: []
+              evidence_refs:
+                - "evidence.contacts.response"
+              gap_ref: null
+            - id: "outcome.op-contatos-listar.error"
+              kind: "error"
+              signals:
+                - kind: "http-status"
+                  path: null
+                  value: "400|401|403|404|500|503"
+                  evidence_refs:
+                    - "evidence.common.http-errors"
+              field_refs:
+                - "field.op-contatos-listar.response.error.mensagem"
+              evidence_refs:
+                - "evidence.common.http-errors"
+              gap_ref: null
+          fields:
+            - id: "field.op-contatos-listar.response.itens.id"
+              path: "body.itens[].id"
+              type: "integer"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.contacts.response"
+              gap_ref: null
+            - id: "field.op-contatos-listar.response.itens.codigo"
+              path: "body.itens[].codigo"
+              type: "string"
+              required: "false"
+              nullable: "true"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "match-evidence"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.contacts.response"
+              gap_ref: null
+            - id: "field.op-contatos-listar.response.itens.nome"
+              path: "body.itens[].nome"
+              type: "string"
+              required: "false"
+              nullable: "true"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "match-evidence"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.contacts.response"
+              gap_ref: null
+            - id: "field.op-contatos-listar.response.itens.cpf-cnpj"
+              path: "body.itens[].cpfCnpj"
+              type: "string"
+              required: "false"
+              nullable: "true"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "match-evidence"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.contacts.response"
+              gap_ref: null
+            - id: "field.op-contatos-listar.response.paginacao.limit"
+              path: "body.paginacao.limit"
+              type: "integer"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.contacts.response"
+              gap_ref: null
+            - id: "field.op-contatos-listar.response.paginacao.offset"
+              path: "body.paginacao.offset"
+              type: "integer"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.contacts.response"
+              gap_ref: null
+            - id: "field.op-contatos-listar.response.paginacao.total"
+              path: "body.paginacao.total"
+              type: "integer"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.contacts.response"
+              gap_ref: null
+            - id: "field.op-contatos-listar.response.error.mensagem"
+              path: "body.mensagem"
+              type: "string"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.error-envelope"
+              gap_ref: null
+        semantics:
+          when_to_use:
+            value: "List contacts and filter by documented contact attributes before supplying a contact ID to order creation."
+            evidence_refs:
+              - "evidence.contacts.filters"
+            gap_ref: null
+          when_not_to_use:
+            value: "Do not select a contact when the returned candidates are ambiguous."
+            evidence_refs: []
+            gap_ref: "gap.contact.uniqueness"
+          side_effects: []
+        api_risk:
+          value: "read"
+          evidence_refs:
+            - "evidence.contacts.invocation"
+        native_role:
+          value: null
+          evidence_refs: []
+          gap_ref: null
+        idempotency:
+          value: "not_applicable"
+          epistemic_status: "inferred"
+          scope: null
+          key_field_ref: null
+          duplicate_signal_ref: null
+          unknown_commit:
+            reconciliation_operation_ref: null
+            query_binding_refs: []
+            safe_behavior: "not_applicable"
+          read_back_ref: null
+          evidence_refs:
+            - "evidence.contacts.invocation"
+          gap_ref: null
+        constraints: []
+        errors:
+          - id: "error.op-contatos-listar.http-400"
+            signal:
+              http_status: 400
+              api_code: null
+              message_pattern: null
+              location: "global"
+              evidence_refs:
+                - "evidence.common.http-errors"
+            condition:
+              value: "Bad Request."
+              evidence_refs:
+                - "evidence.common.http-errors"
+              gap_ref: null
+            corrective_action:
+              status: "unknown"
+              value: null
+              evidence_refs: []
+              gap_ref: "gap.error.corrective-actions"
+        example_refs: []
+        evidence_refs:
+          - "evidence.contacts.invocation"
+          - "evidence.contacts.filters"
+          - "evidence.contacts.response"
+        gap_refs:
+          - "gap.contact.uniqueness"
+          - "gap.error.corrective-actions"
+      - id: "op.produtos.listar"
+        capability:
+          action: "list-and-filter"
+          resource: "products"
+          evidence_refs:
+            - "evidence.products.capability"
+        invocation:
+          method: "GET"
+          path: "/produtos"
+          base_url_ref: "base.olist-erp-v3.production"
+          auth_ref: "auth.olist-erp-v3.bearer"
+          encoding: "query-string"
+          content_type: "application/json"
+          evidence_refs:
+            - "evidence.products.invocation"
+          gap_refs: []
+        request:
+          envelope:
+            shape: "query parameters"
+            evidence_refs:
+              - "evidence.products.filters"
+            gap_ref: null
+          fields:
+            - id: "field.op-produtos-listar.request.nome"
+              path: "query.nome"
+              type: "string"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "informable"
+              match_role: "match-evidence"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.products.filters"
+              gap_ref: null
+            - id: "field.op-produtos-listar.request.codigo"
+              path: "query.codigo"
+              type: "string"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "informable"
+              match_role: "blocking-key"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.products.filters"
+              gap_ref: "gap.product.match-binding"
+            - id: "field.op-produtos-listar.request.gtin"
+              path: "query.gtin"
+              type: "integer"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "informable"
+              match_role: "match-evidence"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.products.filters"
+              gap_ref: null
+            - id: "field.op-produtos-listar.request.limit"
+              path: "query.limit"
+              type: "integer"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: 100
+              slot: "data"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.pagination.defaults"
+              gap_ref: null
+            - id: "field.op-produtos-listar.request.offset"
+              path: "query.offset"
+              type: "integer"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: 0
+              slot: "data"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.pagination.defaults"
+              gap_ref: null
+        response:
+          success_envelope:
+            shape: "object with itens[] and paginacao"
+            evidence_refs:
+              - "evidence.products.response"
+            gap_ref: null
+          error_envelope:
+            shape: "ErrorDTO object with mensagem and optional detalhes[]"
+            evidence_refs:
+              - "evidence.error-envelope"
+            gap_ref: null
+          parser_layers:
+            - "http"
+            - "json"
+          pagination:
+            mode: "limit-offset"
+            request_field_refs:
+              - "field.op-produtos-listar.request.limit"
+              - "field.op-produtos-listar.request.offset"
+            response_field_refs:
+              - "field.op-produtos-listar.response.paginacao.limit"
+              - "field.op-produtos-listar.response.paginacao.offset"
+              - "field.op-produtos-listar.response.paginacao.total"
+            evidence_refs:
+              - "evidence.pagination.defaults"
+            gap_ref: null
+          outcomes:
+            - id: "outcome.op-produtos-listar.success"
+              kind: "success"
+              signals:
+                - kind: "http-status"
+                  path: null
+                  value: "200"
+                  evidence_refs:
+                    - "evidence.products.response"
+              field_refs:
+                - "field.op-produtos-listar.response.itens.id"
+              evidence_refs:
+                - "evidence.products.response"
+              gap_ref: null
+            - id: "outcome.op-produtos-listar.empty"
+              kind: "empty"
+              signals:
+                - kind: "empty-collection"
+                  path: "body.itens"
+                  value: "[]"
+                  evidence_refs:
+                    - "evidence.products.response"
+              field_refs: []
+              evidence_refs:
+                - "evidence.products.response"
+              gap_ref: null
+            - id: "outcome.op-produtos-listar.error"
+              kind: "error"
+              signals:
+                - kind: "http-status"
+                  path: null
+                  value: "400|401|403|404|500|503"
+                  evidence_refs:
+                    - "evidence.common.http-errors"
+              field_refs:
+                - "field.op-produtos-listar.response.error.mensagem"
+              evidence_refs:
+                - "evidence.common.http-errors"
+              gap_ref: null
+          fields:
+            - id: "field.op-produtos-listar.response.itens.id"
+              path: "body.itens[].id"
+              type: "integer"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.products.response"
+              gap_ref: null
+            - id: "field.op-produtos-listar.response.itens.sku"
+              path: "body.itens[].sku"
+              type: "string"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "match-evidence"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.products.response"
+              gap_ref: "gap.product.match-binding"
+            - id: "field.op-produtos-listar.response.itens.descricao"
+              path: "body.itens[].descricao"
+              type: "string"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "match-evidence"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.products.response"
+              gap_ref: null
+            - id: "field.op-produtos-listar.response.itens.gtin"
+              path: "body.itens[].gtin"
+              type: "string"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "match-evidence"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.products.response"
+              gap_ref: null
+            - id: "field.op-produtos-listar.response.paginacao.limit"
+              path: "body.paginacao.limit"
+              type: "integer"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.products.response"
+              gap_ref: null
+            - id: "field.op-produtos-listar.response.paginacao.offset"
+              path: "body.paginacao.offset"
+              type: "integer"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.products.response"
+              gap_ref: null
+            - id: "field.op-produtos-listar.response.paginacao.total"
+              path: "body.paginacao.total"
+              type: "integer"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.products.response"
+              gap_ref: null
+            - id: "field.op-produtos-listar.response.error.mensagem"
+              path: "body.mensagem"
+              type: "string"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.error-envelope"
+              gap_ref: null
+        semantics:
+          when_to_use:
+            value: "List products and filter by documented product attributes before supplying product IDs in order items."
+            evidence_refs:
+              - "evidence.products.filters"
+            gap_ref: null
+          when_not_to_use:
+            value: "Do not select a product when the returned candidates are ambiguous or the codigo-to-sku relation is unproven."
+            evidence_refs: []
+            gap_ref: "gap.product.match-binding"
+          side_effects: []
+        api_risk:
+          value: "read"
+          evidence_refs:
+            - "evidence.products.invocation"
+        native_role:
+          value: null
+          evidence_refs: []
+          gap_ref: null
+        idempotency:
+          value: "not_applicable"
+          epistemic_status: "inferred"
+          scope: null
+          key_field_ref: null
+          duplicate_signal_ref: null
+          unknown_commit:
+            reconciliation_operation_ref: null
+            query_binding_refs: []
+            safe_behavior: "not_applicable"
+          read_back_ref: null
+          evidence_refs:
+            - "evidence.products.invocation"
+          gap_ref: null
+        constraints: []
+        errors:
+          - id: "error.op-produtos-listar.http-400"
+            signal:
+              http_status: 400
+              api_code: null
+              message_pattern: null
+              location: "global"
+              evidence_refs:
+                - "evidence.common.http-errors"
+            condition:
+              value: "Bad Request."
+              evidence_refs:
+                - "evidence.common.http-errors"
+              gap_ref: null
+            corrective_action:
+              status: "unknown"
+              value: null
+              evidence_refs: []
+              gap_ref: "gap.error.corrective-actions"
+        example_refs: []
+        evidence_refs:
+          - "evidence.products.invocation"
+          - "evidence.products.filters"
+          - "evidence.products.response"
+        gap_refs:
+          - "gap.product.match-binding"
+          - "gap.error.corrective-actions"
+      - id: "op.pedidos.listar"
+        capability:
+          action: "list-and-filter"
+          resource: "orders"
+          evidence_refs:
+            - "evidence.orders-list.capability"
+        invocation:
+          method: "GET"
+          path: "/pedidos"
+          base_url_ref: "base.olist-erp-v3.production"
+          auth_ref: "auth.olist-erp-v3.bearer"
+          encoding: "query-string"
+          content_type: "application/json"
+          evidence_refs:
+            - "evidence.orders-list.invocation"
+          gap_refs: []
+        request:
+          envelope:
+            shape: "query parameters"
+            evidence_refs:
+              - "evidence.orders-list.filter-external"
+            gap_ref: null
+          fields:
+            - id: "field.op-pedidos-listar.request.numero-pedido-ecommerce"
+              path: "query.numeroPedidoEcommerce"
+              type: "string"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "informable"
+              match_role: "blocking-key"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.orders-list.filter-external"
+              gap_ref: "gap.create.deduplication"
+            - id: "field.op-pedidos-listar.request.limit"
+              path: "query.limit"
+              type: "integer"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: 100
+              slot: "data"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.pagination.defaults"
+              gap_ref: null
+            - id: "field.op-pedidos-listar.request.offset"
+              path: "query.offset"
+              type: "integer"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: 0
+              slot: "data"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.pagination.defaults"
+              gap_ref: null
+        response:
+          success_envelope:
+            shape: "object with itens[] and paginacao"
+            evidence_refs:
+              - "evidence.orders-list.response"
+            gap_ref: null
+          error_envelope:
+            shape: "ErrorDTO object with mensagem and optional detalhes[]"
+            evidence_refs:
+              - "evidence.error-envelope"
+            gap_ref: null
+          parser_layers:
+            - "http"
+            - "json"
+          pagination:
+            mode: "limit-offset"
+            request_field_refs:
+              - "field.op-pedidos-listar.request.limit"
+              - "field.op-pedidos-listar.request.offset"
+            response_field_refs:
+              - "field.op-pedidos-listar.response.paginacao.limit"
+              - "field.op-pedidos-listar.response.paginacao.offset"
+              - "field.op-pedidos-listar.response.paginacao.total"
+            evidence_refs:
+              - "evidence.pagination.defaults"
+            gap_ref: null
+          outcomes:
+            - id: "outcome.op-pedidos-listar.success"
+              kind: "success"
+              signals:
+                - kind: "http-status"
+                  path: null
+                  value: "200"
+                  evidence_refs:
+                    - "evidence.orders-list.response"
+              field_refs:
+                - "field.op-pedidos-listar.response.itens.id"
+              evidence_refs:
+                - "evidence.orders-list.response"
+              gap_ref: null
+            - id: "outcome.op-pedidos-listar.empty"
+              kind: "empty"
+              signals:
+                - kind: "empty-collection"
+                  path: "body.itens"
+                  value: "[]"
+                  evidence_refs:
+                    - "evidence.orders-list.response"
+              field_refs: []
+              evidence_refs:
+                - "evidence.orders-list.response"
+              gap_ref: null
+            - id: "outcome.op-pedidos-listar.error"
+              kind: "error"
+              signals:
+                - kind: "http-status"
+                  path: null
+                  value: "400|401|403|404|500|503"
+                  evidence_refs:
+                    - "evidence.common.http-errors"
+              field_refs:
+                - "field.op-pedidos-listar.response.error.mensagem"
+              evidence_refs:
+                - "evidence.common.http-errors"
+              gap_ref: null
+          fields:
+            - id: "field.op-pedidos-listar.response.itens.id"
+              path: "body.itens[].id"
+              type: "integer"
+              required: "false"
+              nullable: "true"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.orders-list.response"
+              gap_ref: null
+            - id: "field.op-pedidos-listar.response.itens.numero-pedido"
+              path: "body.itens[].numeroPedido"
+              type: "integer"
+              required: "false"
+              nullable: "true"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "match-evidence"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.orders-list.response"
+              gap_ref: null
+            - id: "field.op-pedidos-listar.response.itens.numero-pedido-ecommerce"
+              path: "body.itens[].ecommerce.numeroPedidoEcommerce"
+              type: "string"
+              required: "false"
+              nullable: "true"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "match-evidence"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.orders-list.response"
+              gap_ref: "gap.create.deduplication"
+            - id: "field.op-pedidos-listar.response.paginacao.limit"
+              path: "body.paginacao.limit"
+              type: "integer"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.orders-list.response"
+              gap_ref: null
+            - id: "field.op-pedidos-listar.response.paginacao.offset"
+              path: "body.paginacao.offset"
+              type: "integer"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.orders-list.response"
+              gap_ref: null
+            - id: "field.op-pedidos-listar.response.paginacao.total"
+              path: "body.paginacao.total"
+              type: "integer"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.orders-list.response"
+              gap_ref: null
+            - id: "field.op-pedidos-listar.response.error.mensagem"
+              path: "body.mensagem"
+              type: "string"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.error-envelope"
+              gap_ref: null
+        semantics:
+          when_to_use:
+            value: "Search orders by the source-system order number for duplicate detection or lost-response reconciliation."
+            evidence_refs:
+              - "evidence.orders-list.filter-external"
+            gap_ref: "gap.create.deduplication"
+          when_not_to_use:
+            value: "Do not treat a returned candidate as unique without a documented uniqueness rule."
+            evidence_refs: []
+            gap_ref: "gap.create.deduplication"
+          side_effects: []
+        api_risk:
+          value: "read"
+          evidence_refs:
+            - "evidence.orders-list.invocation"
+        native_role:
+          value: null
+          evidence_refs: []
+          gap_ref: null
+        idempotency:
+          value: "not_applicable"
+          epistemic_status: "inferred"
+          scope: null
+          key_field_ref: null
+          duplicate_signal_ref: null
+          unknown_commit:
+            reconciliation_operation_ref: null
+            query_binding_refs: []
+            safe_behavior: "not_applicable"
+          read_back_ref: null
+          evidence_refs:
+            - "evidence.orders-list.invocation"
+          gap_ref: null
+        constraints: []
+        errors:
+          - id: "error.op-pedidos-listar.http-400"
+            signal:
+              http_status: 400
+              api_code: null
+              message_pattern: null
+              location: "global"
+              evidence_refs:
+                - "evidence.common.http-errors"
+            condition:
+              value: "Bad Request."
+              evidence_refs:
+                - "evidence.common.http-errors"
+              gap_ref: null
+            corrective_action:
+              status: "unknown"
+              value: null
+              evidence_refs: []
+              gap_ref: "gap.error.corrective-actions"
+        example_refs: []
+        evidence_refs:
+          - "evidence.orders-list.invocation"
+          - "evidence.orders-list.filter-external"
+          - "evidence.orders-list.response"
+        gap_refs:
+          - "gap.create.deduplication"
+          - "gap.error.corrective-actions"
+      - id: "op.pedidos.criar"
+        capability:
+          action: "create"
+          resource: "sales-order"
+          evidence_refs:
+            - "evidence.create.capability"
+        invocation:
+          method: "POST"
+          path: "/pedidos"
+          base_url_ref: "base.olist-erp-v3.production"
+          auth_ref: "auth.olist-erp-v3.bearer"
+          encoding: "json"
+          content_type: "application/json"
+          evidence_refs:
+            - "evidence.create.invocation"
+          gap_refs: []
+        request:
+          envelope:
+            shape: "CriarPedidoModelRequest JSON object"
+            evidence_refs:
+              - "evidence.create.request-schema"
+            gap_ref: "gap.create.requiredness"
+          fields:
+            - id: "field.op-pedidos-criar.request.id-contato"
+              path: "body.idContato"
+              type: "integer"
+              required: "unknown"
+              nullable: "true"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "data"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.create.request-schema"
+              gap_ref: "gap.create.requiredness"
+            - id: "field.op-pedidos-criar.request.ecommerce"
+              path: "body.ecommerce"
+              type: "object"
+              required: "unknown"
+              nullable: "unknown"
+              format: null
+              vocab:
+                mode: "unknown"
+                values: []
+              documented_default: null
+              slot: "data"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.create.request-schema"
+              gap_ref: "gap.create.requiredness"
+            - id: "field.op-pedidos-criar.request.ecommerce.id"
+              path: "body.ecommerce.id"
+              type: "integer"
+              required: "unknown"
+              nullable: "true"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "data"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.create.request-schema"
+              gap_ref: "gap.create.requiredness"
+            - id: "field.op-pedidos-criar.request.ecommerce.numero-pedido-ecommerce"
+              path: "body.ecommerce.numeroPedidoEcommerce"
+              type: "string"
+              required: "unknown"
+              nullable: "true"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "data"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.create.request-schema"
+              gap_ref: "gap.create.deduplication"
+            - id: "field.op-pedidos-criar.request.itens"
+              path: "body.itens"
+              type: "array<object>"
+              required: "unknown"
+              nullable: "unknown"
+              format: null
+              vocab:
+                mode: "unknown"
+                values: []
+              documented_default: null
+              slot: "data"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.create.request-schema"
+              gap_ref: "gap.create.requiredness"
+            - id: "field.op-pedidos-criar.request.itens.produto.id"
+              path: "body.itens[].produto.id"
+              type: "integer"
+              required: "unknown"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "data"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.create.request-schema"
+              gap_ref: "gap.create.requiredness"
+            - id: "field.op-pedidos-criar.request.itens.quantidade"
+              path: "body.itens[].quantidade"
+              type: "number"
+              required: "unknown"
+              nullable: "true"
+              format: "float"
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "data"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.create.request-schema"
+              gap_ref: "gap.create.requiredness"
+            - id: "field.op-pedidos-criar.request.itens.valor-unitario"
+              path: "body.itens[].valorUnitario"
+              type: "number"
+              required: "unknown"
+              nullable: "true"
+              format: "float"
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "data"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.create.request-schema"
+              gap_ref: "gap.create.requiredness"
+            - id: "field.op-pedidos-criar.request.data"
+              path: "body.data"
+              type: "string"
+              required: "unknown"
+              nullable: "true"
+              format: "date"
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "data"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.create.request-schema"
+              gap_ref: "gap.create.requiredness"
+        response:
+          success_envelope:
+            shape: "CriarPedidoModelResponse JSON object"
+            evidence_refs:
+              - "evidence.create.response"
+            gap_ref: null
+          error_envelope:
+            shape: "ErrorDTO object with mensagem and optional detalhes[]"
+            evidence_refs:
+              - "evidence.error-envelope"
+            gap_ref: null
+          parser_layers:
+            - "http"
+            - "json"
+          pagination:
+            mode: "none"
+            request_field_refs: []
+            response_field_refs: []
+            evidence_refs: []
+            gap_ref: null
+          outcomes:
+            - id: "outcome.op-pedidos-criar.success"
+              kind: "success"
+              signals:
+                - kind: "http-status"
+                  path: null
+                  value: "200"
+                  evidence_refs:
+                    - "evidence.create.response"
+              field_refs:
+                - "field.op-pedidos-criar.response.id"
+                - "field.op-pedidos-criar.response.numero-pedido"
+              evidence_refs:
+                - "evidence.create.response"
+              gap_ref: null
+            - id: "outcome.op-pedidos-criar.error"
+              kind: "error"
+              signals:
+                - kind: "http-status"
+                  path: null
+                  value: "400|401|403|404|500|503"
+                  evidence_refs:
+                    - "evidence.common.http-errors"
+              field_refs:
+                - "field.op-pedidos-criar.response.error.mensagem"
+                - "field.op-pedidos-criar.response.error.detalhes.campo"
+                - "field.op-pedidos-criar.response.error.detalhes.mensagem"
+              evidence_refs:
+                - "evidence.error-envelope"
+              gap_ref: null
+          fields:
+            - id: "field.op-pedidos-criar.response.id"
+              path: "body.id"
+              type: "integer"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.create.response"
+              gap_ref: null
+            - id: "field.op-pedidos-criar.response.numero-pedido"
+              path: "body.numeroPedido"
+              type: "string"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.create.response"
+              gap_ref: null
+            - id: "field.op-pedidos-criar.response.error.mensagem"
+              path: "body.mensagem"
+              type: "string"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.error-envelope"
+              gap_ref: null
+            - id: "field.op-pedidos-criar.response.error.detalhes.campo"
+              path: "body.detalhes[].campo"
+              type: "string"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.error-envelope"
+              gap_ref: null
+            - id: "field.op-pedidos-criar.response.error.detalhes.mensagem"
+              path: "body.detalhes[].mensagem"
+              type: "string"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.error-envelope"
+              gap_ref: null
+        semantics:
+          when_to_use:
+            value: "Create a new sales order."
+            evidence_refs:
+              - "evidence.create.capability"
+            gap_ref: null
+          when_not_to_use:
+            value: "Do not retry or create when prior commit state or duplicate status is unknown."
+            evidence_refs: []
+            gap_ref: "gap.create.unknown-commit"
+          side_effects:
+            - id: "effect.op-pedidos-criar.creates-pedido"
+              resource_ref: "resource.pedido"
+              effect: "Creates a sales-order resource and returns its id and order number on HTTP 200."
+              evidence_refs:
+                - "evidence.create.capability"
+                - "evidence.create.response"
+              gap_ref: null
+        api_risk:
+          value: "write"
+          evidence_refs:
+            - "evidence.create.capability"
+        native_role:
+          value: null
+          evidence_refs: []
+          gap_ref: null
+        idempotency:
+          value: "unknown"
+          epistemic_status: "unknown"
+          scope: null
+          key_field_ref: null
+          duplicate_signal_ref: null
+          unknown_commit:
+            reconciliation_operation_ref: "op.pedidos.listar"
+            query_binding_refs:
+              - "binding.pedido.numero-externo-para-listagem"
+            safe_behavior: "Do not repeat the POST; search by numeroPedidoEcommerce, require an unambiguous exact candidate, and stop as unknown if uniqueness cannot be established."
+          read_back_ref: "op.pedidos.obter"
+          evidence_refs: []
+          gap_ref: "gap.create.idempotency"
+        constraints: []
+        errors:
+          - id: "error.op-pedidos-criar.http-400"
+            signal:
+              http_status: 400
+              api_code: null
+              message_pattern: null
+              location: "global"
+              evidence_refs:
+                - "evidence.error-envelope"
+            condition:
+              value: "Bad Request with ErrorDTO validation details when supplied by the API."
+              evidence_refs:
+                - "evidence.error-envelope"
+              gap_ref: null
+            corrective_action:
+              status: "unknown"
+              value: null
+              evidence_refs: []
+              gap_ref: "gap.error.corrective-actions"
+        example_refs:
+          - "example.pedidos-criar.request"
+          - "example.pedidos-criar.response"
+        evidence_refs:
+          - "evidence.create.capability"
+          - "evidence.create.invocation"
+          - "evidence.create.request-schema"
+          - "evidence.create.response"
+        gap_refs:
+          - "gap.create.requiredness"
+          - "gap.create.idempotency"
+          - "gap.create.deduplication"
+          - "gap.create.unknown-commit"
+          - "gap.readback.binding"
+          - "gap.error.corrective-actions"
+      - id: "op.pedidos.obter"
+        capability:
+          action: "get"
+          resource: "sales-order"
+          evidence_refs:
+            - "evidence.order-get.capability"
+        invocation:
+          method: "GET"
+          path: "/pedidos/{idPedido}"
+          base_url_ref: "base.olist-erp-v3.production"
+          auth_ref: "auth.olist-erp-v3.bearer"
+          encoding: "path-parameter"
+          content_type: "application/json"
+          evidence_refs:
+            - "evidence.order-get.invocation"
+          gap_refs: []
+        request:
+          envelope:
+            shape: "path parameters"
+            evidence_refs:
+              - "evidence.order-get.invocation"
+            gap_ref: null
+          fields:
+            - id: "field.op-pedidos-obter.request.id-pedido"
+              path: "path.idPedido"
+              type: "integer"
+              required: "true"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "informable"
+              match_role: "blocking-key"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.order-get.invocation"
+              gap_ref: null
+        response:
+          success_envelope:
+            shape: "ObterPedidoModelResponse JSON object"
+            evidence_refs:
+              - "evidence.order-get.response"
+            gap_ref: null
+          error_envelope:
+            shape: "ErrorDTO object with mensagem and optional detalhes[] for HTTP 400; other documented error statuses may have no body schema"
+            evidence_refs:
+              - "evidence.error-envelope"
+              - "evidence.common.http-errors"
+            gap_ref: null
+          parser_layers:
+            - "http"
+            - "json"
+          pagination:
+            mode: "none"
+            request_field_refs: []
+            response_field_refs: []
+            evidence_refs: []
+            gap_ref: null
+          outcomes:
+            - id: "outcome.op-pedidos-obter.success"
+              kind: "success"
+              signals:
+                - kind: "http-status"
+                  path: null
+                  value: "200"
+                  evidence_refs:
+                    - "evidence.order-get.response"
+              field_refs:
+                - "field.op-pedidos-obter.response.id"
+                - "field.op-pedidos-obter.response.numero-pedido"
+              evidence_refs:
+                - "evidence.order-get.response"
+              gap_ref: null
+            - id: "outcome.op-pedidos-obter.empty"
+              kind: "empty"
+              signals:
+                - kind: "http-status"
+                  path: null
+                  value: "404"
+                  evidence_refs:
+                    - "evidence.common.http-errors"
+              field_refs: []
+              evidence_refs:
+                - "evidence.common.http-errors"
+              gap_ref: null
+            - id: "outcome.op-pedidos-obter.error"
+              kind: "error"
+              signals:
+                - kind: "http-status"
+                  path: null
+                  value: "400|401|403|500|503"
+                  evidence_refs:
+                    - "evidence.common.http-errors"
+              field_refs:
+                - "field.op-pedidos-obter.response.error.mensagem"
+              evidence_refs:
+                - "evidence.common.http-errors"
+              gap_ref: null
+          fields:
+            - id: "field.op-pedidos-obter.response.id"
+              path: "body.id"
+              type: "integer"
+              required: "false"
+              nullable: "true"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "match-evidence"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.order-get.response"
+              gap_ref: null
+            - id: "field.op-pedidos-obter.response.numero-pedido"
+              path: "body.numeroPedido"
+              type: "integer"
+              required: "false"
+              nullable: "true"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "match-evidence"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.order-get.response"
+              gap_ref: null
+            - id: "field.op-pedidos-obter.response.cliente.id"
+              path: "body.cliente.id"
+              type: "integer"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "match-evidence"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.order-get.response"
+              gap_ref: null
+            - id: "field.op-pedidos-obter.response.ecommerce.numero-pedido-ecommerce"
+              path: "body.ecommerce.numeroPedidoEcommerce"
+              type: "string"
+              required: "false"
+              nullable: "true"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "match-evidence"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.order-get.response"
+              gap_ref: null
+            - id: "field.op-pedidos-obter.response.itens.produto.id"
+              path: "body.itens[].produto.id"
+              type: "integer"
+              required: "false"
+              nullable: "true"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "match-evidence"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.order-get.response"
+              gap_ref: null
+            - id: "field.op-pedidos-obter.response.itens.quantidade"
+              path: "body.itens[].quantidade"
+              type: "number"
+              required: "false"
+              nullable: "false"
+              format: "float"
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "match-evidence"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.order-get.response"
+              gap_ref: null
+            - id: "field.op-pedidos-obter.response.itens.valor-unitario"
+              path: "body.itens[].valorUnitario"
+              type: "number"
+              required: "false"
+              nullable: "false"
+              format: "float"
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "match-evidence"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.order-get.response"
+              gap_ref: null
+            - id: "field.op-pedidos-obter.response.error.mensagem"
+              path: "body.mensagem"
+              type: "string"
+              required: "false"
+              nullable: "false"
+              format: null
+              vocab:
+                mode: "open"
+                values: []
+              documented_default: null
+              slot: "requestable"
+              match_role: "none"
+              constraint_refs: []
+              default_binding_refs: []
+              evidence_refs:
+                - "evidence.error-envelope"
+              gap_ref: null
+        semantics:
+          when_to_use:
+            value: "Read back a sales order by its API identifier."
+            evidence_refs:
+              - "evidence.order-get.capability"
+            gap_ref: null
+          when_not_to_use:
+            value: "Do not invoke without an API order identifier."
+            evidence_refs:
+              - "evidence.order-get.invocation"
+            gap_ref: null
+          side_effects: []
+        api_risk:
+          value: "read"
+          evidence_refs:
+            - "evidence.order-get.invocation"
+        native_role:
+          value: null
+          evidence_refs: []
+          gap_ref: null
+        idempotency:
+          value: "not_applicable"
+          epistemic_status: "inferred"
+          scope: null
+          key_field_ref: null
+          duplicate_signal_ref: null
+          unknown_commit:
+            reconciliation_operation_ref: null
+            query_binding_refs: []
+            safe_behavior: "not_applicable"
+          read_back_ref: null
+          evidence_refs:
+            - "evidence.order-get.invocation"
+          gap_ref: null
+        constraints: []
+        errors:
+          - id: "error.op-pedidos-obter.http-404"
+            signal:
+              http_status: 404
+              api_code: null
+              message_pattern: null
+              location: "global"
+              evidence_refs:
+                - "evidence.common.http-errors"
+            condition:
+              value: "Not Found."
+              evidence_refs:
+                - "evidence.common.http-errors"
+              gap_ref: null
+            corrective_action:
+              status: "unknown"
+              value: null
+              evidence_refs: []
+              gap_ref: "gap.error.corrective-actions"
+        example_refs: []
+        evidence_refs:
+          - "evidence.order-get.invocation"
+          - "evidence.order-get.response"
+        gap_refs:
+          - "gap.readback.binding"
+          - "gap.error.corrective-actions"
+    resolvers:
+      - id: "resolver.contato.para-id"
+        goal: "Resolve a business contact reference to body.idContato for order creation."
+        operation_ref: "op.contatos.listar"
+        query_bindings:
+          - id: "binding.contato.codigo-para-query"
+            from: "slot.contato.chaves"
+            to: "field.op-contatos-listar.request.codigo"
+            transform: "literal property codigo when supplied"
+            condition: "slot.contato.chaves.codigo is present"
+            required: false
+            evidence_ref: "evidence.contacts.filters"
+            gap_ref: null
+          - id: "binding.contato.cpf-cnpj-para-query"
+            from: "slot.contato.chaves"
+            to: "field.op-contatos-listar.request.cpf-cnpj"
+            transform: "literal property cpfCnpj when supplied"
+            condition: "slot.contato.chaves.cpfCnpj is present"
+            required: false
+            evidence_ref: "evidence.contacts.filters"
+            gap_ref: null
+          - id: "binding.contato.nome-para-query"
+            from: "slot.contato.chaves"
+            to: "field.op-contatos-listar.request.nome"
+            transform: "literal property nome when supplied"
+            condition: "slot.contato.chaves.nome is present"
+            required: false
+            evidence_ref: "evidence.contacts.filters"
+            gap_ref: null
+        blocking_keys:
+          - field_ref: "field.op-contatos-listar.request.codigo"
+            exactness: "exact"
+            uniqueness_value: "unknown"
+            uniqueness_epistemic_status: "unknown"
+            evidence_refs:
+              - "evidence.contacts.filters"
+            gap_ref: "gap.contact.uniqueness"
+        match_evidence:
+          - field_ref: "field.op-contatos-listar.response.itens.codigo"
+            semantics: "Returned contact code compared with the supplied complete code."
+            evidence_refs:
+              - "evidence.contacts.response"
+          - field_ref: "field.op-contatos-listar.response.itens.cpf-cnpj"
+            semantics: "Returned CPF/CNPJ compared with the supplied CPF/CNPJ."
+            evidence_refs:
+              - "evidence.contacts.response"
+          - field_ref: "field.op-contatos-listar.response.itens.nome"
+            semantics: "Returned name supports comparison but the query may be partial."
+            evidence_refs:
+              - "evidence.contacts.filters"
+              - "evidence.contacts.response"
+        ambiguity:
+          signals_available:
+            - id: "signal.contato.candidate-count"
+              kind: "candidate-count"
+              source_field_refs:
+                - "field.op-contatos-listar.response.itens.id"
+              evidence_refs:
+                - "evidence.contacts.response"
+              gap_ref: null
+            - id: "signal.contato.field-disagreement"
+              kind: "field-disagreement"
+              source_field_refs:
+                - "field.op-contatos-listar.response.itens.codigo"
+                - "field.op-contatos-listar.response.itens.cpf-cnpj"
+                - "field.op-contatos-listar.response.itens.nome"
+              evidence_refs:
+                - "evidence.contacts.response"
+              gap_ref: null
+          behavior: "Bind only when exactly one candidate agrees with all supplied evidence; otherwise return ambiguous without an ID."
+          evidence_refs: []
+          gap_ref: "gap.contact.uniqueness"
+        outcomes:
+          success:
+            condition: "Exactly one candidate agrees with all supplied evidence."
+            produced_field_refs:
+              - "field.op-contatos-listar.response.itens.id"
+          empty:
+            condition: "HTTP 200 and body.itens is empty."
+            produced_field_refs: []
+          error:
+            condition: "The operation returns a documented non-200 error status."
+            produced_field_refs:
+              - "field.op-contatos-listar.response.error.mensagem"
+        produced_bindings:
+          - id: "binding.contato.id-para-pedido"
+            from: "field.op-contatos-listar.response.itens.id"
+            to: "field.op-pedidos-criar.request.id-contato"
+            transform: "literal"
+            condition: "resolver.contato.para-id success"
+            evidence_ref: "evidence.relation.contact-id"
+            gap_ref: "gap.contact.uniqueness"
+        evidence_refs:
+          - "evidence.contacts.filters"
+          - "evidence.contacts.response"
+          - "evidence.relation.contact-id"
+        gap_refs:
+          - "gap.contact.uniqueness"
+      - id: "resolver.produto.para-id"
+        goal: "Resolve each business product reference to body.itens[].produto.id for order creation."
+        operation_ref: "op.produtos.listar"
+        query_bindings:
+          - id: "binding.produto.codigo-para-query"
+            from: "slot.itens.produto-chaves"
+            to: "field.op-produtos-listar.request.codigo"
+            transform: "literal property codigo for the current item"
+            condition: "current product key has codigo"
+            required: false
+            evidence_ref: "evidence.products.filters"
+            gap_ref: "gap.product.match-binding"
+          - id: "binding.produto.gtin-para-query"
+            from: "slot.itens.produto-chaves"
+            to: "field.op-produtos-listar.request.gtin"
+            transform: "translate digit string to documented integer query value for the current item"
+            condition: "current product key has gtin"
+            required: false
+            evidence_ref: "evidence.products.filters"
+            gap_ref: "gap.product.match-binding"
+          - id: "binding.produto.nome-para-query"
+            from: "slot.itens.produto-chaves"
+            to: "field.op-produtos-listar.request.nome"
+            transform: "literal property nome for the current item"
+            condition: "current product key has nome"
+            required: false
+            evidence_ref: "evidence.products.filters"
+            gap_ref: null
+        blocking_keys:
+          - field_ref: "field.op-produtos-listar.request.codigo"
+            exactness: "unknown"
+            uniqueness_value: "unknown"
+            uniqueness_epistemic_status: "unknown"
+            evidence_refs:
+              - "evidence.products.filters"
+            gap_ref: "gap.product.match-binding"
+        match_evidence:
+          - field_ref: "field.op-produtos-listar.response.itens.sku"
+            semantics: "Candidate SKU; the official contract does not explicitly bind request codigo to response sku."
+            evidence_refs:
+              - "evidence.products.response"
+          - field_ref: "field.op-produtos-listar.response.itens.gtin"
+            semantics: "Returned GTIN compared with the supplied GTIN after preserving digits."
+            evidence_refs:
+              - "evidence.products.response"
+          - field_ref: "field.op-produtos-listar.response.itens.descricao"
+            semantics: "Returned description supports comparison with the name filter, which may be partial or complete."
+            evidence_refs:
+              - "evidence.products.filters"
+              - "evidence.products.response"
+        ambiguity:
+          signals_available:
+            - id: "signal.produto.candidate-count"
+              kind: "candidate-count"
+              source_field_refs:
+                - "field.op-produtos-listar.response.itens.id"
+              evidence_refs:
+                - "evidence.products.response"
+              gap_ref: null
+            - id: "signal.produto.field-disagreement"
+              kind: "field-disagreement"
+              source_field_refs:
+                - "field.op-produtos-listar.response.itens.sku"
+                - "field.op-produtos-listar.response.itens.gtin"
+                - "field.op-produtos-listar.response.itens.descricao"
+              evidence_refs:
+                - "evidence.products.response"
+              gap_ref: null
+          behavior: "Bind only when exactly one candidate agrees with all supplied evidence; otherwise return ambiguous without an ID."
+          evidence_refs: []
+          gap_ref: "gap.product.match-binding"
+        outcomes:
+          success:
+            condition: "Exactly one candidate agrees with all supplied evidence."
+            produced_field_refs:
+              - "field.op-produtos-listar.response.itens.id"
+          empty:
+            condition: "HTTP 200 and body.itens is empty."
+            produced_field_refs: []
+          error:
+            condition: "The operation returns a documented non-200 error status."
+            produced_field_refs:
+              - "field.op-produtos-listar.response.error.mensagem"
+        produced_bindings:
+          - id: "binding.produto.id-para-item-pedido"
+            from: "field.op-produtos-listar.response.itens.id"
+            to: "field.op-pedidos-criar.request.itens.produto.id"
+            transform: "literal"
+            condition: "resolver.produto.para-id success for the current item"
+            evidence_ref: "evidence.relation.product-id"
+            gap_ref: "gap.product.match-binding"
+        evidence_refs:
+          - "evidence.products.filters"
+          - "evidence.products.response"
+          - "evidence.relation.product-id"
+        gap_refs:
+          - "gap.product.match-binding"
+      - id: "resolver.pedido.numero-externo"
+        goal: "Find an existing order using the source-system order number for dedupe or lost-response reconciliation."
+        operation_ref: "op.pedidos.listar"
+        query_bindings:
+          - id: "binding.pedido.numero-externo-para-listagem"
+            from: "slot.pedido.numero-externo"
+            to: "field.op-pedidos-listar.request.numero-pedido-ecommerce"
+            transform: "literal"
+            condition: "slot.pedido.numero-externo is supplied"
+            required: true
+            evidence_ref: "evidence.orders-list.filter-external"
+            gap_ref: null
+        blocking_keys:
+          - field_ref: "field.op-pedidos-listar.request.numero-pedido-ecommerce"
+            exactness: "unknown"
+            uniqueness_value: "unknown"
+            uniqueness_epistemic_status: "unknown"
+            evidence_refs:
+              - "evidence.orders-list.filter-external"
+            gap_ref: "gap.create.deduplication"
+        match_evidence:
+          - field_ref: "field.op-pedidos-listar.response.itens.numero-pedido-ecommerce"
+            semantics: "Returned source-system number compared literally with the supplied number."
+            evidence_refs:
+              - "evidence.orders-list.response"
+        ambiguity:
+          signals_available:
+            - id: "signal.pedido.candidate-count"
+              kind: "candidate-count"
+              source_field_refs:
+                - "field.op-pedidos-listar.response.itens.id"
+              evidence_refs:
+                - "evidence.orders-list.response"
+              gap_ref: null
+            - id: "signal.pedido.exact-key-collision"
+              kind: "exact-key-collision"
+              source_field_refs:
+                - "field.op-pedidos-listar.response.itens.numero-pedido-ecommerce"
+              evidence_refs:
+                - "evidence.orders-list.response"
+              gap_ref: "gap.create.deduplication"
+          behavior: "Return success only for one literal match; return empty for none and ambiguous for more than one."
+          evidence_refs: []
+          gap_ref: "gap.create.deduplication"
+        outcomes:
+          success:
+            condition: "Exactly one literal external-number match."
+            produced_field_refs:
+              - "field.op-pedidos-listar.response.itens.id"
+          empty:
+            condition: "HTTP 200 and no literal external-number match."
+            produced_field_refs: []
+          error:
+            condition: "Non-200 response or more than one literal match."
+            produced_field_refs:
+              - "field.op-pedidos-listar.response.error.mensagem"
+        produced_bindings:
+          - id: "binding.pedido.listagem-id-para-obter"
+            from: "field.op-pedidos-listar.response.itens.id"
+            to: "field.op-pedidos-obter.request.id-pedido"
+            transform: "literal"
+            condition: "resolver.pedido.numero-externo success"
+            evidence_ref: "evidence.relation.list-to-get-order-id"
+            gap_ref: "gap.readback.binding"
+        evidence_refs:
+          - "evidence.orders-list.filter-external"
+          - "evidence.orders-list.response"
+          - "evidence.relation.list-to-get-order-id"
+        gap_refs:
+          - "gap.create.deduplication"
+          - "gap.readback.binding"
+    resources:
+      - id: "resource.contato"
+        type: "contact"
+        fields:
+          - id: "field.resource-contato.resource.id"
+            path: "id"
+            type: "integer"
+            evidence_refs:
+              - "evidence.contacts.response"
+        evidence_refs:
+          - "evidence.contacts.response"
+      - id: "resource.produto"
+        type: "product"
+        fields:
+          - id: "field.resource-produto.resource.id"
+            path: "id"
+            type: "integer"
+            evidence_refs:
+              - "evidence.products.response"
+        evidence_refs:
+          - "evidence.products.response"
+      - id: "resource.pedido"
+        type: "sales-order"
+        fields:
+          - id: "field.resource-pedido.resource.id"
+            path: "id"
+            type: "integer"
+            evidence_refs:
+              - "evidence.create.response"
+          - id: "field.resource-pedido.resource.numero-pedido"
+            path: "numeroPedido"
+            type: "string-or-integer"
+            evidence_refs:
+              - "evidence.create.response"
+              - "evidence.order-get.response"
+          - id: "field.resource-pedido.resource.numero-pedido-ecommerce"
+            path: "ecommerce.numeroPedidoEcommerce"
+            type: "string"
+            evidence_refs:
+              - "evidence.order-get.response"
+        evidence_refs:
+          - "evidence.create.capability"
+          - "evidence.create.response"
+          - "evidence.order-get.response"
+    edges:
+      - id: "edge.contato-listar-produces-pedido-id-contato"
+        type: "produces"
+        from:
+          owner_ref: "op.contatos.listar"
+          field_ref: "field.op-contatos-listar.response.itens.id"
+        to:
+          owner_ref: "op.pedidos.criar"
+          field_ref: "field.op-pedidos-criar.request.id-contato"
+        purpose: "resolver"
+        epistemic_status: "inferred"
+        evidence_ref: "evidence.relation.contact-id"
+        confidence: "medium"
+        validated: false
+        gap_ref: "gap.contact.uniqueness"
+      - id: "edge.produto-listar-produces-pedido-produto-id"
+        type: "produces"
+        from:
+          owner_ref: "op.produtos.listar"
+          field_ref: "field.op-produtos-listar.response.itens.id"
+        to:
+          owner_ref: "op.pedidos.criar"
+          field_ref: "field.op-pedidos-criar.request.itens.produto.id"
+        purpose: "resolver"
+        epistemic_status: "inferred"
+        evidence_ref: "evidence.relation.product-id"
+        confidence: "medium"
+        validated: false
+        gap_ref: "gap.product.match-binding"
+      - id: "edge.contato-resource-consumed-by-pedido"
+        type: "consumes"
+        from:
+          owner_ref: "resource.contato"
+          field_ref: "field.resource-contato.resource.id"
+        to:
+          owner_ref: "op.pedidos.criar"
+          field_ref: "field.op-pedidos-criar.request.id-contato"
+        purpose: "resolver"
+        epistemic_status: "inferred"
+        evidence_ref: "evidence.relation.contact-id"
+        confidence: "medium"
+        validated: false
+        gap_ref: "gap.contact.uniqueness"
+      - id: "edge.produto-resource-consumed-by-pedido"
+        type: "consumes"
+        from:
+          owner_ref: "resource.produto"
+          field_ref: "field.resource-produto.resource.id"
+        to:
+          owner_ref: "op.pedidos.criar"
+          field_ref: "field.op-pedidos-criar.request.itens.produto.id"
+        purpose: "resolver"
+        epistemic_status: "inferred"
+        evidence_ref: "evidence.relation.product-id"
+        confidence: "medium"
+        validated: false
+        gap_ref: "gap.product.match-binding"
+      - id: "edge.pedido-criar-produces-obter-id"
+        type: "produces"
+        from:
+          owner_ref: "op.pedidos.criar"
+          field_ref: "field.op-pedidos-criar.response.id"
+        to:
+          owner_ref: "op.pedidos.obter"
+          field_ref: "field.op-pedidos-obter.request.id-pedido"
+        purpose: "readback"
+        epistemic_status: "inferred"
+        evidence_ref: "evidence.relation.create-to-get-order-id"
+        confidence: "medium"
+        validated: false
+        gap_ref: "gap.readback.binding"
+      - id: "edge.pedido-listar-produces-obter-id"
+        type: "produces"
+        from:
+          owner_ref: "op.pedidos.listar"
+          field_ref: "field.op-pedidos-listar.response.itens.id"
+        to:
+          owner_ref: "op.pedidos.obter"
+          field_ref: "field.op-pedidos-obter.request.id-pedido"
+        purpose: "dedupe"
+        epistemic_status: "inferred"
+        evidence_ref: "evidence.relation.list-to-get-order-id"
+        confidence: "medium"
+        validated: false
+        gap_ref: "gap.readback.binding"
+      - id: "edge.pedido-criar-produces-resource-id"
+        type: "produces"
+        from:
+          owner_ref: "op.pedidos.criar"
+          field_ref: "field.op-pedidos-criar.response.id"
+        to:
+          owner_ref: "resource.pedido"
+          field_ref: "field.resource-pedido.resource.id"
+        purpose: "side-effect"
+        epistemic_status: "documented"
+        evidence_ref: "evidence.create.response"
+        confidence: "high"
+        validated: false
+        gap_ref: null
+      - id: "edge.pedido-criar-writes-pedido"
+        type: "writes"
+        from:
+          owner_ref: "op.pedidos.criar"
+          field_ref: null
+        to:
+          owner_ref: "resource.pedido"
+          field_ref: null
+        purpose: "side-effect"
+        epistemic_status: "documented"
+        evidence_ref: "evidence.create.capability"
+        confidence: "high"
+        validated: false
+        gap_ref: null
+    examples:
+      - id: "example.pedidos-criar.request"
+        operation_ref: "op.pedidos.criar"
+        kind: "request"
+        structured_value:
+          idContato: 123
+          ecommerce:
+            numeroPedidoEcommerce: "pedido-exemplo-001"
+          itens:
+            - produto:
+                id: 123
+              quantidade: 1
+              valorUnitario: 10.5
+        serialized_wire: "{\"idContato\":123,\"ecommerce\":{\"numeroPedidoEcommerce\":\"pedido-exemplo-001\"},\"itens\":[{\"produto\":{\"id\":123},\"quantidade\":1,\"valorUnitario\":10.5}]}"
+        content_type: "application/json"
+        transformation: "normalized"
+        epistemic_status: "documented"
+        evidence_ref: "evidence.create.example"
+        gap_ref: "gap.create.requiredness"
+      - id: "example.pedidos-criar.response"
+        operation_ref: "op.pedidos.criar"
+        kind: "response"
+        structured_value:
+          id: 123
+          numeroPedido: "456"
+        serialized_wire: "{\"id\":123,\"numeroPedido\":\"456\"}"
+        content_type: "application/json"
+        transformation: "normalized"
+        epistemic_status: "documented"
+        evidence_ref: "evidence.create.response"
+        gap_ref: null
+    gaps:
+      - id: "gap.create.requiredness"
+        subject_ref: "op.pedidos.criar"
+        question: "Which CriarPedidoModelRequest fields and nested combinations are required for a minimally valid sales order?"
+        impact: "The request body is required, but the official create-order schema and rendered body table do not identify required properties; N2 would have to invent the minimum payload."
+        blocking_for:
+          - "task.cadastrar-pedido"
+          - "op.pedidos.criar"
+        safe_behavior: "Do not execute POST /pedidos until the minimum valid field set and conditional requiredness are established."
+        assurance_ref: "gap-evidence.create.requiredness"
+      - id: "gap.contact.uniqueness"
+        subject_ref: "resolver.contato.para-id"
+        question: "Are contact codigo or cpfCnpj unique, and what result-selection rule is authoritative when multiple contacts match?"
+        impact: "An ambiguous contact could attach the order to the wrong customer."
+        blocking_for:
+          - "task.cadastrar-pedido"
+          - "resolver.contato.para-id"
+        safe_behavior: "Return ambiguous and do not create the order unless exactly one candidate agrees with every supplied identifier."
+        assurance_ref: "gap-evidence.contact.uniqueness"
+      - id: "gap.product.match-binding"
+        subject_ref: "resolver.produto.para-id"
+        question: "Does request query codigo match response sku exactly and uniquely, and how should GTIN integer input be compared with the string response?"
+        impact: "N2 cannot safely bind business product references to order item product IDs without inventing matching semantics or lossy normalization."
+        blocking_for:
+          - "task.cadastrar-pedido"
+          - "resolver.produto.para-id"
+        safe_behavior: "Do not bind a product or create the order unless a single candidate is established by an authorized exact-match rule."
+        assurance_ref: "gap-evidence.product.match-binding"
+      - id: "gap.create.idempotency"
+        subject_ref: "op.pedidos.criar"
+        question: "Is POST /pedidos idempotent, and does it accept an idempotency key or define a retry scope?"
+        impact: "A retry after timeout can create a second order."
+        blocking_for:
+          - "task.cadastrar-pedido"
+          - "op.pedidos.criar"
+        safe_behavior: "Never retry the POST automatically."
+        assurance_ref: "gap-evidence.create.idempotency"
+      - id: "gap.create.deduplication"
+        subject_ref: "resolver.pedido.numero-externo"
+        question: "Is ecommerce.numeroPedidoEcommerce unique and exact-match searchable, and what duplicate signal does create return?"
+        impact: "The documented search filter is insufficient to prove absence or uniqueness of an already-created order."
+        blocking_for:
+          - "task.cadastrar-pedido"
+          - "op.pedidos.criar"
+          - "resolver.pedido.numero-externo"
+        safe_behavior: "Treat zero, one, and multiple literal matches distinctly; do not create when prior state is uncertain or multiple matches exist."
+        assurance_ref: "gap-evidence.create.deduplication"
+      - id: "gap.create.unknown-commit"
+        subject_ref: "op.pedidos.criar"
+        question: "What official procedure reconciles a lost response from POST /pedidos without risking duplicate creation?"
+        impact: "The documented list filter lacks a uniqueness guarantee, so response loss leaves commit state unknown."
+        blocking_for:
+          - "task.cadastrar-pedido"
+          - "op.pedidos.criar"
+        safe_behavior: "Do not repeat the write; stop as unknown unless an authorized reconciliation experiment establishes a single existing order."
+        assurance_ref: "gap-evidence.create.unknown-commit"
+      - id: "gap.readback.binding"
+        subject_ref: "op.pedidos.obter"
+        question: "Is the id returned by create and list explicitly the same identifier consumed by GET /pedidos/{idPedido}?"
+        impact: "Read-back depends on a cross-operation binding that is compatible but not explicitly related in the official descriptions."
+        blocking_for:
+          - "task.cadastrar-pedido"
+          - "op.pedidos.obter"
+        safe_behavior: "Do not claim verified read-back until the identifier binding is documented or validated in an authorized account."
+        assurance_ref: "gap-evidence.readback.binding"
+      - id: "gap.error.corrective-actions"
+        subject_ref: "api.olist-erp-v3"
+        question: "What corrective action is authoritative for each documented 400, 401, 403, 404, 500 and 503 outcome?"
+        impact: "The transport and error envelopes are known, but automated correction or retry would require policy not present in the endpoint contracts."
+        blocking_for: []
+        safe_behavior: "Surface the status and body unchanged; do not auto-correct or retry."
+        assurance_ref: "gap-evidence.error.corrective-actions"
+    handoff_claim:
+      result: "BLOCKED"
+      blocking_gap_refs:
+        - "gap.create.requiredness"
+        - "gap.contact.uniqueness"
+        - "gap.product.match-binding"
+        - "gap.create.idempotency"
+        - "gap.create.deduplication"
+        - "gap.create.unknown-commit"
+        - "gap.readback.binding"
+      external_audit: "pending"
+  assurance:
+    scope:
+      seed_refs:
+        - "source.seed.v2-index"
+      allowed_sources:
+        - "https://tiny.com.br"
+        - "https://api.tiny.com.br"
+        - "https://erp.tiny.com.br"
+        - "https://accounts.tiny.com.br"
+        - "https://api-docs.erp.olist.com"
+        - "https://ajuda.olist.com"
+      access_date: "2026-08-13"
+      restrictions: "Official provider surfaces reachable from the seed or discoverable on official Tiny/Olist domains only; no community sources, credentials, traffic capture, or runtime calls were authorized."
+    sources:
+      - id: "source.seed.v2-index"
+        kind: "url"
+        authority: "Olist ERP official API index"
+        ref: "https://tiny.com.br/api-docs/api"
+        version: "V2 index with official V3 pointer"
+        accessed_at: "2026-08-13"
+        state: "visited"
+        reason: "Seed source; identifies V2 as maintained only for continued operation and links the new V3."
+      - id: "source.v3.help"
+        kind: "url"
+        authority: "Olist official help center"
+        ref: "https://ajuda.olist.com/hubs-e-plataformas-via-api/aplicativos-api-v3-configuracoes-e-utilizacao"
+        version: "updated 2026-07-28"
+        accessed_at: "2026-08-13"
+        state: "visited"
+        reason: "Confirms V3 API modules, JSON protocol, OAuth2, permissions, and links technical documentation."
+      - id: "source.v3.docs-index"
+        kind: "url"
+        authority: "Olist ERP API v3 official documentation"
+        ref: "https://api-docs.erp.olist.com/llms.txt"
+        version: "V3 index including changelog 3.1.7"
+        accessed_at: "2026-08-13"
+        state: "visited"
+        reason: "Enumerated the official documentation frontier and relevant order, contact, product, and authentication pages."
+      - id: "source.v3.swagger"
+        kind: "url"
+        authority: "Olist ERP API v3 official OpenAPI document"
+        ref: "https://erp.tiny.com.br/public-api/v3/swagger/swagger.json"
+        version: "3.1"
+        accessed_at: "2026-08-13"
+        state: "visited"
+        reason: "Machine-readable source for paths, schemas, security, response statuses, and nullability."
+      - id: "source.v3.create-order"
+        kind: "url"
+        authority: "Olist ERP API v3 official reference"
+        ref: "https://api-docs.erp.olist.com/api-reference/pedidos/criar-pedido"
+        version: "V3"
+        accessed_at: "2026-08-13"
+        state: "visited"
+        reason: "Pivot operation, request example, response example, and rendered body schema."
+      - id: "source.v3.list-orders"
+        kind: "url"
+        authority: "Olist ERP API v3 official reference"
+        ref: "https://api-docs.erp.olist.com/api-reference/pedidos/listar-pedidos"
+        version: "V3"
+        accessed_at: "2026-08-13"
+        state: "visited"
+        reason: "Candidate dedupe and unknown-commit reconciliation operation."
+      - id: "source.v3.get-order"
+        kind: "url"
+        authority: "Olist ERP API v3 official reference"
+        ref: "https://api-docs.erp.olist.com/api-reference/pedidos/obter-pedido"
+        version: "V3"
+        accessed_at: "2026-08-13"
+        state: "visited"
+        reason: "Read-back operation."
+      - id: "source.v3.list-contacts"
+        kind: "url"
+        authority: "Olist ERP API v3 official reference"
+        ref: "https://api-docs.erp.olist.com/api-reference/contatos/listar-contatos"
+        version: "V3"
+        accessed_at: "2026-08-13"
+        state: "visited"
+        reason: "Contact resolver operation and candidate evidence."
+      - id: "source.v3.list-products"
+        kind: "url"
+        authority: "Olist ERP API v3 official reference"
+        ref: "https://api-docs.erp.olist.com/api-reference/produtos/listar-produtos"
+        version: "V3"
+        accessed_at: "2026-08-13"
+        state: "visited"
+        reason: "Product resolver operation and candidate evidence."
+      - id: "source.v3.auth"
+        kind: "url"
+        authority: "Olist ERP API v3 official documentation"
+        ref: "https://api-docs.erp.olist.com/documentacao/comecando/autenticacao"
+        version: "V3"
+        accessed_at: "2026-08-13"
+        state: "visited"
+        reason: "OAuth2 authorization-code flow and Bearer token placement."
+      - id: "source.v2.create-order"
+        kind: "url"
+        authority: "Olist official API V2 reference"
+        ref: "https://tiny.com.br/api-docs/api2-pedidos-incluir"
+        version: "2.0"
+        accessed_at: "2026-08-13"
+        state: "visited"
+        reason: "Compared the legacy pivot before selecting the current V3 surface."
+      - id: "source.v2.list-orders"
+        kind: "url"
+        authority: "Olist official API V2 reference"
+        ref: "https://tiny.com.br/api-docs/api2-pedidos-pesquisar"
+        version: "2.0"
+        accessed_at: "2026-08-13"
+        state: "visited"
+        reason: "Compared the legacy order search surface."
+      - id: "source.v2.get-order"
+        kind: "url"
+        authority: "Olist official API V2 reference"
+        ref: "https://tiny.com.br/api-docs/api2-pedidos-obter"
+        version: "2.0"
+        accessed_at: "2026-08-13"
+        state: "visited"
+        reason: "Compared the legacy order read surface."
+      - id: "source.v2.list-contacts"
+        kind: "url"
+        authority: "Olist official API V2 reference"
+        ref: "https://tiny.com.br/api-docs/api2-contatos-pesquisar"
+        version: "2.0"
+        accessed_at: "2026-08-13"
+        state: "visited"
+        reason: "Compared the legacy contact search surface."
+      - id: "source.v2.list-products"
+        kind: "url"
+        authority: "Olist official API V2 reference"
+        ref: "https://tiny.com.br/api-docs/api2-produtos-pesquisar"
+        version: "2.0"
+        accessed_at: "2026-08-13"
+        state: "visited"
+        reason: "Compared the legacy product search surface."
+      - id: "source.v2.order-tables"
+        kind: "url"
+        authority: "Olist official API V2 reference"
+        ref: "https://tiny.com.br/api-docs/api2-tabelas-pedidos"
+        version: "2.0"
+        accessed_at: "2026-08-13"
+        state: "visited"
+        reason: "Classified legacy order vocabularies after the V3 surface was selected."
+    operation_candidates:
+      - id: "candidate.v3.contatos-listar"
+        operation_ref: "op.contatos.listar"
+        discovered_from: "source.v3.docs-index"
+        state: "modeled_deep"
+        reason: "Closes contact-ID resolution for the pivot."
+        evidence_refs:
+          - "evidence.contacts.capability"
+      - id: "candidate.v3.produtos-listar"
+        operation_ref: "op.produtos.listar"
+        discovered_from: "source.v3.docs-index"
+        state: "modeled_deep"
+        reason: "Closes product-ID resolution for order items."
+        evidence_refs:
+          - "evidence.products.capability"
+      - id: "candidate.v3.pedidos-listar"
+        operation_ref: "op.pedidos.listar"
+        discovered_from: "source.v3.docs-index"
+        state: "modeled_deep"
+        reason: "Candidate dedupe and unknown-commit reconciliation operation."
+        evidence_refs:
+          - "evidence.orders-list.capability"
+      - id: "candidate.v3.pedidos-criar"
+        operation_ref: "op.pedidos.criar"
+        discovered_from: "source.v3.docs-index"
+        state: "modeled_deep"
+        reason: "Pivot for cadastrar pedido."
+        evidence_refs:
+          - "evidence.create.capability"
+      - id: "candidate.v3.pedidos-obter"
+        operation_ref: "op.pedidos.obter"
+        discovered_from: "source.v3.docs-index"
+        state: "modeled_deep"
+        reason: "Read-back operation."
+        evidence_refs:
+          - "evidence.order-get.capability"
+      - id: "candidate.v2.contatos-pesquisar"
+        operation_ref: null
+        discovered_from: "source.seed.v2-index"
+        state: "excluded"
+        reason: "Legacy V2 alternative excluded after the seed's official V3 pointer and current V3 technical reference were classified."
+        evidence_refs:
+          - "evidence.version-selection"
+      - id: "candidate.v2.produtos-pesquisar"
+        operation_ref: null
+        discovered_from: "source.seed.v2-index"
+        state: "excluded"
+        reason: "Legacy V2 alternative excluded after selecting V3."
+        evidence_refs:
+          - "evidence.version-selection"
+      - id: "candidate.v2.pedidos-pesquisar"
+        operation_ref: null
+        discovered_from: "source.seed.v2-index"
+        state: "excluded"
+        reason: "Legacy V2 alternative excluded after selecting V3."
+        evidence_refs:
+          - "evidence.version-selection"
+      - id: "candidate.v2.pedidos-incluir"
+        operation_ref: null
+        discovered_from: "source.seed.v2-index"
+        state: "excluded"
+        reason: "Legacy V2 pivot excluded because the seed identifies it as frozen while pointing to V3."
+        evidence_refs:
+          - "evidence.version-selection"
+      - id: "candidate.v2.pedidos-obter"
+        operation_ref: null
+        discovered_from: "source.seed.v2-index"
+        state: "excluded"
+        reason: "Legacy V2 alternative excluded after selecting V3."
+        evidence_refs:
+          - "evidence.version-selection"
+      - id: "candidate.v2.tabelas-pedidos"
+        operation_ref: null
+        discovered_from: "source.seed.v2-index"
+        state: "excluded"
+        reason: "Legacy V2 vocabulary surface is not authoritative for the selected V3 contract."
+        evidence_refs:
+          - "evidence.version-selection"
+    search_ledger:
+      - id: "search.version-and-surface"
+        question: "Which official API version and documentation surface should model the unqualified task?"
+        source_refs:
+          - "source.seed.v2-index"
+          - "source.v3.help"
+          - "source.v3.docs-index"
+          - "source.v3.swagger"
+        result: "Selected the official V3 technical surface; V2 remains operational but frozen."
+        generated_candidate_refs:
+          - "candidate.v3.pedidos-criar"
+          - "candidate.v2.pedidos-incluir"
+        material_changes:
+          - "Selected V3 as the modeled API surface."
+      - id: "search.task-closure"
+        question: "Which operations close contact, product, dedupe, unknown-commit, and read-back needs?"
+        source_refs:
+          - "source.v3.docs-index"
+          - "source.v3.swagger"
+          - "source.v3.create-order"
+          - "source.v3.list-orders"
+          - "source.v3.get-order"
+          - "source.v3.list-contacts"
+          - "source.v3.list-products"
+        result: "Found five relevant V3 operations and three resolver contracts."
+        generated_candidate_refs:
+          - "candidate.v3.contatos-listar"
+          - "candidate.v3.produtos-listar"
+          - "candidate.v3.pedidos-listar"
+          - "candidate.v3.pedidos-criar"
+          - "candidate.v3.pedidos-obter"
+        material_changes:
+          - "Added contact and product resolvers, dedupe search, and read-back."
+      - id: "search.write-safety-gap-expansion"
+        question: "Do official sources document required fields, idempotency, duplicate behavior, unknown-commit reconciliation, and unique matching?"
+        source_refs:
+          - "source.v3.swagger"
+          - "source.v3.create-order"
+          - "source.v3.list-orders"
+          - "source.v3.list-contacts"
+          - "source.v3.list-products"
+        result: "No official statement found for minimum valid payload, idempotency, create duplicate signal, search uniqueness, or safe lost-response reconciliation."
+        generated_candidate_refs: []
+        material_changes:
+          - "Classified seven blocking gaps and one nonblocking error-action gap."
+      - id: "search.saturation-pass-1"
+        question: "Complete frontier pass over versions, official indices, five V3 candidates, legacy alternatives, closure dependencies, and all material gaps."
+        source_refs:
+          - "source.seed.v2-index"
+          - "source.v3.help"
+          - "source.v3.docs-index"
+          - "source.v3.swagger"
+          - "source.v3.create-order"
+          - "source.v3.list-orders"
+          - "source.v3.get-order"
+          - "source.v3.list-contacts"
+          - "source.v3.list-products"
+          - "source.v3.auth"
+        result: "Restricted official-domain searches for idempotency, duplicates, required fields, and lost-response reconciliation yielded no contract-changing evidence."
+        generated_candidate_refs: []
+        material_changes: []
+      - id: "search.saturation-pass-2"
+        question: "Second complete frontier pass over the same source, candidate, dependency, and gap boundary."
+        source_refs:
+          - "source.seed.v2-index"
+          - "source.v3.help"
+          - "source.v3.docs-index"
+          - "source.v3.swagger"
+          - "source.v3.create-order"
+          - "source.v3.list-orders"
+          - "source.v3.get-order"
+          - "source.v3.list-contacts"
+          - "source.v3.list-products"
+          - "source.v3.auth"
+        result: "Exact official-domain searches for create fields, external-number uniqueness, Idempotency-Key, and duplicate orders returned no new pertinent operation or evidence."
+        generated_candidate_refs: []
+        material_changes: []
+    saturation:
+      rule: "two-complete-expansions-without-material-change"
+      final_passes:
+        - sequence: 1
+          source_frontier_refs:
+            - "source.seed.v2-index"
+            - "source.v3.help"
+            - "source.v3.docs-index"
+            - "source.v3.swagger"
+            - "source.v3.create-order"
+            - "source.v3.list-orders"
+            - "source.v3.get-order"
+            - "source.v3.list-contacts"
+            - "source.v3.list-products"
+            - "source.v3.auth"
+            - "source.v2.create-order"
+            - "source.v2.list-orders"
+            - "source.v2.get-order"
+            - "source.v2.list-contacts"
+            - "source.v2.list-products"
+            - "source.v2.order-tables"
+          candidate_frontier_refs:
+            - "candidate.v3.contatos-listar"
+            - "candidate.v3.produtos-listar"
+            - "candidate.v3.pedidos-listar"
+            - "candidate.v3.pedidos-criar"
+            - "candidate.v3.pedidos-obter"
+            - "candidate.v2.contatos-pesquisar"
+            - "candidate.v2.produtos-pesquisar"
+            - "candidate.v2.pedidos-pesquisar"
+            - "candidate.v2.pedidos-incluir"
+            - "candidate.v2.pedidos-obter"
+            - "candidate.v2.tabelas-pedidos"
+          gap_refs:
+            - "gap.create.requiredness"
+            - "gap.contact.uniqueness"
+            - "gap.product.match-binding"
+            - "gap.create.idempotency"
+            - "gap.create.deduplication"
+            - "gap.create.unknown-commit"
+            - "gap.readback.binding"
+            - "gap.error.corrective-actions"
+          search_refs:
+            - "search.saturation-pass-1"
+          discovered_source_refs: []
+          generated_candidate_refs: []
+          material_changes: []
+        - sequence: 2
+          source_frontier_refs:
+            - "source.seed.v2-index"
+            - "source.v3.help"
+            - "source.v3.docs-index"
+            - "source.v3.swagger"
+            - "source.v3.create-order"
+            - "source.v3.list-orders"
+            - "source.v3.get-order"
+            - "source.v3.list-contacts"
+            - "source.v3.list-products"
+            - "source.v3.auth"
+            - "source.v2.create-order"
+            - "source.v2.list-orders"
+            - "source.v2.get-order"
+            - "source.v2.list-contacts"
+            - "source.v2.list-products"
+            - "source.v2.order-tables"
+          candidate_frontier_refs:
+            - "candidate.v3.contatos-listar"
+            - "candidate.v3.produtos-listar"
+            - "candidate.v3.pedidos-listar"
+            - "candidate.v3.pedidos-criar"
+            - "candidate.v3.pedidos-obter"
+            - "candidate.v2.contatos-pesquisar"
+            - "candidate.v2.produtos-pesquisar"
+            - "candidate.v2.pedidos-pesquisar"
+            - "candidate.v2.pedidos-incluir"
+            - "candidate.v2.pedidos-obter"
+            - "candidate.v2.tabelas-pedidos"
+          gap_refs:
+            - "gap.create.requiredness"
+            - "gap.contact.uniqueness"
+            - "gap.product.match-binding"
+            - "gap.create.idempotency"
+            - "gap.create.deduplication"
+            - "gap.create.unknown-commit"
+            - "gap.readback.binding"
+            - "gap.error.corrective-actions"
+          search_refs:
+            - "search.saturation-pass-2"
+          discovered_source_refs: []
+          generated_candidate_refs: []
+          material_changes: []
+      result: "saturated"
+    evidence:
+      - id: "evidence.api.version"
+        source_ref: "source.v3.swagger"
+        locator: "$.info.version"
+        excerpt: "3.1"
+        epistemic_status: "documented"
+        transformation: "literal"
+        support_refs: []
+      - id: "evidence.api.base-url"
+        source_ref: "source.v3.swagger"
+        locator: "$.servers[0].url"
+        excerpt: "https://api.tiny.com.br/public-api/v3"
+        epistemic_status: "documented"
+        transformation: "literal"
+        support_refs: []
+      - id: "evidence.auth.bearer"
+        source_ref: "source.v3.auth"
+        locator: "Utilização do token de acesso"
+        excerpt: "Authorization: Bearer {access_token}"
+        epistemic_status: "documented"
+        transformation: "literal"
+        support_refs: []
+      - id: "evidence.version-selection"
+        source_ref: "source.seed.v2-index"
+        locator: "lines 276-286"
+        excerpt: "A API V2 continuará funcional, mas não receberá atualizações ou novos recursos."
+        epistemic_status: "documented"
+        transformation: "normalized"
+        support_refs: []
+      - id: "evidence.create.capability"
+        source_ref: "source.v3.create-order"
+        locator: "title and endpoint heading"
+        excerpt: "Criar pedido"
+        epistemic_status: "documented"
+        transformation: "literal"
+        support_refs: []
+      - id: "evidence.create.invocation"
+        source_ref: "source.v3.create-order"
+        locator: "cURL example, lines 277-285"
+        excerpt: "POST https://api.tiny.com.br/public-api/v3/pedidos; Content-Type: application/json"
+        epistemic_status: "documented"
+        transformation: "normalized"
+        support_refs: []
+      - id: "evidence.create.request-schema"
+        source_ref: "source.v3.swagger"
+        locator: "$.components.schemas.CriarPedidoModelRequest and referenced schemas"
+        excerpt: "Request fields include idContato, ecommerce, itens, produto.id, quantidade and valorUnitario; no required arrays are declared."
+        epistemic_status: "documented"
+        transformation: "normalized"
+        support_refs: []
+      - id: "evidence.create.example"
+        source_ref: "source.v3.create-order"
+        locator: "cURL JSON body, lines 285-385"
+        excerpt: "The documented JSON example includes idContato, ecommerce, itens, produto.id, quantidade and valorUnitario."
+        epistemic_status: "documented"
+        transformation: "normalized"
+        support_refs: []
+      - id: "evidence.create.response"
+        source_ref: "source.v3.create-order"
+        locator: "Response 200, lines 1464-1482"
+        excerpt: "HTTP 200 application/json returns id and numeroPedido."
+        epistemic_status: "documented"
+        transformation: "normalized"
+        support_refs: []
+      - id: "evidence.orders-list.capability"
+        source_ref: "source.v3.list-orders"
+        locator: "endpoint heading"
+        excerpt: "Listar pedidos"
+        epistemic_status: "documented"
+        transformation: "literal"
+        support_refs: []
+      - id: "evidence.orders-list.invocation"
+        source_ref: "source.v3.list-orders"
+        locator: "cURL example"
+        excerpt: "GET https://api.tiny.com.br/public-api/v3/pedidos"
+        epistemic_status: "documented"
+        transformation: "normalized"
+        support_refs: []
+      - id: "evidence.orders-list.filter-external"
+        source_ref: "source.v3.list-orders"
+        locator: "Query Parameters: numeroPedidoEcommerce"
+        excerpt: "Pesquisa por número do pedido no e-commerce"
+        epistemic_status: "documented"
+        transformation: "literal"
+        support_refs: []
+      - id: "evidence.orders-list.response"
+        source_ref: "source.v3.swagger"
+        locator: "$.paths['/pedidos'].get.responses['200'] and ListagemPedidoModelResponse"
+        excerpt: "The response contains itens[].id, itens[].ecommerce.numeroPedidoEcommerce and paginacao."
+        epistemic_status: "documented"
+        transformation: "normalized"
+        support_refs: []
+      - id: "evidence.order-get.capability"
+        source_ref: "source.v3.get-order"
+        locator: "endpoint heading"
+        excerpt: "Obter pedido"
+        epistemic_status: "documented"
+        transformation: "literal"
+        support_refs: []
+      - id: "evidence.order-get.invocation"
+        source_ref: "source.v3.swagger"
+        locator: "$.paths['/pedidos/{idPedido}'].get"
+        excerpt: "GET /pedidos/{idPedido}; idPedido is a required integer path parameter."
+        epistemic_status: "documented"
+        transformation: "normalized"
+        support_refs: []
+      - id: "evidence.order-get.response"
+        source_ref: "source.v3.swagger"
+        locator: "$.components.schemas.ObterPedidoModelResponse and referenced schemas"
+        excerpt: "The order response includes id, numeroPedido, cliente.id, ecommerce.numeroPedidoEcommerce and item details."
+        epistemic_status: "documented"
+        transformation: "normalized"
+        support_refs: []
+      - id: "evidence.contacts.capability"
+        source_ref: "source.v3.list-contacts"
+        locator: "endpoint heading"
+        excerpt: "Listar contatos"
+        epistemic_status: "documented"
+        transformation: "literal"
+        support_refs: []
+      - id: "evidence.contacts.invocation"
+        source_ref: "source.v3.list-contacts"
+        locator: "cURL example, lines 277-282"
+        excerpt: "GET https://api.tiny.com.br/public-api/v3/contatos"
+        epistemic_status: "documented"
+        transformation: "normalized"
+        support_refs: []
+      - id: "evidence.contacts.filters"
+        source_ref: "source.v3.list-contacts"
+        locator: "Query Parameters, lines 574-697"
+        excerpt: "nome is partial or complete; codigo is complete; cpfCnpj searches CPF or CNPJ."
+        epistemic_status: "documented"
+        transformation: "normalized"
+        support_refs: []
+      - id: "evidence.contacts.response"
+        source_ref: "source.v3.swagger"
+        locator: "$.components.schemas.ListagemContatoModelResponse and BaseContatoModel"
+        excerpt: "Contact candidates expose id, codigo, nome and cpfCnpj in itens[]."
+        epistemic_status: "documented"
+        transformation: "normalized"
+        support_refs: []
+      - id: "evidence.products.capability"
+        source_ref: "source.v3.list-products"
+        locator: "endpoint heading"
+        excerpt: "Listar produtos"
+        epistemic_status: "documented"
+        transformation: "literal"
+        support_refs: []
+      - id: "evidence.products.invocation"
+        source_ref: "source.v3.swagger"
+        locator: "$.paths['/produtos'].get"
+        excerpt: "GET /produtos with Bearer security."
+        epistemic_status: "documented"
+        transformation: "normalized"
+        support_refs: []
+      - id: "evidence.products.filters"
+        source_ref: "source.v3.swagger"
+        locator: "$.paths['/produtos'].get.parameters"
+        excerpt: "Filters include nome, codigo, gtin, situacao, idListaPreco, limit and offset."
+        epistemic_status: "documented"
+        transformation: "normalized"
+        support_refs: []
+      - id: "evidence.products.response"
+        source_ref: "source.v3.swagger"
+        locator: "$.components.schemas.ListagemProdutosResponseModel"
+        excerpt: "Product candidates expose id, sku, descricao and gtin in itens[]."
+        epistemic_status: "documented"
+        transformation: "normalized"
+        support_refs: []
+      - id: "evidence.pagination.defaults"
+        source_ref: "source.v3.swagger"
+        locator: "GET collection parameters limit and offset"
+        excerpt: "limit defaults to 100 and offset defaults to 0."
+        epistemic_status: "documented"
+        transformation: "normalized"
+        support_refs: []
+      - id: "evidence.error-envelope"
+        source_ref: "source.v3.swagger"
+        locator: "$.components.schemas.ErrorDTO and ErrorDetailDTO"
+        excerpt: "ErrorDTO contains mensagem and optional detalhes with campo and mensagem."
+        epistemic_status: "documented"
+        transformation: "normalized"
+        support_refs: []
+      - id: "evidence.common.http-errors"
+        source_ref: "source.v3.swagger"
+        locator: "response maps for the five modeled paths"
+        excerpt: "The modeled endpoints document 400, 401, 403, 404, 500 and 503 responses."
+        epistemic_status: "documented"
+        transformation: "normalized"
+        support_refs: []
+      - id: "evidence.relation.contact-id"
+        source_ref: "source.v3.swagger"
+        locator: "ListagemContatoModelResponse.id compared with CriarPedidoModelRequest.idContato"
+        excerpt: "Compatible contact identifier fields support, but do not explicitly state, the cross-operation binding."
+        epistemic_status: "inferred"
+        transformation: "composed"
+        support_refs:
+          - "evidence.contacts.response"
+          - "evidence.create.request-schema"
+      - id: "evidence.relation.product-id"
+        source_ref: "source.v3.swagger"
+        locator: "ListagemProdutosResponseModel.id compared with ProdutoRequestModel.id"
+        excerpt: "Compatible product identifier fields support, but do not explicitly state, the cross-operation binding."
+        epistemic_status: "inferred"
+        transformation: "composed"
+        support_refs:
+          - "evidence.products.response"
+          - "evidence.create.request-schema"
+      - id: "evidence.relation.create-to-get-order-id"
+        source_ref: "source.v3.swagger"
+        locator: "CriarPedidoModelResponse.id compared with GET /pedidos/{idPedido}"
+        excerpt: "Compatible order identifiers support, but do not explicitly state, the create-to-read binding."
+        epistemic_status: "inferred"
+        transformation: "composed"
+        support_refs:
+          - "evidence.create.response"
+          - "evidence.order-get.invocation"
+      - id: "evidence.relation.list-to-get-order-id"
+        source_ref: "source.v3.swagger"
+        locator: "ListagemPedidoModelResponse.id compared with GET /pedidos/{idPedido}"
+        excerpt: "Compatible order identifiers support, but do not explicitly state, the list-to-read binding."
+        epistemic_status: "inferred"
+        transformation: "composed"
+        support_refs:
+          - "evidence.orders-list.response"
+          - "evidence.order-get.invocation"
+    divergences:
+      - id: "divergence.api-version-surface"
+        subject_ref: "api.olist-erp-v3"
+        variants:
+          - "The seed is the V2 service index and says V2 remains functional without new updates."
+          - "The seed links the new V3, whose official technical reference exposes the modeled operations."
+        impact: "The model uses V3; V2 candidates remain classified as excluded rather than disappearing."
+        evidence_refs:
+          - "evidence.version-selection"
+          - "evidence.api.version"
+      - id: "divergence.pedido-number-type"
+        subject_ref: "resource.pedido"
+        variants:
+          - "Create response numeroPedido is string."
+          - "Get response numeroPedido is integer and nullable."
+        impact: "The canonical resource field is typed string-or-integer; consumers must not assume one representation across operations."
+        evidence_refs:
+          - "evidence.create.response"
+          - "evidence.order-get.response"
+    gap_evidence:
+      - id: "gap-evidence.create.requiredness"
+        gap_ref: "gap.create.requiredness"
+        searched_source_refs:
+          - "source.v3.swagger"
+          - "source.v3.create-order"
+          - "source.v3.help"
+        queries:
+          - "campos obrigatórios criar pedido API V3 Olist ERP"
+          - "idContato itens produto quantidade valorUnitario required"
+        negative_result: "The request body is required, but no required property array or rendered required marker was found for create-order properties."
+        saturation_basis: "Both final complete expansions revisited the create schema, rendered reference, official index, and restricted official-domain search."
+        missing_authority: "Olist contract-owner clarification or authorized sandbox runtime."
+        unlock_experiment: "In an authorized sandbox account, submit a non-destructive matrix beginning with an empty JSON object and add one candidate field group at a time, recording all 400 detail fields and the first successful minimum payload; immediately identify and retain any created order."
+        pass_evidence: "An official schema with required and conditional rules, or an authorized trace proving the minimum valid field set and nested cardinalities."
+      - id: "gap-evidence.contact.uniqueness"
+        gap_ref: "gap.contact.uniqueness"
+        searched_source_refs:
+          - "source.v3.swagger"
+          - "source.v3.list-contacts"
+        queries:
+          - "codigo contato único API V3 Olist ERP"
+          - "cpfCnpj contato unique listar contatos"
+        negative_result: "The source describes filter semantics and candidate fields but not uniqueness or collision behavior."
+        saturation_basis: "Two complete expansions revisited query and response contracts with no uniqueness evidence."
+        missing_authority: "Official uniqueness constraint or authorized account data."
+        unlock_experiment: "In an authorized sandbox, create or identify contacts with colliding candidate keys, query each key, and record cardinality and returned evidence."
+        pass_evidence: "Official uniqueness documentation or validated traces establishing an exact, collision-safe resolver rule."
+      - id: "gap-evidence.product.match-binding"
+        gap_ref: "gap.product.match-binding"
+        searched_source_refs:
+          - "source.v3.swagger"
+          - "source.v3.list-products"
+        queries:
+          - "codigo produto sku API V3 Olist ERP"
+          - "GTIN integer string listar produtos exact match"
+        negative_result: "The query uses codigo and integer gtin, while candidates return sku and string gtin; no mapping, exactness, or uniqueness rule was found."
+        saturation_basis: "Two complete expansions revisited product parameters, response schema, and official-domain search."
+        missing_authority: "Official field mapping or authorized sandbox runtime."
+        unlock_experiment: "Query controlled products by codigo and leading-zero GTIN values, then compare returned sku and gtin across zero, one, and multiple-candidate cases."
+        pass_evidence: "Official binding semantics or validated traces preserving identifiers and establishing exact, unique matching."
+      - id: "gap-evidence.create.idempotency"
+        gap_ref: "gap.create.idempotency"
+        searched_source_refs:
+          - "source.v3.swagger"
+          - "source.v3.create-order"
+          - "source.v3.docs-index"
+        queries:
+          - "idempotência criar pedido API V3 Olist ERP"
+          - "Idempotency-Key pedidos Olist ERP"
+        negative_result: "No idempotency header, key field, retry guarantee, or idempotency scope was found."
+        saturation_basis: "Both final complete expansions included the pivot, OpenAPI document, index, and official-domain search."
+        missing_authority: "Official idempotency contract or authorized duplicate-write experiment."
+        unlock_experiment: "In a disposable authorized sandbox, send two identical creates under controlled conditions and compare identifiers and resulting resource count; separately test any officially proposed key."
+        pass_evidence: "Official retry/idempotency contract or validated trace establishing stable duplicate behavior."
+      - id: "gap-evidence.create.deduplication"
+        gap_ref: "gap.create.deduplication"
+        searched_source_refs:
+          - "source.v3.swagger"
+          - "source.v3.create-order"
+          - "source.v3.list-orders"
+        queries:
+          - "numeroPedidoEcommerce duplicado criar pedido API V3 Olist ERP"
+          - "numeroPedidoEcommerce unicidade listar pedidos"
+        negative_result: "The field is writable and searchable, but exactness, uniqueness, and create-time duplicate signals are undocumented."
+        saturation_basis: "Both final expansions revisited request, list filter, response candidate field, and official-domain search."
+        missing_authority: "Official uniqueness/duplicate contract or authorized sandbox runtime."
+        unlock_experiment: "In an authorized sandbox, create two orders with the same external number and query that number, recording create outcomes, candidate count, and literal matches."
+        pass_evidence: "Official uniqueness and duplicate signal documentation or validated traces defining safe zero/one/many behavior."
+      - id: "gap-evidence.create.unknown-commit"
+        gap_ref: "gap.create.unknown-commit"
+        searched_source_refs:
+          - "source.v3.swagger"
+          - "source.v3.create-order"
+          - "source.v3.list-orders"
+        queries:
+          - "reconciliação resposta perdida pedido API V3 Olist ERP"
+          - "unknown commit pedido Olist ERP"
+        negative_result: "No official lost-response procedure was found, and the only candidate lookup lacks a uniqueness guarantee."
+        saturation_basis: "Two complete expansions covered write, search, dedupe, and read-back surfaces."
+        missing_authority: "Official reconciliation procedure or fault-injection authority."
+        unlock_experiment: "In an authorized sandbox behind a controllable proxy, allow the POST to reach the server while dropping its response, then query the external number and inspect resource count without repeating the write."
+        pass_evidence: "Official procedure or validated fault-injection trace that deterministically distinguishes committed, not committed, and ambiguous states."
+      - id: "gap-evidence.readback.binding"
+        gap_ref: "gap.readback.binding"
+        searched_source_refs:
+          - "source.v3.swagger"
+          - "source.v3.create-order"
+          - "source.v3.list-orders"
+          - "source.v3.get-order"
+        queries:
+          - "id retorno criar pedido idPedido obter pedido API V3"
+          - "ListagemPedidoModelResponse id idPedido binding"
+        negative_result: "Compatible identifier shapes were found, but no explicit cross-operation relation statement."
+        saturation_basis: "Both complete expansions compared create, list, and get contracts and official-domain search."
+        missing_authority: "Official cross-operation binding or authorized trace."
+        unlock_experiment: "Create one controlled order in an authorized sandbox, pass the returned id to GET /pedidos/{idPedido}, and compare external number, contact, products, quantities, and values."
+        pass_evidence: "Explicit official binding or a validated trace showing the returned identifier retrieves the same created resource."
+      - id: "gap-evidence.error.corrective-actions"
+        gap_ref: "gap.error.corrective-actions"
+        searched_source_refs:
+          - "source.v3.swagger"
+          - "source.v3.create-order"
+          - "source.v3.list-orders"
+          - "source.v3.get-order"
+          - "source.v3.list-contacts"
+          - "source.v3.list-products"
+          - "source.v3.auth"
+        queries:
+          - "API V3 Olist ERP 400 403 404 500 503 correção retry"
+          - "pedidos API V3 error retry"
+        negative_result: "Statuses and the 400 envelope are documented, but endpoint-specific corrective and retry actions are not."
+        saturation_basis: "Two complete expansions included response maps, the error schema, authentication guidance, and official-domain search."
+        missing_authority: "Official error-handling policy or authorized failure tests."
+        unlock_experiment: "Trigger each status in an authorized sandbox using invalid fields, expired token, insufficient permissions, missing IDs, and controlled service failures; record body and safe recovery."
+        pass_evidence: "Official per-status action guidance or validated traces supporting deterministic correction and retry classification."
+    coverage:
+      operation_candidates_discovered: 11
+      classified: 11
+      pending: 0
+      modeled_deep: 5
+      stub_external: 0
+      excluded: 6
+      access_gap: 0
+    validation:
+      yaml_parser: "js-yaml 4.1.0"
+      syntax_ok: true
+      structure_ok: true
+      string_round_trip_ok: true
+      unknown_keys: []
+      duplicate_ids: []
+      unresolved_refs: []
+      forbidden_placeholders: []
