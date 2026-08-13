@@ -1,6 +1,6 @@
 # activeContext — CLI AGENT-FIRST
 
-**Atualizado:** 2026-08-12 (N3: spec v0.1 oficial + piloto de implementação em andamento)
+**Atualizado:** 2026-08-13 (N1: consolidação invalidada para o handoff N2; plano de correção concluído)
 
 ## O que é o projeto
 
@@ -8,7 +8,7 @@ Meta-framework que transforma qualquer API raw em CLI agent-first (ADR 0001: o p
 
 ## Estado dos núcleos
 
-- **N1 — Modelo da API: v3.4 oficial, consolidada.** Spec `metodologia/nucleo-1/etapa-1-grafo-dependencias.md` + skill `skills/modelar-api-agent-first/`. Validada em bancada (`tests/bench/2026-08-12-n1-v034-exemplo-escrita/` — MELHOROU, mediana 9,5→10,0). Entrega: `odg.yaml` via pipeline (`pipeline/`), exemplo serializado em escrita, `papel` nativo, risco binário (ADR 0007). Backlog: `metodologia/nucleo-1/proximas-etapas.md`.
+- **N1 — Modelo da API: v3.4 reprovada para o handoff N2; consolidação invalidada.** A bancada v3.4 provou apenas o patch estreito de exemplo de escrita. Duas execuções E2E de 2026-08-13 demonstraram ausência de contrato canônico N1→N2, pesquisa sem saturação e ODG insuficiente para consumo isolado pelo N2. Evidências: `docs/postmortems/0004-n1-oficial-sem-contrato-consumivel.md` e `metodologia/auditorias/2026-08-13-plano-correcao-n1-baseado-em-metodos.md`. Skill e spec ainda não foram corrigidas.
 - **N2 — Workflow do agente: v0.3.3 oficial, consolidada.** Skill `skills/projetar-workflow-agent-first/` + `metodologia/nucleo-2/formato/envelope.schema.json` v0.2 (dry_run, x-kind-table kind→exit_code, plano_hash, chave `WF-<16 hex>`, next_steps.papel). Validada em bancada (`tests/bench/2026-08-12-n2-v033-envelope-er/` — MELHOROU, 12,0→14,5; desvio de critério por miscalibração registrado, aceito pelo Gouve). Contrato de referência: `candidato-v033/contrato-criar-pedido.v033.yaml`.
 - **N3 — Construir e testar: spec v0.1 oficial, piloto em andamento.** Spec em `metodologia/nucleo-3/spec/` (10 arquivos, 152 requisitos N3-R-* numerados, tier nucleo/extensao, rastreio das 87 instruções da Pesquisa F). Auditoria de coerência aplicada — 4 achados ALTOS corrigidos (evidência: `metodologia/auditorias/2026-08-12-auditoria-coerencia-spec-n3.md`). ADR 0008 (interpretação em runtime, stack Python, journal JSONL, fatiamento).
 
@@ -23,17 +23,18 @@ Meta-framework que transforma qualquer API raw em CLI agent-first (ADR 0001: o p
 
 ## Em andamento AGORA
 
-**Piloto N3 v0.1:** subagente executor isolado implementando o núcleo do CLI em `cli/` (vertical slice `criar-pedido`, Python, mock dirigido pelo ODG, sem rede real). **Retomada em sessão nova:** subagentes não sobrevivem à sessão — se `cli/` não existir ou estiver incompleto/sem `RELATORIO-EXECUTOR.md`, re-despachar o executor com o briefing da seção "Candidato" de `tests/bench/2026-08-12-n3-v01-cli-tiny/cenario.md`. Com o CLI pronto: **a verificação NÃO foi executada (decisão do Gouve, budget de token) — o protocolo completo está salvo em `tests/bench/2026-08-12-n3-v01-cli-tiny/verificacao.md`** (3 gates binários + 6 cenários τ-style + rubrica); executá-lo e então gravar `resultados.md` com o veredito → consolidação.
+**Correção do N1:** diagnóstico e desenho metodológico concluídos. Próxima ação é transformar o contrato esperado da seção 9 de `metodologia/auditorias/2026-08-13-plano-correcao-n1-baseado-em-metodos.md` em spec normativa e exemplo semântico de `odg.yaml`, revisar esse exemplo com N2 isolado e só depois reescrever a skill. Não criar pipeline determinístico de extração nesta fase.
 
-**Desvio de token (registrado):** suíte de conformidade independente ADIADA por falta de budget; verificação dos gates pelo coordenador. Fazer a suíte completa quando houver budget (requisito BAN-01 segue pendente de instanciação).
+**Piloto N3 v0.1 permanece pendente:** a verificação ainda não foi executada. O protocolo está salvo em `tests/bench/2026-08-12-n3-v01-cli-tiny/verificacao.md`; retomar após restabelecer o contrato N1→N2 ou por decisão explícita de prioridade.
 
 ## O que precisa ser feito (backlog ordenado)
 
-1. **Concluir o piloto N3** (verificação → veredito → consolidação + registros TIL/ADR/postmortem conforme gatilhos).
-2. **Suíte de conformidade independente** da spec N3 (adiada por token).
-3. **N2 vNext:** idempotência em sub-pivots, `nextCommand` invocável, `suggestions[]`, outcome `blocked` (informados pelo piloto N3).
-4. **N1:** segunda API (Meli/Inter) com skill v3.4; enriquecimento do `odg.yaml` do pipeline com metadados v3.1 (erros/constraints — hoje só em Markdown de `tests/tiny/`).
-5. **Decisões pendentes do Gouve:** artefatos fora da estrutura (`pipeline/`, `tests_pipeline/`, `casos/tiny/odg/`); credencial Tiny para validação dinâmica.
+1. **Corrigir o N1 pelo ciclo obrigatório:** contrato N1→N2 → formato semântico canônico → revisão N2 isolada → spec → skill KISS → nova bancada imutável.
+2. **Executar a bancada de consolidação do N1:** baseline/candidato, auditorias independentes, Tiny e segunda API/tarefa, sem reutilizar bancadas anteriores.
+3. **Concluir o piloto N3** (verificação → veredito → consolidação + registros TIL/ADR/postmortem conforme gatilhos).
+4. **Suíte de conformidade independente** da spec N3 (adiada por token).
+5. **N2 vNext:** idempotência em sub-pivots, `nextCommand` invocável, `suggestions[]`, outcome `blocked` (informados pelo piloto N3).
+6. **Decisões pendentes do Gouve:** artefatos fora da estrutura (`pipeline/`, `tests_pipeline/`, `casos/tiny/odg/`); credencial Tiny para validação dinâmica.
 
 ## Regras-mãe
 
