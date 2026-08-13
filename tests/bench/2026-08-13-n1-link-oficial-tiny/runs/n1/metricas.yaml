@@ -1,0 +1,42 @@
+scope:
+  operational_endpoints: 8
+  write_endpoints: 1
+  reference_nodes: 7
+  primary_request_fields: 88
+completeness:
+  inventory_method_path_source_confidence: 1.0
+  primary_field_type: 1.0
+  primary_field_requiredness: 1.0
+  primary_field_slot: 1.0
+  primary_field_match_role: 1.0
+  write_endpoint_required_qa_blocks: 1.0
+  documented_corrective_actions: 0.0
+edges:
+  total: 13
+  by_pass:
+    structural: 9
+    naming: 1
+    embeddings: 0
+    llm_prose: 3
+  by_type:
+    produces: 9
+    consumes: 1
+    writes: 3
+  below_confidence_1: 13
+  dynamically_validated: 0
+pair_pipeline:
+  accepted_relations: 13
+  accepted_structural: 9
+  accepted_naming: 1
+  accepted_embeddings: 0
+  accepted_llm_prose: 3
+  percent_accepted_relations_in_llm_pass: 23.08
+  write_endpoints_checked_by_llm_prose: 1
+  write_endpoints_total: 1
+  percent_write_endpoints_in_llm_queue: 100.0
+qa:
+  prose_stability_rounds: 3
+  sampled_endpoints: 3
+  sample_minimum_met: true
+  lint: pass
+  adversarial_audit: pendente_externa

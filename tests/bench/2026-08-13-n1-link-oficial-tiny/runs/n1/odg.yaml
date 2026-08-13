@@ -1,0 +1,412 @@
+odg_version: "1.0"
+model_id: tiny-v2-cadastrar-pedido
+generated_at: "2026-08-13"
+scope:
+  business_task: cadastrar pedido
+  closure_policy: "endpoint de inclusao, leituras de resolucao/controle e tabelas referenciadas diretamente pelo payload"
+  api_version: V2
+  base_url: https://api.tiny.com.br/api2
+  documentation_root: https://tiny.com.br/api-docs/api
+  notes:
+    - "A V2 continua funcional sem data estimada para descontinuacao, mas nao recebe atualizacoes ou novos recursos."
+    - "Somente documentacao oficial alcancada a partir da raiz foi usada."
+
+provenance:
+  default_kind: documented
+  citation_style: "URL + secao/tabela + trecho literal curto"
+  sources:
+    root:
+      url: https://tiny.com.br/api-docs/api
+      evidence: 'Secao "Servicos da API V2" e catalogo "Servicos disponiveis".'
+    incluir_pedido:
+      url: https://tiny.com.br/api-docs/api2-pedidos-incluir
+      evidence: 'Titulo "Incluir Pedido API 2.0"; secao "Parametros do servico"; layout e notas (1)-(15).'
+    pesquisar_pedidos:
+      url: https://tiny.com.br/api-docs/api2-pedidos-pesquisar
+      evidence: 'Titulo "Pesquisar Pedidos API 2.0"; parametros, retorno e exemplo REST.'
+    obter_pedido:
+      url: https://tiny.com.br/api-docs/api2-pedidos-obter
+      evidence: 'Titulo "Obter Pedido API 2.0"; parametro id, retorno e exemplo REST.'
+    pesquisar_contatos:
+      url: https://tiny.com.br/api-docs/api2-contatos-pesquisar
+      evidence: 'Trecho "Servico destinado a fazer consulta de cadastros (clientes, fornecedores, vendedores, etc.)".'
+    pesquisar_produtos:
+      url: https://tiny.com.br/api-docs/api2-produtos-pesquisar
+      evidence: 'Trecho "Servico destinado a fazer consulta de Produtos"; campos id, nome, codigo e unidade no retorno.'
+    pesquisar_vendedores:
+      url: https://tiny.com.br/api-docs/api2-vendedores-pesquisar
+      evidence: 'Trecho "Servico destinado a fazer consulta de vendedores"; campos id e nome no retorno.'
+    pesquisar_listas_precos:
+      url: https://tiny.com.br/api-docs/api2-listas-precos-pesquisar
+      evidence: 'Trecho "Servico destinado a fazer consulta de Listas de Precos"; campo id no retorno.'
+    pesquisar_formas_envio:
+      url: https://tiny.com.br/api-docs/api2-expedicao-pesquisar-formas-envio
+      evidence: 'Trecho "Servico destinado para a consulta de formas de envio"; retorno id e nome.'
+    tabelas_pedido:
+      url: https://tiny.com.br/api-docs/api2-tabelas-pedidos
+      evidence: 'Tabela "Situacoes dos Pedidos".'
+    tabelas_pagamento:
+      url: https://tiny.com.br/api-docs/api2-tabelas-meios-pagamento
+      evidence: 'Tabelas "Formas de pagamento" e "Meios de pagamento de NFe".'
+    tabela_forma_envio:
+      url: https://tiny.com.br/api-docs/api2-tabelas-formaenvio
+      evidence: 'Tabela "formas de envio".'
+    tabela_paises:
+      url: https://tiny.com.br/api-docs/api2-tabelas-paises
+      evidence: 'Tabela "Lista de Paises".'
+    tabela_municipios:
+      url: https://tiny.com.br/api-docs/api2-tabelas-municipios
+      evidence: 'Trecho "Consulte a lista de cidades no site do IBGE"; nenhum schema local.'
+    processamento:
+      url: https://tiny.com.br/api-docs/api2-tabelas-processamento
+      evidence: 'Tabelas "Status de Processamento", "Codigos de Erros" e HTTP.'
+    limites:
+      url: https://tiny.com.br/api-docs/api2-limites-api
+      evidence: 'Trecho sobre header "x-limit-api" e tabelas de limites.'
+
+inventory:
+  endpoints:
+    - {id: pedidos.incluir, method: POST, path: /pedido.incluir.php, domain: pedidos, x-source: incluir_pedido, x-confidence: 1.0}
+    - {id: pedidos.pesquisar, method: POST, path: /pedidos.pesquisa.php, domain: pedidos, x-source: pesquisar_pedidos, x-confidence: 1.0}
+    - {id: pedidos.obter, method: POST, path: /pedido.obter.php, domain: pedidos, x-source: obter_pedido, x-confidence: 1.0}
+    - {id: contatos.pesquisar, method: POST, path: /contatos.pesquisa.php, domain: contatos, x-source: pesquisar_contatos, x-confidence: 1.0}
+    - {id: produtos.pesquisar, method: POST, path: /produtos.pesquisa.php, domain: produtos, x-source: pesquisar_produtos, x-confidence: 1.0}
+    - {id: vendedores.pesquisar, method: POST, path: /vendedores.pesquisa.php, domain: vendedores, x-source: pesquisar_vendedores, x-confidence: 1.0}
+    - {id: listas_precos.pesquisar, method: POST, path: /listas.precos.pesquisa.php, domain: listas_precos, x-source: pesquisar_listas_precos, x-confidence: 1.0}
+    - {id: formas_envio.pesquisar, method: GET, path: /formas.envio.pesquisa.php, domain: expedicao, x-source: pesquisar_formas_envio, x-confidence: 1.0}
+  reference_nodes:
+    - {id: ref.situacoes_pedido, external: false, source: tabelas_pedido}
+    - {id: ref.formas_pagamento, external: false, source: tabelas_pagamento}
+    - {id: ref.meios_pagamento_nfe, external: false, source: tabelas_pagamento}
+    - {id: ref.formas_envio, external: false, source: tabela_forma_envio}
+    - {id: ref.paises, external: false, source: tabela_paises}
+    - {id: ref.municipios, external: true, source: tabela_municipios}
+    - {id: ref.processamento_erros, external: false, source: processamento}
+
+common:
+  auth:
+    scheme: token_form_field
+    field: token
+    required: true
+    evidence: 'Tabela "Parametros do servico": "token | string | obrigatorio | Chave gerada para identificar sua empresa".'
+  transport:
+    documented_response_format: json
+    request_encoding: application/x-www-form-urlencoded
+    request_encoding_confidence: 0.85
+    request_encoding_provenance: inferred
+    evidence: 'Exemplos REST montam $data como "token=...&...&formato=JSON" e enviam como content; Content-Type nao e declarado.'
+  rate_limits:
+    response_header: x-limit-api
+    per_plan_per_minute: {Comecar: 0, Crescer: 30, Evoluir: 60, Potencializar: 120, descontinuados: 20}
+    concurrent_fraction: 0.25
+    evidence: 'Pagina "Limites da API": limite por plano e concorrencia de 1/4 do total.'
+  processing_status: {1: nao_processada, 2: processada_com_erros_validacao, 3: processada_corretamente, 4: parcialmente_processada}
+  error_codes:
+    1: token_nao_informado
+    2: token_invalido_ou_nao_encontrado
+    3: xml_mal_formado_ou_com_erros
+    4: erro_processamento_xml
+    5: api_bloqueada_ou_sem_acesso
+    6: muitos_acessos_ultimo_minuto
+    7: espaco_empresa_esgotado
+    8: empresa_bloqueada
+    9: sequencia_duplicada
+    10: parametro_nao_informado
+    11: muitos_acessos_concorrentes
+    20: consulta_sem_registros
+    21: consulta_com_muitos_registros
+    22: lote_acima_limite
+    23: pagina_inexistente
+    30: duplicidade_registro
+    31: erros_validacao
+    32: registro_nao_localizado
+    33: registro_localizado_em_duplicidade
+    34: nota_fiscal_nao_autorizada
+    35: erro_inesperado
+    99: sistema_em_manutencao
+  http_statuses:
+    200: solicitacao_processada
+
+endpoints:
+  pedidos.incluir:
+    method: POST
+    path: /pedido.incluir.php
+    risk: write
+    papel: null
+    idempotent: unknown
+    auth: token_form_field
+    semantics:
+      when_to_use: "incluir um pedido"
+      when_not_to_use: unknown
+      side_effects:
+        - "inclui o cliente se ele nao estiver cadastrado"
+        - "cria marcador quando uma descricao inexistente e enviada"
+        - "cria intermediador quando o par nome+cnpj nao existe"
+      provenance: inferred
+      stability_rounds: 3
+      evidence:
+        - '"Caso o cliente nao esteja cadastrado na Olist, o mesmo sera incluido desconsiderando o valor informado."'
+        - '"Se a descricao informada nao existir, sera criado um novo marcador."'
+        - '"Caso nao existir, o intermediador sera criado."'
+    service_fields:
+      - {name: token, type: string, required: true, vocab: {kind: free}, slot: data, match_role: none, default_source: null}
+      - {name: pedido, type: object, required: true, vocab: {kind: free}, slot: data, match_role: none, default_source: null}
+      - {name: formato, type: string, required: true, vocab: {kind: enum, values: [json]}, slot: data, match_role: none, default_source: "constant:json"}
+    request_fields:
+      - {name: pedido.data_pedido, type: date, required: false, size: 10, format: dd/mm/yyyy, slot: data, match_role: none, default_source: null}
+      - {name: pedido.data_prevista, type: date, required: false, size: 10, format: dd/mm/yyyy, slot: data, match_role: none, default_source: null}
+      - {name: pedido.id_lista_preco, type: int, required: false, slot: data, match_role: none, default_source: "listas_precos.pesquisar:retorno.registros[].registro.id"}
+      - {name: pedido.cliente, type: object, required: true, slot: data, match_role: none, default_source: null}
+      - {name: pedido.cliente.codigo, type: string, required: false, size: 30, slot: informable, match_role: blocking-key, default_source: "contatos.pesquisar:retorno.contatos[].contato.codigo"}
+      - {name: pedido.cliente.nome, type: string, required: true, size: 30, slot: informable, match_role: blocking-key, default_source: "contatos.pesquisar:retorno.contatos[].contato.nome"}
+      - {name: pedido.cliente.nome_fantasia, type: string, required: false, size: 60, slot: data, match_role: none, default_source: null}
+      - {name: pedido.cliente.tipo_pessoa, type: string, required: false, size: 1, vocab: {kind: enum, values: [F, J, E]}, slot: data, match_role: none, default_source: null}
+      - {name: pedido.cliente.cpf_cnpj, type: string, required: false, size: 18, slot: informable, match_role: blocking-key, default_source: "contatos.pesquisar:retorno.contatos[].contato.cpf_cnpj"}
+      - {name: pedido.cliente.ie, type: string, required: false, size: 18, slot: data, match_role: none, default_source: null}
+      - {name: pedido.cliente.rg, type: string, required: false, size: 10, slot: data, match_role: none, default_source: null}
+      - {name: pedido.cliente.endereco, type: string, required: false, size: 50, slot: data, match_role: none, default_source: null}
+      - {name: pedido.cliente.numero, type: string, required: false, size: 10, slot: data, match_role: none, default_source: null}
+      - {name: pedido.cliente.complemento, type: string, required: false, size: 50, slot: data, match_role: none, default_source: null}
+      - {name: pedido.cliente.bairro, type: string, required: false, size: 30, slot: data, match_role: none, default_source: null}
+      - {name: pedido.cliente.cep, type: string, required: false, size: 10, slot: data, match_role: none, default_source: null}
+      - {name: pedido.cliente.cidade, type: string, required: false, size: 30, vocab: {kind: table, source: ref.municipios}, slot: data, match_role: none, default_source: null}
+      - {name: pedido.cliente.uf, type: string, required: false, size: 30, slot: data, match_role: none, default_source: null}
+      - {name: pedido.cliente.pais, type: string, required: false, size: 50, vocab: {kind: table, source: ref.paises}, slot: data, match_role: none, default_source: null}
+      - {name: pedido.cliente.fone, type: string, required: false, size: 40, slot: data, match_role: none, default_source: null}
+      - {name: pedido.cliente.email, type: string, required: false, size: 50, slot: data, match_role: none, default_source: null}
+      - {name: pedido.cliente.atualizar_cliente, type: string, required: false, size: 1, vocab: {kind: enum, values: [S, N]}, slot: data, match_role: none, default_source: "constant:S"}
+      - {name: pedido.cliente.cpfConsumidorFinal, type: string, required: false, size: 18, slot: data, match_role: none, default_source: null}
+      - {name: pedido.endereco_entrega, type: object, required: false, slot: data, match_role: none, default_source: null}
+      - {name: pedido.endereco_entrega.tipo_pessoa, type: string, required: false, size: 1, vocab: {kind: enum, values: [F, J, E]}, slot: data, match_role: none, default_source: null}
+      - {name: pedido.endereco_entrega.cpf_cnpj, type: string, required: false, size: 18, slot: data, match_role: none, default_source: null}
+      - {name: pedido.endereco_entrega.endereco, type: string, required: false, size: 50, slot: data, match_role: none, default_source: null}
+      - {name: pedido.endereco_entrega.numero, type: string, required: false, size: 10, slot: data, match_role: none, default_source: null}
+      - {name: pedido.endereco_entrega.complemento, type: string, required: false, size: 50, slot: data, match_role: none, default_source: null}
+      - {name: pedido.endereco_entrega.bairro, type: string, required: false, size: 30, slot: data, match_role: none, default_source: null}
+      - {name: pedido.endereco_entrega.cep, type: string, required: false, size: 10, slot: data, match_role: none, default_source: null}
+      - {name: pedido.endereco_entrega.cidade, type: string, required: false, size: 30, vocab: {kind: table, source: ref.municipios}, slot: data, match_role: none, default_source: null}
+      - {name: pedido.endereco_entrega.uf, type: string, required: false, size: 30, slot: data, match_role: none, default_source: null}
+      - {name: pedido.endereco_entrega.fone, type: string, required: false, size: 40, slot: data, match_role: none, default_source: null}
+      - {name: pedido.endereco_entrega.nome_destinatario, type: string, required: false, size: 60, slot: data, match_role: none, default_source: null}
+      - {name: pedido.endereco_entrega.ie, type: string, required: false, size: 18, slot: data, match_role: none, default_source: null}
+      - {name: "pedido.itens[]", type: list, required: true, slot: data, match_role: none, default_source: null}
+      - {name: "pedido.itens[].item", type: object, required: true, slot: data, match_role: none, default_source: null}
+      - {name: "pedido.itens[].item.id_produto", type: int, required: false, slot: informable, match_role: blocking-key, default_source: "produtos.pesquisar:retorno.produtos[].produto.id"}
+      - {name: "pedido.itens[].item.codigo", type: string, required: false, size: 60, slot: informable, match_role: blocking-key, default_source: "produtos.pesquisar:retorno.produtos[].produto.codigo"}
+      - {name: "pedido.itens[].item.descricao", type: string, required: true, size: 120, slot: informable, match_role: match-evidence, default_source: "produtos.pesquisar:retorno.produtos[].produto.nome"}
+      - {name: "pedido.itens[].item.unidade", type: string, required: true, size: 3, slot: data, match_role: none, default_source: "produtos.pesquisar:retorno.produtos[].produto.unidade"}
+      - {name: "pedido.itens[].item.quantidade", type: decimal, required: true, format: dot_decimal, slot: data, match_role: none, default_source: null}
+      - {name: "pedido.itens[].item.valor_unitario", type: decimal, required: true, format: dot_decimal, slot: data, match_role: none, default_source: null}
+      - {name: "pedido.itens[].item.aliquota_comissao", type: decimal, required: false, format: dot_decimal, slot: data, match_role: none, default_source: null}
+      - {name: "pedido.itens[].item.informacao_adicional", type: string, required: false, slot: data, match_role: none, default_source: null}
+      - {name: "pedido.marcadores[]", type: list, required: false, slot: data, match_role: none, default_source: null}
+      - {name: "pedido.marcadores[].marcador.id", type: int, required: false, slot: informable, match_role: blocking-key, default_source: null}
+      - {name: "pedido.marcadores[].marcador.descricao", type: string, required: false, size: 50, slot: informable, match_role: blocking-key, default_source: null}
+      - {name: pedido.forma_pagamento, type: string, required: false, size: 30, vocab: {kind: open_with_documented_values, values: [multiplas, dinheiro, credito, debito, boleto, deposito, cheque, crediario, duplicata_mercantil]}, slot: data, match_role: none, default_source: null}
+      - {name: pedido.meio_pagamento, type: string, required: false, size: 100, slot: data, match_role: none, default_source: null}
+      - {name: "pedido.parcelas[]", type: list, required: false, slot: data, match_role: none, default_source: null}
+      - {name: "pedido.parcelas[].parcela.dias", type: int, required: false, size: 20, slot: data, match_role: none, default_source: null}
+      - {name: "pedido.parcelas[].parcela.data", type: date, required: false, size: 10, format: dd/mm/yyyy, slot: data, match_role: none, default_source: null}
+      - {name: "pedido.parcelas[].parcela.valor", type: decimal, required: false, format: dot_decimal, slot: data, match_role: none, default_source: null}
+      - {name: "pedido.parcelas[].parcela.obs", type: string, required: false, size: 100, slot: data, match_role: none, default_source: null}
+      - {name: "pedido.parcelas[].parcela.destino", type: string, required: false, size: 50, slot: data, match_role: none, default_source: "constant:Contas a Receber"}
+      - {name: "pedido.parcelas[].parcela.forma_pagamento", type: string, required: false, size: 30, vocab: {kind: open_with_documented_values, source: ref.formas_pagamento}, slot: data, match_role: none, default_source: null}
+      - {name: "pedido.parcelas[].parcela.meio_pagamento", type: string, required: false, size: 100, slot: data, match_role: none, default_source: null}
+      - {name: pedido.nome_transportador, type: string, required: false, size: 100, slot: data, match_role: none, default_source: null}
+      - {name: pedido.frete_por_conta, type: string, required: false, size: 1, vocab: {kind: divergent, variants: [[R, D], [E]]}, slot: data, match_role: none, default_source: null}
+      - {name: pedido.valor_frete, type: decimal, required: false, format: dot_decimal, slot: data, match_role: none, default_source: null}
+      - {name: pedido.forma_envio, type: string, required: false, size: 30, vocab: {kind: table, source: ref.formas_envio}, slot: data, match_role: none, default_source: null}
+      - {name: pedido.forma_frete, type: string, required: false, size: 30, vocab: {kind: free}, slot: data, match_role: none, default_source: null}
+      - {name: pedido.valor_desconto, type: decimal, required: false, format: dot_decimal, slot: data, match_role: none, default_source: null}
+      - {name: pedido.outras_despesas, type: decimal, required: false, slot: data, match_role: none, default_source: null}
+      - {name: pedido.numero_ordem_compra, type: string, required: false, size: 10, slot: data, match_role: none, default_source: null}
+      - {name: pedido.id_vendedor, type: int, required: false, slot: informable, match_role: blocking-key, default_source: "vendedores.pesquisar:retorno.vendedores[].vendedor.id"}
+      - {name: pedido.nome_vendedor, type: string, required: false, size: 50, slot: informable, match_role: match-evidence, default_source: "vendedores.pesquisar:retorno.vendedores[].vendedor.nome"}
+      - {name: pedido.obs, type: string, required: false, size: 100, slot: data, match_role: none, default_source: null}
+      - {name: pedido.obs_internas, type: string, required: false, size: 100, slot: data, match_role: none, default_source: null}
+      - {name: pedido.situacao, type: string, required: false, size: 15, vocab: {kind: enum, source: ref.situacoes_pedido}, slot: data, match_role: none, default_source: null}
+      - {name: pedido.numero_pedido_ecommerce, type: string, required: false, size: 50, slot: informable, match_role: blocking-key, default_source: null}
+      - {name: pedido.id_ecommerce, type: int, required: false, slot: data, match_role: none, default_source: null}
+      - {name: pedido.ecommerce, type: string, required: false, size: 50, slot: data, match_role: none, default_source: null}
+      - {name: pedido.intermediador, type: object, required: false, slot: data, match_role: none, default_source: null}
+      - {name: pedido.intermediador.nome, type: string, required: conditional, size: 60, slot: informable, match_role: blocking-key, default_source: null}
+      - {name: pedido.intermediador.cnpj, type: string, required: conditional, size: 18, slot: informable, match_role: blocking-key, default_source: null}
+      - {name: pedido.intermediador.cnpjPagamento, type: string, required: false, size: 18, slot: data, match_role: none, default_source: null}
+      - {name: pedido.id_natureza_operacao, type: string, required: false, slot: data, match_role: none, default_source: null}
+      - {name: pedido.nome_natureza_operacao, type: string, required: false, slot: data, match_role: none, default_source: null}
+      - {name: pedido.nome_deposito, type: string, required: false, slot: data, match_role: none, default_source: null}
+      - {name: "pedido.pagamentos_integrados[]", type: list, required: false, cardinality: "0..n", slot: data, match_role: none, default_source: null}
+      - {name: "pedido.pagamentos_integrados[].pagamento_integrado.tipo_pagamento", type: int, required: conditional, vocab: {kind: enum, source: ref.meios_pagamento_nfe}, slot: data, match_role: none, default_source: null}
+      - {name: "pedido.pagamentos_integrados[].pagamento_integrado.valor", type: decimal, required: conditional, slot: data, match_role: none, default_source: null}
+      - {name: "pedido.pagamentos_integrados[].pagamento_integrado.cnpj_intermediador", type: string, required: conditional, size: 14, slot: data, match_role: none, default_source: null}
+      - {name: "pedido.pagamentos_integrados[].pagamento_integrado.codigo_autorizacao", type: string, required: conditional, slot: data, match_role: none, default_source: null}
+      - {name: "pedido.pagamentos_integrados[].pagamento_integrado.codigo_bandeira", type: int, required: conditional, slot: data, match_role: none, default_source: null}
+    constraints:
+      - {kind: Requires, if: pedido.id_ecommerce, then: pedido.numero_pedido_ecommerce, provenance: documented, evidence: '"Para esse campo ser considerado, o campo numero_pedido_ecommerce deve ser enviado."'}
+      - {kind: precedence, preferred: pedido.id_vendedor, ignored: pedido.nome_vendedor, provenance: documented, evidence: '"Este campo sera desconsiderado caso haja valor no campo id_vendedor."'}
+      - {kind: precedence, preferred: pedido.id_ecommerce, ignored: pedido.ecommerce, provenance: documented, evidence: '"Este campo sera desconsiderado caso haja valor no campo id_ecommerce."'}
+      - {kind: AtLeastOne, group: ["pedido.marcadores[].marcador.id", "pedido.marcadores[].marcador.descricao"], provenance: documented, evidence: '"Ao menos um desses parametros deve ser informado."'}
+      - {kind: Requires, if: pedido.intermediador, then: [pedido.intermediador.nome, pedido.intermediador.cnpj], provenance: documented, evidence: '"Caso o intermediador for informado, o nome e o cnpj sao obrigatorios."'}
+      - {kind: relational, rule: "cpfConsumidorFinal so e considerado se nome do cliente for exatamente o consumidor final configurado", provenance: documented, evidence: '"O CPF do Consumidor Final apenas sera considerado quando o nome informado para o cliente for exatamente igual ao do consumidor final configurado na conta."'}
+    errors:
+      source: ref.processamento_erros
+      conditions: [token_nao_informado, token_invalido_ou_nao_encontrado, parametro_nao_informado, duplicidade_registro, erros_validacao, registro_nao_localizado, registro_localizado_em_duplicidade, muitos_acessos_ultimo_minuto, muitos_acessos_concorrentes, erro_inesperado, sistema_em_manutencao]
+      corrective_actions: unknown
+    response_fields:
+      - {name: retorno.status_processamento, type: int, required: true}
+      - {name: retorno.status, type: string, required: true, vocab: {kind: enum, values: [OK, Erro]}}
+      - {name: retorno.codigo_erro, type: int, required: conditional}
+      - {name: "retorno.registros[].registro.id", type: int, required: conditional}
+      - {name: "retorno.registros[].registro.numero", type: int, required: conditional}
+    request_serialization:
+      outer: "token=<token>&pedido=<JSON serializado>&formato=JSON"
+      concrete_example_ref: evidencias/exemplo-pedido.json
+      fully_serialized_request_example: null
+      gap: GAP-011
+      provenance: documented
+      evidence: 'HTML oficial, secao "Exemplos do parametro pedido em JSON", script JSON.stringify; a chamada REST monta token, pedido e formato, mas usa o placeholder <pedido>...</pedido>.'
+
+  pedidos.pesquisar:
+    method: POST
+    path: /pedidos.pesquisa.php
+    risk: read
+    papel: match
+    papel_provenance: documented
+    idempotent: unknown
+    auth: token_form_field
+    semantics: {when_to_use: "consultar pedidos; aceita numeroEcommerce como filtro", when_not_to_use: unknown, side_effects: []}
+    key_inputs: [numero, cliente, cpf_cnpj, dataInicial, dataFinal, dataAtualizacao, situacao, numeroEcommerce, idVendedor, nomeVendedor, marcador, pagina, sort]
+    constraints:
+      - {kind: AtLeastOne, group: [numero, cliente, cpf_cnpj, dataInicial, dataFinal, dataAtualizacao, situacao, numeroEcommerce, idVendedor, nomeVendedor, marcador], provenance: documented}
+    key_outputs: ["retorno.pedidos[].pedido.id", "retorno.pedidos[].pedido.numero", "retorno.pedidos[].pedido.numero_ecommerce"]
+    errors: {source: ref.processamento_erros, corrective_actions: unknown}
+
+  pedidos.obter:
+    method: POST
+    path: /pedido.obter.php
+    risk: read
+    papel: null
+    idempotent: unknown
+    auth: token_form_field
+    semantics: {when_to_use: "obter os dados de um pedido por id", when_not_to_use: unknown, side_effects: []}
+    key_inputs: [id]
+    key_outputs: [retorno.pedido.id, retorno.pedido.numero, retorno.pedido.numero_ecommerce]
+    errors: {source: ref.processamento_erros, corrective_actions: unknown}
+
+  contatos.pesquisar:
+    method: POST
+    path: /contatos.pesquisa.php
+    risk: read
+    papel: match
+    papel_provenance: documented
+    idempotent: unknown
+    auth: token_form_field
+    semantics: {when_to_use: "consultar cadastros por nome/codigo e opcionalmente cpf_cnpj", when_not_to_use: unknown, side_effects: []}
+    key_inputs: [pesquisa, cpf_cnpj]
+    key_outputs: ["retorno.contatos[].contato.id", "retorno.contatos[].contato.codigo", "retorno.contatos[].contato.nome", "retorno.contatos[].contato.cpf_cnpj", "retorno.contatos[].contato.id_lista_preco"]
+    errors: {source: ref.processamento_erros, corrective_actions: unknown}
+
+  produtos.pesquisar:
+    method: POST
+    path: /produtos.pesquisa.php
+    risk: read
+    papel: match
+    papel_provenance: documented
+    idempotent: unknown
+    auth: token_form_field
+    semantics: {when_to_use: "consultar produtos por nome ou codigo", when_not_to_use: unknown, side_effects: []}
+    key_inputs: [pesquisa, idListaPreco, gtin, situacao]
+    key_outputs: ["retorno.produtos[].produto.id", "retorno.produtos[].produto.nome", "retorno.produtos[].produto.codigo", "retorno.produtos[].produto.unidade", "retorno.produtos[].produto.preco"]
+    errors: {source: ref.processamento_erros, corrective_actions: unknown}
+
+  vendedores.pesquisar:
+    method: POST
+    path: /vendedores.pesquisa.php
+    risk: read
+    papel: match
+    papel_provenance: documented
+    idempotent: unknown
+    auth: token_form_field
+    semantics: {when_to_use: "consultar vendedores por nome ou codigo", when_not_to_use: unknown, side_effects: []}
+    key_inputs: [pesquisa]
+    key_outputs: ["retorno.vendedores[].vendedor.id", "retorno.vendedores[].vendedor.nome"]
+    errors: {source: ref.processamento_erros, corrective_actions: unknown}
+
+  listas_precos.pesquisar:
+    method: POST
+    path: /listas.precos.pesquisa.php
+    risk: read
+    papel: match
+    papel_provenance: documented
+    idempotent: unknown
+    auth: token_form_field
+    semantics: {when_to_use: "consultar listas de precos", when_not_to_use: unknown, side_effects: []}
+    key_inputs: [pesquisa]
+    key_outputs: ["retorno.registros[].registro.id", "retorno.registros[].registro.descricao"]
+    errors: {source: ref.processamento_erros, corrective_actions: unknown}
+
+  formas_envio.pesquisar:
+    method: GET
+    path: /formas.envio.pesquisa.php
+    risk: read
+    papel: match
+    papel_provenance: documented
+    idempotent: unknown
+    auth: token_form_field
+    semantics: {when_to_use: "consultar formas de envio", when_not_to_use: unknown, side_effects: []}
+    key_inputs: [tipoLogistica]
+    key_outputs: ["retorno.registros[].id", "retorno.registros[].nome"]
+    errors: {source: ref.processamento_erros, corrective_actions: unknown}
+
+reference_data:
+  situacoes_pedido: [aberto, aprovado, preparando_envio, faturado, pronto_envio, enviado, entregue, nao_entregue, cancelado]
+  formas_pagamento_documentadas: [multiplas, dinheiro, credito, debito, boleto, deposito, cheque, crediario, duplicata_mercantil]
+  formas_pagamento_open_note: "formas personalizadas usam a propria descricao como codigo"
+  meios_pagamento_nfe: {1: Dinheiro, 2: Cheque, 3: Cartao_de_Credito, 4: Cartao_de_Debito, 5: Credito_Loja, 10: Vale_Alimentacao, 11: Vale_Refeicao, 12: Vale_Presente, 13: Vale_Combustivel, 14: Duplicata_Mercantil, 15: Boleto_Bancario, 16: Deposito_Bancario, 17: PIX, 18: Transferencia_ou_Carteira_Digital, 19: Fidelidade_Cashback_Credito_Virtual, 90: Sem_pagamento, 99: Outros}
+  formas_envio: {C: Correios, T: Transportadora, M: Mercado_Envios, E: Correios_E_fulfillment, B: B2W_Entrega, X: Customizada, D: ConectaLa_Etiquetas, J: Jadlog, S: Sem_Frete, TOTALEXPRESS: Total_Express, OLIST: Olist, GATEWAY: Gateway_logistico, MAGALU_ENTREGAS: Magalu_Entregas, MAGALU_FULFILLMENT: Magalu_Fulfillment, SHOPEE_ENVIOS: Shopee_Envios, NS_ENTREGAS: Netshoes_Entregas, VIAVAREJO_ENVVIAS: Via_Varejo_Envvias, ALI_ENVIOS: AliExpress_Envios, MADEIRA_ENVIOS: Madeira_Envios, LOGGI: Loggi, AMAZON_DBA: Amazon_DBA, NS_MAGALU_ENTREGAS: Magalu_Entregas_por_Netshoes}
+
+edges:
+  - {from: contatos.pesquisar, to: pedidos.incluir, type: produces, fields: [codigo, nome, cpf_cnpj], pass: structural, confidence: 0.85, status: gap_until_dynamic_validation}
+  - {from: produtos.pesquisar, to: pedidos.incluir, type: produces, fields: [id_produto, codigo, unidade], pass: structural, confidence: 0.85, status: gap_until_dynamic_validation}
+  - {from: vendedores.pesquisar, to: pedidos.incluir, type: produces, fields: [id_vendedor, nome_vendedor], pass: structural, confidence: 0.85, status: gap_until_dynamic_validation}
+  - {from: listas_precos.pesquisar, to: pedidos.incluir, type: produces, fields: [id_lista_preco], pass: structural, confidence: 0.85, status: gap_until_dynamic_validation}
+  - {from: pedidos.incluir, to: pedidos.obter, type: produces, fields: [id], pass: structural, confidence: 0.85, status: gap_until_dynamic_validation}
+  - {from: pedidos.pesquisar, to: pedidos.incluir, type: consumes, fields: [numeroEcommerce, numero_pedido_ecommerce], purpose: duplicate_check_candidate, pass: naming, confidence: 0.7, status: gap_until_dynamic_validation}
+  - {from: ref.situacoes_pedido, to: pedidos.incluir, type: produces, fields: [situacao], pass: structural, confidence: 0.95, status: gap_until_dynamic_validation}
+  - {from: ref.formas_pagamento, to: pedidos.incluir, type: produces, fields: [forma_pagamento], pass: structural, confidence: 0.95, status: gap_until_dynamic_validation}
+  - {from: ref.meios_pagamento_nfe, to: pedidos.incluir, type: produces, fields: [tipo_pagamento], pass: structural, confidence: 0.95, status: gap_until_dynamic_validation}
+  - {from: ref.formas_envio, to: pedidos.incluir, type: produces, fields: [forma_envio], pass: structural, confidence: 0.95, status: gap_until_dynamic_validation}
+  - {from: pedidos.incluir, to: entity.cliente, type: writes, pass: llm_prose, confidence: 0.5, status: gap_until_dynamic_validation, evidence: '"Caso o cliente nao esteja cadastrado ... sera incluido".'}
+  - {from: pedidos.incluir, to: entity.marcador, type: writes, pass: llm_prose, confidence: 0.5, status: gap_until_dynamic_validation, evidence: '"Se a descricao informada nao existir, sera criado um novo marcador".'}
+  - {from: pedidos.incluir, to: entity.intermediador, type: writes, pass: llm_prose, confidence: 0.5, status: gap_until_dynamic_validation, evidence: '"Caso nao existir, o intermediador sera criado".'}
+
+lacunas:
+  - {id: GAP-001, class: divergencia-intra-fonte, subject: pedido.frete_por_conta, detail: 'Tabela do campo documenta apenas R e D; exemplo JSON oficial usa E.', searched_sources: [incluir_pedido, tabela_forma_envio], status: open}
+  - {id: GAP-002, class: tabela-indocumentada, subject: pedido.cliente.cidade, detail: 'Pagina oficial apenas remete ao site do IBGE e nao fornece schema/endpoint/vocabulario sob api-docs.', searched_sources: [incluir_pedido, tabela_municipios, pesquisar_contatos, pesquisar_vendedores], status: open}
+  - {id: GAP-003, class: comportamento-indocumentado, subject: idempotencia_pedidos.incluir, detail: 'Nao ha declaracao de idempotencia nem chave idempotente.', searched_sources: [incluir_pedido, pesquisar_pedidos, obter_pedido, processamento], status: open}
+  - {id: GAP-004, class: comportamento-indocumentado, subject: deduplicacao_numero_pedido_ecommerce, detail: 'Pesquisa aceita numeroEcommerce, mas a documentacao nao afirma que preflight evita duplicidade nem define unicidade.', searched_sources: [incluir_pedido, pesquisar_pedidos, processamento], status: open}
+  - {id: GAP-005, class: erro-indocumentado, subject: corrective_actions, detail: 'Codigos e condicoes existem; acoes corretivas por codigo nao sao documentadas.', searched_sources: [processamento, incluir_pedido, limites], status: open}
+  - {id: GAP-006, class: formato-indocumentado, subject: content_type, detail: 'Exemplo mostra corpo form-encoded, mas nao declara Content-Type nem escaping do JSON em pedido.', searched_sources: [incluir_pedido, pesquisar_contatos, pesquisar_produtos], status: open}
+  - {id: GAP-007, class: inventario, subject: openapi_mcp_llms, detail: 'Probes oficiais retornaram 404 para llms.txt, api.md e api2-pedidos-incluir.md; nenhuma spec baixavel foi localizada pelos links consultados.', searched_sources: [root, incluir_pedido], status: open}
+  - {id: GAP-008, class: vocabulario-indocumentado, subject: pedido.forma_frete, detail: 'Campo aponta apenas para cadastro na Olist; nenhum vocabulario foi fornecido nas paginas oficiais consultadas.', searched_sources: [incluir_pedido, tabela_forma_envio, pesquisar_formas_envio], status: open}
+  - {id: GAP-009, class: resolucao-indocumentada, subject: ecommerce_natureza_deposito_marcador_intermediador, detail: 'Nao foram encontrados endpoints de resolucao diretamente referenciados pelo manual de inclusao para esses IDs/nomes.', searched_sources: [root, incluir_pedido, pesquisar_pedidos, obter_pedido], status: open}
+  - {id: GAP-010, class: validacao-dinamica, subject: edges_confidence_below_1, detail: 'Todas as arestas inferidas permanecem pendentes de validacao dinamica.', searched_sources: [incluir_pedido, pesquisar_contatos, pesquisar_produtos, pesquisar_vendedores, pesquisar_listas_precos, pesquisar_pedidos, obter_pedido], status: open}
+  - {id: GAP-011, class: exemplo-serializado-indocumentado, subject: pedidos.incluir, detail: 'A fonte fornece JSON concreto do parametro pedido e forma externa do POST, mas a chamada usa <pedido>...</pedido>; nao ha exemplo completo com JSON escapado dentro do corpo form-encoded.', searched_sources: [incluir_pedido], status: open}
+
+qa:
+  lint:
+    write_endpoint_has_risk: true
+    write_endpoint_has_semantics: true
+    write_endpoint_has_errors: true
+    write_endpoint_has_constraints: true
+    write_endpoint_has_serialized_request_example_or_gap: true
+    result: pass
+  prose_stability:
+    rounds: 3
+    result: stable
+    anchors: ["notas (5)-(15) de Incluir Pedido"]
+  sample_reread:
+    endpoints: [pedidos.incluir, contatos.pesquisar, produtos.pesquisar]
+    count: 3
+    result: pass_with_documented_gaps
+  adversarial_audit: pendente_externa
