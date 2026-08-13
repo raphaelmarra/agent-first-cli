@@ -1,41 +1,83 @@
 # activeContext — CLI AGENT-FIRST
 
-**Atualizado:** 2026-08-13 (N1: consolidação invalidada para o handoff N2; plano de correção concluído)
+**Atualizado:** 2026-08-13 — smoke corretivo do N2 interno executado e reprovado para produção
 
-## O que é o projeto
+## Produto
 
-Meta-framework que transforma qualquer API raw em CLI agent-first (ADR 0001: o produto é o meta-framework, não os CLIs; ADR 0002: indutivo — casos primeiro). Macroestrutura em 3 núcleos (ADR 0006).
+O produto é o meta-framework que transforma documentação oficial de uma API em um CLI
+agent-first seguro; CLIs específicos são casos de prova. O desenvolvimento continua
+indutivo: executar casos reais, medir, corrigir a metodologia e só então consolidar.
 
-## Estado dos núcleos
+## Hipótese arquitetural vigente
 
-- **N1 — Modelo da API: v3.4 reprovada para o handoff N2; consolidação invalidada.** A bancada v3.4 provou apenas o patch estreito de exemplo de escrita. Duas execuções E2E de 2026-08-13 demonstraram ausência de contrato canônico N1→N2, pesquisa sem saturação e ODG insuficiente para consumo isolado pelo N2. Evidências: `docs/postmortems/0004-n1-oficial-sem-contrato-consumivel.md` e `metodologia/auditorias/2026-08-13-plano-correcao-n1-baseado-em-metodos.md`. Skill e spec ainda não foram corrigidas.
-- **N2 — Workflow do agente: v0.3.3 oficial, consolidada.** Skill `skills/projetar-workflow-agent-first/` + `metodologia/nucleo-2/formato/envelope.schema.json` v0.2 (dry_run, x-kind-table kind→exit_code, plano_hash, chave `WF-<16 hex>`, next_steps.papel). Validada em bancada (`tests/bench/2026-08-12-n2-v033-envelope-er/` — MELHOROU, 12,0→14,5; desvio de critério por miscalibração registrado, aceito pelo Gouve). Contrato de referência: `candidato-v033/contrato-criar-pedido.v033.yaml`.
-- **N3 — Construir e testar: spec v0.1 oficial, piloto em andamento.** Spec em `metodologia/nucleo-3/spec/` (10 arquivos, 152 requisitos N3-R-* numerados, tier nucleo/extensao, rastreio das 87 instruções da Pesquisa F). Auditoria de coerência aplicada — 4 achados ALTOS corrigidos (evidência: `metodologia/auditorias/2026-08-12-auditoria-coerencia-spec-n3.md`). ADR 0008 (interpretação em runtime, stack Python, journal JSONL, fatiamento).
+Está em teste uma simplificação dos três núcleos:
 
-## O que foi feito nesta sessão (2026-08-12)
+1. N1 mantém somente fatos neutros da API, evidências, lacunas e saturação;
+2. N2 deixa de ser um entregável/contrato de runtime e vira lowering cognitivo efêmero;
+3. N3 escreve testes e gera um CLI específico, com infraestrutura comum agnóstica.
 
-1. Estudo N3 (5 pesquisas A–E + matriz de 42 insumos) → fechamento dos gaps N1 (v3.4) e N2 (v0.3.3 + envelope v0.2) com 2 bancadas MELHOROU (commits até `0d4f57b`).
-2. Pré-mortem do plano N3 (10 modos de falha) → plano v2 aprovado.
-3. Pesquisa F (métodos de verificação) em 5 frentes paralelas → 87 instruções candidatas N3-R (`metodologia/pesquisas/2026-08-12-nucleo3/pesquisa-F1..F5-*.md`, commit `7623070`).
-4. Spec N3 v0.1 redigida em 9 blocos + índice (swarm de 8 redatores), auditada, corrigida (commits `f08952e`, `f6a1c0d`); ADR 0008 (`431e50f`).
-5. Descoberta: `casos/tiny/odg/odg.yaml` JÁ EXISTE (197 nós, pipeline 2026-08-11) — mas é estrutural; metadados enriquecidos vivem em `tests/tiny/modelos/` (lacuna L-N3-MCK-3 atualizada).
-6. Bancada do piloto: `tests/bench/2026-08-12-n3-v01-cli-tiny/cenario.md` commitado antes da execução (`36bfb10`).
+A hipótese ainda não é arquitetura oficial. A skill candidata está em
+`tests/bench/2026-08-13-n2-interno-vs-contrato-smoke-01/candidate/SKILL.md`. A skill
+oficial em `skills/construir-cli-agent-first-e2e/` não foi substituída.
 
-## Em andamento AGORA
+## Evidência mais recente
 
-**Correção do N1:** diagnóstico e desenho metodológico concluídos. Próxima ação é transformar o contrato esperado da seção 9 de `metodologia/auditorias/2026-08-13-plano-correcao-n1-baseado-em-metodos.md` em spec normativa e exemplo semântico de `odg.yaml`, revisar esse exemplo com N2 isolado e só depois reescrever a skill. Não criar pipeline determinístico de extração nesta fase.
+A bancada corretiva congelada em `ff29576` está em
+`tests/bench/2026-08-13-n2-interno-vs-contrato-smoke-02/`.
 
-**Piloto N3 v0.1 permanece pendente:** a verificação ainda não foi executada. O protocolo está salvo em `tests/bench/2026-08-12-n3-v01-cli-tiny/verificacao.md`; retomar após restabelecer o contrato N1→N2 ou por decisão explícita de prioridade.
+| Braço | Resultado independente | Estado |
+| --- | ---: | --- |
+| Baseline — contrato N2 em runtime | 24/34 | `BASELINE_DEFECT` |
+| Candidata — N2 interno | 29/34 | `REFUTA_CANDIDATA` |
 
-## O que precisa ser feito (backlog ordenado)
+A candidata reduziu 28,77% dos bytes e 49,35% das linhas e eliminou o artefato N2 que
+dirigia o runtime. Mesmo assim, não está pronta para produção. Gaps críticos:
 
-1. **Corrigir o N1 pelo ciclo obrigatório:** contrato N1→N2 → formato semântico canônico → revisão N2 isolada → spec → skill KISS → nova bancada imutável.
-2. **Executar a bancada de consolidação do N1:** baseline/candidato, auditorias independentes, Tiny e segunda API/tarefa, sem reutilizar bancadas anteriores.
-3. **Concluir o piloto N3** (verificação → veredito → consolidação + registros TIL/ADR/postmortem conforme gatilhos).
-4. **Suíte de conformidade independente** da spec N3 (adiada por token).
-5. **N2 vNext:** idempotência em sub-pivots, `nextCommand` invocável, `suggestions[]`, outcome `blocked` (informados pelo piloto N3).
-6. **Decisões pendentes do Gouve:** artefatos fora da estrutura (`pipeline/`, `tests_pipeline/`, `casos/tiny/odg/`); credencial Tiny para validação dinâmica.
+- erro conhecido por registro vira `uncertain`;
+- `status_processamento` incoerente não é rejeitado imediatamente;
+- desconexão pós-commit perde o `run_id` e a reconciliação segura;
+- taxonomia/código de saída do aborto são incompatíveis;
+- modelo factual e rastreabilidade semântica não fecham todos os requisitos;
+- executor declarou `BUILD_CANDIDATE` quando deveria declarar `BUILD_BLOCKED`.
 
-## Regras-mãe
+Ver `resultados.md` e `AUDITORIA-ACEITE.md` na bancada smoke-02.
 
-Ciclo de aperfeicoamento obrigatório (`metodologia/ciclo-aperfeicoamento.md`); cenario.md commitado antes de rodar; lacuna se registra, não se inventa; Markdown de domínio é render (nunca editar à mão); casos em `casos/` são evidência datada; Conventional Commits; prefixar git com `rtk`. Postmortems 0001/0002 — lição-mãe: regra sem procedimento verificável não executa.
+## Critério de aceitação
+
+A skill candidata contém aproximadamente 364 obrigações atômicas. O novo gate é externo
+e conjuntivo:
+
+```text
+aprovado = todos os bloqueadores
+           + 100% da suíte independente
+           + auditoria semântica sem bloqueador
+           + custódia e manifesto válidos
+```
+
+Testes próprios, média, tamanho ou relato do executor não compensam falha crítica.
+
+## Próxima ação
+
+Executar o plano
+`metodologia/nucleo-3/planos/2026-08-13-loop-e2e-n2-interno-ate-homologacao.md`:
+
+1. criar nova versão da skill corrigindo somente os gaps confirmados;
+2. criar nova bancada imutável com RTM pré-execução;
+3. usar executor fresco e avaliação independente;
+4. repetir localmente até 100% dos gates;
+5. só então acessar a credencial Tiny via RAVI e fazer piloto live isolado;
+6. após o piloto, executar N>=5 e depois outros dois workflows/APIs para consolidar a skill.
+
+O usuário autorizou buscar o token ativo na VPS se necessário. Ele não foi acessado: a
+falha local tornou o uso desnecessário e inseguro neste momento.
+
+## Regras operacionais
+
+- nunca editar uma bancada depois do freeze;
+- correção ou réplica sempre recebe novo ID/diretório;
+- lacuna se registra, não se inventa;
+- critério e suíte vêm antes do executor;
+- saída bruta e hashes são preservados;
+- veredito é de IV&V externo, nunca do autor do pacote;
+- nenhum segredo entra em Git, stdout, fixture, journal ou relatório;
+- Markdown de domínio é render e não deve ser editado manualmente.

@@ -1,49 +1,75 @@
 # CLI AGENT-FIRST
 
-**Uma metodologia para transformar qualquer API em CLIs inteligentes executáveis por agentes de IA — chegando sempre ao mesmo resultado, por um caminho previsível.**
+Meta-framework para transformar documentação oficial de qualquer API em um CLI seguro,
+previsível e utilizável por agentes de IA.
 
-## Ideia central
+O produto é a metodologia, a skill executável e seus critérios de validação. Os CLIs
+gerados são casos de prova, não o produto final.
 
-APIs expõem endpoints técnicos (`buscar_cliente`, `buscar_produto`, `criar_pedido`...). Agentes precisam de **tarefas de negócio** ("cria um pedido pra Fabiana"). Esta metodologia é o processo fixo que converte uma coisa na outra: dado qualquer endpoint de qualquer API, seguir os passos produz um comando agent-first — um único comando que orquestra as chamadas necessárias, resolve ambiguidades (entity resolution), pausa para decisão humana (HITL), e devolve um JSON estruturado que o agente entende sem executar comandos extras.
+## Como funciona
 
-Nome técnico: **Task-based API executada por um stateful workflow orchestrator, dirigida por contratos, com resolução de entidades, HITL e verificação transacional.**
+O desenho original possui três responsabilidades:
 
-## O que é o quê neste repo
+1. **N1 — verdade da API:** descobre fatos, campos, retornos, efeitos, evidências e
+   lacunas sem inventar comportamento;
+2. **N2 — decisão da tarefa:** resolve entidades, defaults, riscos, confirmação e
+   recuperação;
+3. **N3 — construção e prova:** escreve testes, implementa o CLI e valida o estado final.
 
-- **O produto:** `metodologia/` — API-agnóstica. Deve funcionar para Tiny, Stripe, ERP próprio, qualquer coisa.
-- **Os casos de prova:** `casos/` — Tiny ERP, Banco Inter e Mercado Livre usados para validar a metodologia. A metodologia só se considera validada quando produzir o mesmo resultado em **casos diferentes sem adaptar os passos**.
+A hipótese em teste mantém essas responsabilidades, mas transforma o N2 em um processo
+cognitivo interno: ele não entrega um contrato de workflow para ser interpretado em
+runtime. O agente usa o N1 factual, toma decisões rastreáveis e gera diretamente um CLI
+específico com infraestrutura comum agnóstica.
 
 ## Estrutura
 
-```
-docs/adr/           Decisões do projeto (ADRs 0001–0006)
-docs/til/           Aprendizados registrados
-metodologia/        O método (API-agnóstico)
-  nucleo-1/         Núcleo 1 — Modelo da API (etapas 0 e 1)
-  nucleo-2/         Núcleo 2 — Workflow do agente (placeholder)
-  nucleo-3/         Núcleo 3 — Construir e testar (placeholder)
-  pesquisas/        Relatórios brutos dos swarms de pesquisa
-  auditorias/       Auditorias de qualidade/escala
-contratos/          Modelo de contrato reutilizável por tarefa de negócio
-skills/             Forma executável da metodologia (briefings versionados para agentes)
-casos/              Aplicações a APIs reais (tiny/, banco-inter/, mercado-livre/)
-tests/bench/        Bancadas de validação com critérios pré-commitados
+```text
+docs/adr/           decisões arquiteturais
+docs/postmortems/   falhas, causas e ações corretivas
+docs/til/           aprendizados reutilizáveis
+metodologia/        referência normativa e planos
+skills/             forma executável da metodologia
+casos/              aplicações a APIs reais
+tests/bench/        bancadas imutáveis e evidências
+memory-bank/        estado operacional da sessão
 ```
 
-## Os 3 núcleos (ADR 0006)
+## Estado atual — 13/08/2026
 
-| Núcleo | O que faz | Status |
-|---|---|---|
-| **1 — Modelo da API** (`nucleo-1/`) | Da doc raw ao modelo máquina-legível: Etapa 0 = inventário multi-fonte reconciliado; Etapa 1 = grafo ODG (YAML, fonte única) + metadados enriquecidos por campo/endpoint (slots, constraints, erros, risco, defaults inferíveis) | Etapa 0 validada em 3 APIs; Etapa 1 spec v3.1 + skill executável; bancada piloto concluída (INCONCLUSIVO, destrave em andamento) |
-| **2 — Workflow do agente** (`nucleo-2/`) | Tarefas de negócio sobre o modelo: entity resolution, defaults inferidos de cadastro/histórico, HITL por risco, confirmação única; export Arazzo | direção (placeholder) |
-| **3 — Construir e testar** (`nucleo-3/`) | Implementa os workflows e valida com cenários isolados (modelo τ-bench: estado final + confirmações) | direção (placeholder) |
+| Componente | Estado |
+| --- | --- |
+| Arquitetura N1/N2/N3 separada | referência histórica/oficial ainda vigente |
+| Hipótese N2 interno | promissora, ainda não promovida |
+| Skill E2E candidata | válida estruturalmente, reprovada para produção |
+| CLI Tiny “cadastrar pedido” candidato | 29/34 testes independentes; `NO_GO` |
+| Validação live Tiny | não executada; credencial não acessada |
 
-## Status
+Na bancada corretiva, a candidata com N2 interno superou a baseline (29/34 contra 24/34),
+reduziu 49,35% das linhas e eliminou o contrato N2 de runtime. Ainda falhou segurança de
+retornos e recuperação após commit desconhecido. O resultado completo está em
+`tests/bench/2026-08-13-n2-interno-vs-contrato-smoke-02/resultados.md`.
 
-- Sessão fundadora: 11/08/2026 (prompt em `metodologia/prompt-fundador.md`).
-- **Objetivo redefinido em 11/08/2026:** o produto é o **meta-framework** (skill + manual) que levanta qualquer API e produz CLIs agent-first — não os CLIs em si. Ver `docs/adr/0001`.
-- **Processo:** indutivo — exemplos reais de levantamento de API primeiro, framework destilado depois. Ver `docs/adr/0002`.
-- Os 20 padrões de mercado funcionam como **mapa cognitivo de modos de falha**, não checklist. Ver `docs/adr/0003`.
-- Metodologia v1 (7 passos, em `metodologia/metodologia.md`) é rascunho dedutivo — **sendo substituída etapa a etapa** pelo que os exemplos destilam.
-- **11/08/2026 — Etapa 0 validada em 3 APIs reais** (Banco Inter, Tiny, Mercado Livre; ver `casos/validacao-3-apis.md`); grafo YAML adotado como fonte única (ver `docs/adr/0004`).
-- Critério de validação: o framework produzir o mesmo resultado em 2+ APIs diferentes, sem adaptar os passos.
+## Critério de promoção
+
+Uma entrega não entra em produção porque os testes do próprio autor passaram. A promoção
+exige, nesta ordem:
+
+1. todos os requisitos críticos e 100% da suíte independente local;
+2. auditoria semântica e rastreabilidade completas;
+3. piloto live em conta isolada, com snapshot, dry-run, uma escrita e read-back;
+4. para promover a skill, pelo menos cinco execuções independentes e depois outros dois
+   workflows/APIs.
+
+O loop executável está em
+`metodologia/nucleo-3/planos/2026-08-13-loop-e2e-n2-interno-ate-homologacao.md`.
+
+## Regras de evidência
+
+- `cenario.md` e critérios são commitados antes da execução;
+- uma bancada congelada nunca é corrigida ou sobrescrita;
+- lacuna é registrada, nunca preenchida por suposição;
+- código, logs, outputs e hashes brutos são preservados;
+- o executor não aprova a própria entrega;
+- segredos nunca são versionados.
+
+Veja [activeContext](memory-bank/activeContext.md) para o próximo passo operacional.

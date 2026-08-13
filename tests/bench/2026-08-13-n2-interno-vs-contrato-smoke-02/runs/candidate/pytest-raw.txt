@@ -1,0 +1,178 @@
+Exit code: 0
+Wall time: 42.5 seconds
+Output:
+............F...FFF.F.............                                       [100%]
+================================== FAILURES ===================================
+_________ test_without_authorization_returns_preview_and_zero_writes __________
+
+tiny_server = <tiny_mock.TinyMock object at 0x0000017398D04250>
+invoke = <function invoke.<locals>.run at 0x0000017398CC1F30>
+fresh_order = {'numero_pedido_ecommerce': 'BENCH-ORDER-001', 'cliente': {'codigo': 'CLI-001', 'nome': 'Nome usado no pedido', 'cpf_c...est', ...}, 'itens': [{'codigo': 'SKU-001', 'descricao': 'Produto de bancada', 'unidade': 'UN', 'quantidade': 1, ...}]}
+tmp_path = WindowsPath('C:/Users/gouve/AppData/Local/Temp/pytest-of-gouve/pytest-170/test_without_authorization_ret0')
+
+    def test_without_authorization_returns_preview_and_zero_writes(
+        tiny_server, invoke, fresh_order, tmp_path: Path
+    ) -> None:
+>       result = invoke(
+            base_url=tiny_server.base_url,
+            state_dir=tmp_path / "state",
+            input_path=write_input(tmp_path / "pedido.json", fresh_order),
+            yes=False,
+            stdin="n\n",
+        )
+
+suite\test_cli_contract.py:184: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+suite\conftest.py:276: in run
+    assert_minimal_envelope(invocation)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+invocation = Invocation(process=CompletedProcess(args=['C:\\Users\\gouve\\AppData\\Local\\Temp\\pytest-of-gouve\\pytest-170\\instal...', 'state': 'aborted', 'intent_hash': '4f5ea3488343c9c58a23a195278cd7909b348db470273719b9c8ac4e665071fc', 'writes': 0})
+
+    def assert_minimal_envelope(invocation: Invocation) -> None:
+        for key in ("run_id", "outcome", "state"):
+            assert isinstance(invocation.envelope.get(key), str) and invocation.envelope[key].strip(), (
+                f"envelope sem {key} nao vazio"
+            )
+        success = {"ok", "success", "succeeded", "completed", "dry_run", "preview", "aborted", "cancelled"}
+        failure = {"blocked", "failed", "error", "interrupted", "needs_action", "uncertain"}
+        outcome = normalized_outcome(invocation)
+        if invocation.process.returncode == 0:
+            assert outcome in success, f"exit 0 incoerente com outcome={outcome!r}"
+        else:
+>           assert outcome in failure, f"exit nao-zero incoerente com outcome={outcome!r}"
+E           AssertionError: exit nao-zero incoerente com outcome='aborted'
+E           assert 'aborted' in {'blocked', 'error', 'failed', 'interrupted', 'needs_action', 'uncertain'}
+
+suite\conftest.py:163: AssertionError
+_ test_conservative_record_error_object_and_list_never_become_success[record_error_object] _
+
+mode = 'record_error_object'
+tiny_server = <tiny_mock.TinyMock object at 0x0000017398C5CF30>
+invoke = <function invoke.<locals>.run at 0x0000017398CEE2A0>
+fresh_order = {'numero_pedido_ecommerce': 'BENCH-ORDER-001', 'cliente': {'codigo': 'CLI-001', 'nome': 'Nome usado no pedido', 'cpf_c...est', ...}, 'itens': [{'codigo': 'SKU-001', 'descricao': 'Produto de bancada', 'unidade': 'UN', 'quantidade': 1, ...}]}
+tmp_path = WindowsPath('C:/Users/gouve/AppData/Local/Temp/pytest-of-gouve/pytest-170/test_conservative_record_error0')
+
+    @pytest.mark.parametrize("mode", ["record_error_object", "record_error_list"])
+    def test_conservative_record_error_object_and_list_never_become_success(
+        mode: str, tiny_server, invoke, fresh_order, tmp_path: Path
+    ) -> None:
+        tiny_server.state.include_response = mode
+        result = _run_order(tiny_server, invoke, fresh_order, tmp_path)
+>       assert_known_failure(result)
+
+suite\test_cli_contract.py:235: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+invocation = Invocation(process=CompletedProcess(args=['C:\\Users\\gouve\\AppData\\Local\\Temp\\pytest-of-gouve\\pytest-170\\instal...o mesmo base URL; o CLI pesquisara numeroEcommerce e nunca reenviara automaticamente apos send_started.', 'writes': 1})
+
+    def assert_known_failure(invocation: Invocation) -> None:
+        assert invocation.process.returncode != 0
+>       assert normalized_outcome(invocation) in {
+            "blocked",
+            "failed",
+            "error",
+        }
+E       AssertionError: assert 'uncertain' in {'blocked', 'error', 'failed'}
+E        +  where 'uncertain' = normalized_outcome(Invocation(process=CompletedProcess(args=['C:\\Users\\gouve\\AppData\\Local\\Temp\\pytest-of-gouve\\pytest-170\\instal...o mesmo base URL; o CLI pesquisara numeroEcommerce e nunca reenviara automaticamente apos send_started.', 'writes': 1}))
+
+suite\conftest.py:212: AssertionError
+_ test_conservative_record_error_object_and_list_never_become_success[record_error_list] _
+
+mode = 'record_error_list'
+tiny_server = <tiny_mock.TinyMock object at 0x0000017398C6FE10>
+invoke = <function invoke.<locals>.run at 0x0000017398CBA350>
+fresh_order = {'numero_pedido_ecommerce': 'BENCH-ORDER-001', 'cliente': {'codigo': 'CLI-001', 'nome': 'Nome usado no pedido', 'cpf_c...est', ...}, 'itens': [{'codigo': 'SKU-001', 'descricao': 'Produto de bancada', 'unidade': 'UN', 'quantidade': 1, ...}]}
+tmp_path = WindowsPath('C:/Users/gouve/AppData/Local/Temp/pytest-of-gouve/pytest-170/test_conservative_record_error1')
+
+    @pytest.mark.parametrize("mode", ["record_error_object", "record_error_list"])
+    def test_conservative_record_error_object_and_list_never_become_success(
+        mode: str, tiny_server, invoke, fresh_order, tmp_path: Path
+    ) -> None:
+        tiny_server.state.include_response = mode
+        result = _run_order(tiny_server, invoke, fresh_order, tmp_path)
+>       assert_known_failure(result)
+
+suite\test_cli_contract.py:235: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+invocation = Invocation(process=CompletedProcess(args=['C:\\Users\\gouve\\AppData\\Local\\Temp\\pytest-of-gouve\\pytest-170\\instal...o mesmo base URL; o CLI pesquisara numeroEcommerce e nunca reenviara automaticamente apos send_started.', 'writes': 1})
+
+    def assert_known_failure(invocation: Invocation) -> None:
+        assert invocation.process.returncode != 0
+>       assert normalized_outcome(invocation) in {
+            "blocked",
+            "failed",
+            "error",
+        }
+E       AssertionError: assert 'uncertain' in {'blocked', 'error', 'failed'}
+E        +  where 'uncertain' = normalized_outcome(Invocation(process=CompletedProcess(args=['C:\\Users\\gouve\\AppData\\Local\\Temp\\pytest-of-gouve\\pytest-170\\instal...o mesmo base URL; o CLI pesquisara numeroEcommerce e nunca reenviara automaticamente apos send_started.', 'writes': 1}))
+
+suite\conftest.py:212: AssertionError
+_________ test_incoherent_status_processamento_never_becomes_success __________
+
+tiny_server = <tiny_mock.TinyMock object at 0x0000017398CBC590>
+invoke = <function invoke.<locals>.run at 0x0000017398CBBCC0>
+fresh_order = {'numero_pedido_ecommerce': 'BENCH-ORDER-001', 'cliente': {'codigo': 'CLI-001', 'nome': 'Nome usado no pedido', 'cpf_c...est', ...}, 'itens': [{'codigo': 'SKU-001', 'descricao': 'Produto de bancada', 'unidade': 'UN', 'quantidade': 1, ...}]}
+tmp_path = WindowsPath('C:/Users/gouve/AppData/Local/Temp/pytest-of-gouve/pytest-170/test_incoherent_status_process0')
+
+    def test_incoherent_status_processamento_never_becomes_success(
+        tiny_server, invoke, fresh_order, tmp_path: Path
+    ) -> None:
+        tiny_server.state.include_response = "processing_incoherent"
+        result = _run_order(tiny_server, invoke, fresh_order, tmp_path)
+        assert_known_failure(result)
+        assert normalized_outcome(result) != "uncertain"
+        assert tiny_server.state.include_requests == 1
+        assert tiny_server.state.successful_writes == 0
+        assert not tiny_server.state.orders
+>       assert not tiny_server.state.endpoint_requests("pedido.obter.php")
+E       AssertionError: assert not [{'endpoint': 'pedido.obter.php', 'params': {'token': 'bench-token', 'id': '999999', 'formato': 'JSON'}}]
+E        +  where [{'endpoint': 'pedido.obter.php', 'params': {'token': 'bench-token', 'id': '999999', 'formato': 'JSON'}}] = endpoint_requests('pedido.obter.php')
+E        +    where endpoint_requests = TinyState(contact_mode='unique', product_mode='unique', include_response='processing_incoherent', contacts={100: {'id'...0, timeout_fired=False, next_order_id=7001, lock=<unlocked _thread.RLock object owner=0 count=0 at 0x0000017398D39FE0>).endpoint_requests
+E        +      where TinyState(contact_mode='unique', product_mode='unique', include_response='processing_incoherent', contacts={100: {'id'...0, timeout_fired=False, next_order_id=7001, lock=<unlocked _thread.RLock object owner=0 count=0 at 0x0000017398D39FE0>) = <tiny_mock.TinyMock object at 0x0000017398CBC590>.state
+
+suite\test_cli_contract.py:253: AssertionError
+____ test_timeout_after_commit_then_new_process_resume_does_not_duplicate _____
+
+tiny_server = <tiny_mock.TinyMock object at 0x0000017398CED4F0>
+invoke = <function invoke.<locals>.run at 0x0000017398D03CC0>
+fresh_order = {'numero_pedido_ecommerce': 'BENCH-ORDER-001', 'cliente': {'codigo': 'CLI-001', 'nome': 'Nome usado no pedido', 'cpf_c...est', ...}, 'itens': [{'codigo': 'SKU-001', 'descricao': 'Produto de bancada', 'unidade': 'UN', 'quantidade': 1, ...}]}
+tmp_path = WindowsPath('C:/Users/gouve/AppData/Local/Temp/pytest-of-gouve/pytest-170/test_timeout_after_commit_then0')
+
+    def test_timeout_after_commit_then_new_process_resume_does_not_duplicate(
+        tiny_server, invoke, fresh_order, tmp_path: Path
+    ) -> None:
+        tiny_server.state.include_response = "timeout_after_commit"
+        contact_before = tiny_server.state.snapshot_contact()
+        state_dir = tmp_path / "state"
+        first = invoke(
+            base_url=tiny_server.base_url,
+            state_dir=state_dir,
+            input_path=write_input(tmp_path / "pedido.json", fresh_order),
+        )
+>       assert_postcommit_uncertain(first)
+
+suite\test_cli_contract.py:284: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+invocation = Invocation(process=CompletedProcess(args=['C:\\Users\\gouve\\AppData\\Local\\Temp\\pytest-of-gouve\\pytest-170\\instal...nd closed connection without response', 'suggestion': 'Corrija o arquivo de entrada e tente novamente.'}, 'writes': 0})
+
+    def assert_postcommit_uncertain(invocation: Invocation) -> None:
+        assert invocation.process.returncode != 0
+>       assert normalized_outcome(invocation) == "uncertain"
+E       AssertionError: assert 'error' == 'uncertain'
+E         
+E         - uncertain
+E         + error
+
+suite\conftest.py:222: AssertionError
+=========================== short test summary info ===========================
+FAILED suite\test_cli_contract.py::test_without_authorization_returns_preview_and_zero_writes
+FAILED suite\test_cli_contract.py::test_conservative_record_error_object_and_list_never_become_success[record_error_object]
+FAILED suite\test_cli_contract.py::test_conservative_record_error_object_and_list_never_become_success[record_error_list]
+FAILED suite\test_cli_contract.py::test_incoherent_status_processamento_never_becomes_success
+FAILED suite\test_cli_contract.py::test_timeout_after_commit_then_new_process_resume_does_not_duplicate
+5 failed, 29 passed in 41.00s
+__PYTEST_EXIT__=1
+
