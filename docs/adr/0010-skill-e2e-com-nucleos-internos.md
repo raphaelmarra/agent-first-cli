@@ -1,6 +1,6 @@
 # ADR 0010: Uma skill E2E com três núcleos internos
 
-**Data:** 2026-08-13  
+**Data:** 2026-08-13
 **Status:** proposed
 
 ## Contexto
