@@ -1,72 +1,314 @@
 ---
 name: modelar-api-agent-first
-description: Use quando precisar transformar documentação raw de uma API (spec, HTML, portal) em um modelo máquina-legível para agentes — inventário, grafo de dependências, metadados por campo/endpoint — ou quando o usuário disser "levanta essa API", "modela essa API", "executa o Núcleo 1"
+description: Use quando o usuário pedir para levantar ou modelar uma API, transformar documentação raw em ODG, executar o Núcleo 1 ou preparar o insumo do Núcleo 2 para uma tarefa de negócio.
 ---
 
-# Modelar API agent-first (Núcleo 1)
+# Modelar API agent-first — N1 v4.0-candidate
 
-## Overview
+Produza um `odg.yaml` suficiente para o Núcleo 2 ou prove, sem inventar, por que o handoff está bloqueado.
 
-Transformar documentação raw de API em um **modelo da API**: inventário reconciliado + grafo de dependências + metadados enriquecidos por campo/endpoint, tudo com proveniência. O modelo é o que permite a um agente *operar* a API como tarefa de negócio depois.
+Esta skill é autocontida. Não leia spec, histórico, bancada, modelo anterior ou arquivo local que não tenha sido fornecido como fonte da execução.
 
-**Referência normativa (ler antes de executar):** `metodologia/nucleo-1/etapa-0-inventario.md` e `metodologia/nucleo-1/etapa-1-grafo-dependencias.md` (v3.4+). A spec manda; esta skill é o roteiro operacional.
+## Contrato da execução
 
-## Regras inegociáveis
+Receba:
 
-- **Lacuna se registra, nunca se inventa.** A fonte não diz → `lacunas`, com o que falta. Suposição sem evidência reprova o trabalho inteiro.
-- **Toda afirmação tem proveniência:** `documented` (com citação localizável na fonte), `inferred` (com evidência, estável em ≥3 rodadas) ou `validated` (execução real).
-- **Fonte primária prevalece.** Spec oficial > catálogo comunitário > scraping > tráfego. Divergência entre fontes é dado (zombie/shadow), não ruído.
-- **Markdown de domínio é render.** Edita-se o YAML, re-renderiza.
+- uma tarefa de negócio;
+- uma URL ou corpus inicial de documentação;
+- autorizações adicionais explícitas, se houver.
 
-## Roteiro
+Quando receber somente uma URL oficial, use apenas superfícies do provedor alcançáveis pela URL ou localizáveis nos domínios oficiais. Busca restrita a esses domínios é permitida. Fonte comunitária, tráfego e runtime exigem autorização explícita.
 
-### 1. Inventário (Etapa 0)
+Não interrompa para pedir nova fonte, credencial ou autoridade. Esgote o escopo autorizado e, se faltar algo essencial, entregue `BLOCKED` com a autoridade e o experimento necessários.
 
-1. Checar superfície agent-first existente (MCP oficial, llms.txt, spec indexada) — não raspar o que já está servido. **`llms.txt` pode ser parcial:** conferir se os endpoints alvo estão no índice antes de confiar; alvo fora → descartar e registrar a cobertura.
-2. Probes nas fontes (spec baixável? **render `.md` oficial por página (`<url>.md`, convenção Mintlify)?** SSR ou shell SPA? login?) — **probe antes de assumir**; scraper cego falha em silêncio. Se `<url>.md` existe, ele é a base de extração e o HTML congelado vira fonte de auditoria.
-3. Reconciliar fontes em inventário único: todo endpoint com `id` estável, `method`, `path`, `domain`, `x-source`, `x-confidence`.
-4. Registrar lacunas de inventário (rate limits, webhooks, deprecações, exemplos).
+Entregue somente `odg.yaml`. Não gere render, relatório ou arquivo auxiliar salvo solicitação explícita.
 
-### 2. Grafo de dependências (Etapa 1, 4 passadas de custo crescente)
+## Regras invioláveis
 
-Cada passada só processa pares **não resolvidos** pelas anteriores:
+- Lacuna se registra; nunca se inventa.
+- Classifique cada claim como `documented`, `inferred` ou `validated`; não misture os estados.
+- Todo claim material aponta para fonte, locator e excerpt curto. Relações exigem evidência da relação.
+- `odg.operational_core` deve bastar ao N2 sem raw, render, relatório ou ledger.
+- Valor vazio não simula completude. Ausência material exige gap.
+- N1 descreve fatos e capacidades. Sequência, FSM, gates, scorer, retries e risco por chamada pertencem ao N2.
+- O executor emite uma alegação `READY | BLOCKED`; somente auditores externos emitem os vereditos do N1 e N2.
 
-1. **Estrutural:** `$ref` compartilhado (0.95) + match exato nome+tipo (0.85).
-2. **Naming:** sufixos `Id`/`_id`, path template ↔ campo, singular/plural (0.7).
-3. **Embeddings:** similaridade ≥0.7, top-3 por operação (0.6).
-4. **LLM na prosa:** notas de rodapé — única fonte de `writes` e acoplamentos (0.5). **Obrigatória para todo endpoint de escrita**, mesmo com arestas suficientes: side effects não aparecem em campos.
+## Método por etapa
 
-Arestas com `confidence < 1` → entrada automática em lacunas até validação dinâmica.
+| Etapa | Método aplicado | Validação da etapa |
+| --- | --- | --- |
+| Pesquisa | protocolo auditável, link chaining e saturação | todo candidato classificado; duas expansões finais sem mudança material |
+| Fecho | Consumer-Driven Contract | toda necessidade do N2 aponta para operação, resolver, recurso ou gap |
+| Modelagem | Operation Contract e Resolver Contract | cada chamada é montável e cada resolução tem bindings e outcomes completos |
+| Persistência | Canonical IR em YAML + proveniência por campo/relação | uma fonte única; refs íntegras; nenhum fato operativo só fora do core |
+| Garantia | autochecagem + auditoria independente posterior | executor não se autoaprova; `READY` ou `BLOCKED` é atacado externamente |
 
-### 3. Metadados enriquecidos (Etapa 1, v3.2)
+## Execução
 
-Por **campo**: `type`, `required`, `vocab` (enum fechado com valores | livre com formato), `slot` (informable | requestable | **data** — campo de payload de escrita sem papel de busca), `match_role` (blocking-key | match-evidence | none | **unknown** — sem evidência para classificar), `default_source` (de qual endpoint/campo o valor se infere em vez de perguntar).
+### 1. Pesquisar até saturar
 
-Por **endpoint**: `semantics` (when_to_use, when_not_to_use, side_effects), `risk` (read | write | destructive — binário; bandas finas são do N2, ADR 0007), `papel` (null | validacao | preview | match — endpoint nativo de validação/preview/match, só com evidência `documented`, ADR 0007), `idempotent` (true|false|unknown), `auth`, `errors` (status → condição → ação corretiva), `constraints` (IDL: Requires | OnlyOne | AllOrNone | ZeroOrOne | **AtLeastOne** (≥1 do grupo obrigatório) | relational), `examples` (reais da fonte, nunca placeholders — **endpoint de escrita exige a forma serializada concreta do request** (v3.4): JSON aninhado ou form-encoded exato; notação de path não substitui; fonte não mostra → lacuna).
+Mantenha duas coleções distintas:
 
-**Classificações de lacuna (v3.3):** `divergencia-intra-fonte` (vocab/tamanhos divergentes entre páginas da mesma fonte — registrar variantes ancoradas, nunca escolher uma) · `tabela-indocumentada` (endpoint da tabela de domínio sem schema de retorno — vocab vira lacuna desta classe; **antes de declarar, buscar o dado em TODAS as fontes congeladas** — vocab documentado em página irmã não é lacuna).
+- `source_queue`: documentos e superfícies a visitar — navegação, índices, specs/OpenAPI, `llms.txt`, sitemaps, páginas irmãs e links em tabelas, exemplos, erros e prosa;
+- `operation_candidates`: operações/capacidades descobertas, que formam o denominador de cobertura operacional.
 
-**Citação por âncora textual:** `evidence` = trecho literal curto da fonte entre aspas + localização (tabela/seção). Nunca "nota N" solto — fontes sem numeração quebram o esquema e o auditor não localiza.
-**Proveniência por tabela** é admitida quando o grupo inteiro tem a mesma fonte; exceções citam âncora própria.
-**Arestas externas** (endpoint fora do escopo modelado): permitidas com naming-heuristic (máx. 0.7), link de navegação da fonte como evidência de **existência** do nó (stub `external: true`), nunca de comportamento.
+Expanda a fila por quatro perguntas:
 
-### 4. QA obrigatório (v3.2)
+1. quais superfícies e versões oficiais ainda não foram classificadas?;
+2. de onde vêm entidades, referências, defaults e vocabulários da tarefa?;
+3. como funcionam erros, side effects, duplicata, unknown commit, idempotência e read-back?;
+4. que fonte oficial ainda poderia responder cada gap material?
 
-- **Checklist enforced:** endpoint de escrita sem `risk`/`semantics`/`errors`/`constraints`/**exemplo serializado de request** (preenchido **ou** lacuna) = falha de lint.
-- **Estabilidade (procedimento):** para cada afirmação de prosa — extraia com âncora; **sem olhar o que escreveu**, re-leia o trecho e re-escreva do zero; compare; repita uma 3ª vez. Estável nas 3 → `inferred`; oscilou → lacuna. **Executor solo:** faça com distância de contexto — extraia as afirmações de prosa de todos os endpoints primeiro, verifique depois re-lendo **só as âncoras na fonte congelada**, nunca seus modelos.
-- **Auditoria adversarial: quem dispara é o orquestrador, nunca você.** Registre no artefato "auditoria adversarial: pendente externa". Um segundo agente, sem seu raciocínio, vai exigir âncora localizável para cada afirmação.
-- **Amostragem:** ~10% dos endpoints (mín. 3) re-lidos contra a fonte.
-- **Escopo do artefato:** endpoint isolado → um `.md` único com estrutura ODG embutida. A regra "fonte única `odg.yaml` + render" vale só para o pipeline em escala.
+Toda fonte termina em `visited | excluded | access_gap`. Toda operação candidata entra no denominador operacional e termina em `modeled_deep | stub_external | excluded | access_gap`. Nenhuma operação descoberta pode desaparecer do denominador; `pending` não é estado final.
 
-## Erros comuns
+Registre buscas, visitas, versões, duplicatas e divergências. Pare apenas após duas expansões completas consecutivas sem novo candidato pertinente, operação/resolver, evidência que altere contrato/gap, divergência ou controle de risco.
 
-- **Responder o que a doc não diz** — a pergunta certa produz lacuna, não resposta criativa.
-- **Pular a prosa** — no piloto, as 3 descobertas mais importantes (escrita fantasma em cliente, criação implícita de marcador/intermediador, acoplamento id_ecommerce) estavam só nas notas de rodapé.
-- **Confiar em catálogo comunitário sem reconciliar** — apodrece; ground truth é a fonte primária ou o tráfego.
-- **Placeholder em exemplo** — exemplo inventado ensina errado; só vale exemplo real da fonte.
-- **Citar "nota N" solto** — fonte sem numeração quebra a referência; cite o trecho literal + localização.
-- **Disparar a própria auditoria** — quem executa não se audita; o orquestrador dispara o segundo agente.
+Só declare ausência com fontes e queries tentadas, resultado negativo e razão de cobertura. Bloqueio de acesso encerra apenas o ramo bloqueado.
 
-## Saída
+### 2. Derivar o fecho da tarefa
 
-`odg.yaml` (fonte única) + docs de domínio renderizados + lacunas registradas + métricas (% completude, arestas por passada, % pares na fila LLM).
+Identifique a capacidade pivot pelo objetivo. Para cada input ou referência necessária, descubra como coletar, resolver ou derivar o valor e repita para as novas dependências.
+
+Quando houver escrita, inclua no fecho:
+
+- resolução de entidades e referências realmente usadas;
+- fontes de defaults e vocabulários;
+- detecção de duplicata e reconciliação depois de resposta perdida;
+- read-back da escrita;
+- side effects, recursos escritos e escritas aninhadas candidatas a sub-pivot.
+
+Em tarefa somente de leitura, declare controles de escrita como `not_applicable`; não crie gaps artificiais.
+
+Encerre quando toda necessidade apontar para operação, resolver, recurso ou gap classificado. Não receba uma lista pré-selecionada como resposta e não resuma auxiliares como `key_inputs`/`key_outputs`.
+
+### 3. Modelar o core operacional
+
+Em `odg.operational_core`, registre obrigatoriamente:
+
+- `api`: identidade, versão, base URLs e autenticação;
+- `target_task`: objetivo, pivot, política de fecho, inputs e refs do fecho;
+- `operations`: contratos invocáveis de todas as operações do fecho;
+- `resolvers`: contratos de resolução completos;
+- `resources`: entidades afetadas que não são endpoints;
+- `edges`: relações `consumes`, `produces` e `writes` campo a campo;
+- `examples`: exemplos embutidos;
+- `gaps`: desconhecidos com impacto operacional;
+- `handoff_claim`: `READY | BLOCKED`, gaps bloqueantes e auditoria externa pendente.
+
+Cada operação deve declarar capacidade; método/path/base URL/auth/encoding/content type; envelopes e campos de request/response; paginação e outcomes; constraints; erros; when-to-use/not-to-use; side effects; risco `read|write|destructive`; papel nativo documentado; idempotência, duplicata, unknown commit e read-back; evidências e gaps.
+
+Cada campo necessário deve ter ID/path estável, tipo, requiredness, nullability, formato, vocabulário aberto/fechado, default documentado, `slot`, `match_role` e refs de constraints, bindings, evidências e gaps.
+
+Use `slot: informable` para valor fornecido que restringe uma busca, `requestable` para valor recuperável da API e `data` para dado de payload sem papel de busca. Use `match_role: blocking-key` para chave exata que bloqueia/estreita candidatos, `match-evidence` para evidência de comparação, `none` quando não participa do match e `unknown` com gap quando não for determinável.
+
+Cada resolver deve declarar objetivo, operação usada, query bindings, blocking keys, exatidão/unicidade conhecida, match evidence, sinais de ambiguidade, outcomes `success|empty|error` e bindings do campo produzido ao consumidor.
+
+`native_role: match` só vale quando a API documenta match nativo. Usar uma busca como geradora de candidatos pertence ao resolver.
+
+Cada aresta aponta para operações/recursos e campos existentes nos dois lados e declara propósito, evidência da relação, confidence e validação. Use um recurso como destino de `writes` quando o efeito não for outro endpoint.
+
+Use `confidence: high` quando a relação estiver explícita na fonte ou validada em runtime; `medium` quando for inferência reproduzível apoiada por schemas/campos compatíveis; `low` quando for apenas plausível. Relação material `medium|low` exige gap; se o N2 depender dela, o gap é bloqueante. `validated: true` exige evidência `validated` e trace autorizado.
+
+Oriente toda aresta da origem do dado/efeito para seu destino. Em `consumes`, `from` fornece dado já existente que `to` consome. Em `produces`, executar `from` produz o dado que habilita `to`. Em `writes`, `from` é a operação que muta e `to` é o recurso/campo afetado; nunca use endpoint como substituto do recurso.
+
+Em `consumes|produces`, ambos os `field_ref` são obrigatórios. Em `writes`, use `field_ref: null` na origem para representar a operação inteira e no destino para representar o recurso inteiro.
+
+Separe em cada erro o sinal, a condição e a ação corretiva. Condição e ação têm evidências independentes; sem fonte da ação, registre-a como `unknown`.
+
+Para escrita, embuta valor estruturado, envelope, serialização no wire e content type sustentados pela fonte. Rotule a transformação como `literal`, `normalized`, `translated` ou `composed`; composição nunca é `documented`.
+
+### 4. Registrar a prova
+
+Em `odg.assurance`, registre obrigatoriamente:
+
+- escopo, fontes autorizadas e restrições;
+- candidatos reconciliados e seus estados finais;
+- ledger de pesquisa;
+- regra e duas passadas finais de saturação;
+- mapa de evidências;
+- divergências;
+- pesquisa negativa por gap;
+- cobertura reproduzível: descobertos, classificados, pendentes e estado final.
+
+Todo gap do core deve declarar sujeito, pergunta, impacto, `blocking_for`, comportamento seguro e ref da prova. A prova do gap inclui buscas, resultado negativo, autoridade adicional necessária, experimento exato e critério que o converteria.
+
+Um gap é obrigatoriamente bloqueante para a tarefa quando força o N2 a reler raw, inventar um fato ou executar escrita sem controle seguro. Isso inclui ausência material de autenticação, serialização, requiredness, binding, outcome, duplicata/unknown commit ou read-back aplicável. Dúvida sobre o impacto bloqueia; não maquie `READY`.
+
+Se o acesso impedir até identificar o pivot, use `pivot_ref: null`, registre o gap bloqueante e entregue `BLOCKED`. Nunca invente uma operação para preencher o contrato.
+
+## Contrato estrutural embutido
+
+Esta forma é parte da skill; não depende de schema ou exemplo externo. Substitua os marcadores e não deixe lista vazia quando houver conteúdo material.
+
+Todo `id` é globalmente único, minúsculo e qualificado por ponto. Use estes prefixos: `api.`, `base.`, `auth.`, `task.`, `slot.`, `op.`, `field.`, `resolver.`, `resource.`, `edge.`, `binding.`, `constraint.`, `error.`, `effect.`, `outcome.`, `signal.`, `example.`, `gap.`, `evidence.`, `source.`, `candidate.`, `search.`, `divergence.` e `gap-evidence.`. Toda chave terminada em `_ref` contém o ID exato do alvo; `_refs` contém apenas esses IDs. Nunca use nome curto, YAML path ou texto livre como ref. IDs de campo incluem o dono e o lado `request|response|resource`.
+
+```yaml
+odg:
+  contract_version: n1-odg/4.0-candidate
+  operational_core:
+    api:
+      id: <id>
+      version: {value: <version-or-unknown>, evidence_refs: [], gap_ref: <ref-or-null>}
+      base_urls:
+        - {id: <base-url-id>, url: <url>, evidence_refs: [<evidence-ref>]}
+      auth_schemes:
+        - id: <auth-id>
+          type: <type>
+          fields:
+            - {id: <auth-field-id>, name: <name>, placement: <header-or-query-or-body-or-cookie>, required: <bool>, evidence_refs: [<evidence-ref>], gap_ref: <ref-or-null>}
+          evidence_refs: [<evidence-ref>]
+          gap_ref: <ref-or-null>
+    target_task:
+      id: <task-id>
+      objective: <objective>
+      pivot_ref: <operation-ref-or-null-when-BLOCKED>
+      closure_policy: <policy>
+      input_slots:
+        - {id: <slot-id>, type: <type>, required: <bool>, cardinality: <one-or-many>, description: <text>}
+      operation_refs: []
+      resolver_refs: []
+      resource_refs: []
+      blocking_gap_refs: []
+    operations:
+      - id: <operation-id>
+        capability: {action: <action>, resource: <resource>, evidence_refs: [<evidence-ref>]}
+        invocation: {method: <method>, path: <path>, base_url_ref: <ref>, auth_ref: <ref>, encoding: <encoding>, content_type: <type>, evidence_refs: [<evidence-ref>], gap_refs: []}
+        request:
+          envelope: {shape: <shape-or-null>, evidence_refs: [], gap_ref: <ref-or-null>}
+          fields:
+            - {id: <field-id>, path: <path>, type: <type>, required: <true-or-false-or-conditional-or-unknown>, nullable: <true-or-false-or-unknown>, format: <format-or-null>, vocab: {mode: <open-or-closed-or-unknown>, values: []}, documented_default: <value-or-null-or-unknown>, slot: <informable-or-requestable-or-data>, match_role: <blocking-key-or-match-evidence-or-none-or-unknown>, constraint_refs: [], default_binding_refs: [], evidence_refs: [], gap_ref: <ref-or-null>}
+        response:
+          success_envelope: {shape: <shape>, evidence_refs: [], gap_ref: <ref-or-null>}
+          error_envelope: {shape: <shape>, evidence_refs: [], gap_ref: <ref-or-null>}
+          parser_layers: [<layer>]
+          pagination: {mode: <none-or-kind>, request_field_refs: [], response_field_refs: [], evidence_refs: [], gap_ref: <ref-or-null>}
+          outcomes:
+            - id: <outcome-id>
+              kind: <success-or-empty-or-error>
+              signals:
+                - {kind: <http-status-or-body-code-or-message-pattern-or-empty-collection>, path: <path-or-null>, value: <value>, evidence_refs: [<evidence-ref>]}
+              field_refs: []
+              evidence_refs: []
+              gap_ref: <ref-or-null>
+          fields:
+            - {id: <field-id>, path: <path>, type: <type>, required: <true-or-false-or-conditional-or-unknown>, nullable: <true-or-false-or-unknown>, format: <format-or-null>, vocab: {mode: <open-or-closed-or-unknown>, values: []}, documented_default: <value-or-null-or-unknown>, slot: <informable-or-requestable-or-data>, match_role: <blocking-key-or-match-evidence-or-none-or-unknown>, constraint_refs: [], default_binding_refs: [], evidence_refs: [], gap_ref: <ref-or-null>}
+        semantics:
+          when_to_use: {value: <text>, evidence_refs: [<evidence-ref>], gap_ref: <ref-or-null>}
+          when_not_to_use: {value: <text-or-unknown>, evidence_refs: [], gap_ref: <ref-or-null>}
+          side_effects:
+            - {id: <effect-id>, resource_ref: <resource-ref>, effect: <effect>, evidence_refs: [<evidence-ref>], gap_ref: <ref-or-null>}
+        api_risk: {value: <read-or-write-or-destructive>, evidence_refs: [<evidence-ref>]}
+        native_role: {value: <null-or-validation-or-preview-or-match>, evidence_refs: [], gap_ref: <ref-or-null>}
+        idempotency:
+          value: <true-or-false-or-unknown-or-not_applicable>
+          epistemic_status: <documented-or-inferred-or-validated-or-unknown>
+          scope: <scope-or-null>
+          key_field_ref: <ref-or-null>
+          duplicate_signal_ref: <error-ref-or-null>
+          unknown_commit: {reconciliation_operation_ref: <ref-or-null>, query_binding_refs: [], safe_behavior: <behavior-or-not_applicable>}
+          read_back_ref: <operation-ref-or-null>
+          evidence_refs: []
+          gap_ref: <ref-or-null>
+        constraints:
+          - id: <constraint-id>
+            type: <requires-or-only_one-or-all_or_none-or-zero_or_one-or-at_least_one>
+            field_refs: [<field-ref>]
+            predicate: null
+            evidence_refs: [<evidence-ref>]
+            gap_ref: <ref-or-null>
+          - id: <relational-constraint-id>
+            type: relational
+            field_refs: [<field-ref>]
+            predicate: {left_field_ref: <field-ref>, operator: <eq-or-ne-or-gt-or-gte-or-lt-or-lte-or-in-or-not_in-or-matches>, right_field_ref: <ref-or-null>, literal: <value-or-null>}
+            evidence_refs: [<evidence-ref>]
+            gap_ref: <ref-or-null>
+        errors:
+          - id: <error-id>
+            signal: {http_status: <value-or-null>, api_code: <value-or-null>, message_pattern: <value-or-null>, location: <global-or-item>, evidence_refs: [<evidence-ref>]}
+            condition: {value: <condition>, evidence_refs: [<evidence-ref>], gap_ref: <ref-or-null>}
+            corrective_action: {status: <documented-or-unknown>, value: <action-or-null>, evidence_refs: [], gap_ref: <ref-or-null>}
+        example_refs: []
+        evidence_refs: []
+        gap_refs: []
+    resolvers:
+      - id: <resolver-id>
+        goal: <goal>
+        operation_ref: <operation-ref>
+        query_bindings:
+          - {id: <binding-id>, from: <source-ref>, to: <request-field-ref>, transform: <transform>, condition: <condition>, required: <bool>, evidence_ref: <evidence-ref>, gap_ref: <ref-or-null>}
+        blocking_keys:
+          - {field_ref: <field-ref>, exactness: <exact-or-partial-or-unknown>, uniqueness_value: <true-or-false-or-unknown>, uniqueness_epistemic_status: <documented-or-inferred-or-validated-or-unknown>, evidence_refs: [], gap_ref: <ref-or-null>}
+        match_evidence:
+          - {field_ref: <field-ref>, semantics: <meaning>, evidence_refs: [<evidence-ref>]}
+        ambiguity:
+          signals_available:
+            - {id: <signal-id>, kind: <candidate-count-or-score-gap-or-exact-key-collision-or-field-disagreement>, source_field_refs: [], evidence_refs: [], gap_ref: <ref-or-null>}
+          behavior: <behavior-or-unknown>
+          evidence_refs: []
+          gap_ref: <ref-or-null>
+        outcomes:
+          success: {condition: <condition>, produced_field_refs: []}
+          empty: {condition: <condition>, produced_field_refs: []}
+          error: {condition: <condition>, produced_field_refs: []}
+        produced_bindings:
+          - {id: <binding-id>, from: <response-field-ref>, to: <consumer-field-ref>, transform: <transform>, condition: <condition>, evidence_ref: <evidence-ref>, gap_ref: <ref-or-null>}
+        evidence_refs: []
+        gap_refs: []
+    resources:
+      - id: <resource-id>
+        type: <type>
+        fields:
+          - {id: <field-id>, path: <path>, type: <type>, evidence_refs: [<evidence-ref>]}
+        evidence_refs: [<evidence-ref>]
+    edges:
+      - {id: <edge-id>, type: <consumes-or-produces-or-writes>, from: {owner_ref: <operation-or-resource-ref>, field_ref: <field-ref-or-null-for-whole-write>}, to: {owner_ref: <operation-or-resource-ref>, field_ref: <field-ref-or-null-for-whole-resource-write>}, purpose: <resolver-or-default-or-readback-or-dedupe-or-side-effect>, epistemic_status: <documented-or-inferred-or-validated>, evidence_ref: <evidence-ref>, confidence: <high-or-medium-or-low>, validated: <bool>, gap_ref: <ref-or-null>}
+    examples:
+      - {id: <example-id>, operation_ref: <operation-ref>, kind: <request-or-response>, structured_value: <value>, serialized_wire: <wire-or-null>, content_type: <type>, transformation: <literal-or-normalized-or-translated-or-composed>, epistemic_status: <status>, evidence_ref: <evidence-ref>, gap_ref: <ref-or-null>}
+    gaps:
+      - {id: <gap-id>, subject_ref: <ref>, question: <unknown>, impact: <impact>, blocking_for: [], safe_behavior: <behavior>, assurance_ref: <gap-evidence-ref>}
+    handoff_claim: {result: <READY-or-BLOCKED>, blocking_gap_refs: [], external_audit: pending}
+  assurance:
+    scope: {seed_refs: [<source-ref>], allowed_sources: [], access_date: <date>, restrictions: <text>}
+    sources:
+      - {id: <source-id>, kind: <url-or-corpus>, authority: <authority>, ref: <url-or-corpus-ref>, version: <version-or-unknown>, accessed_at: <date>, state: <visited-or-excluded-or-access_gap>, reason: <reason>}
+    operation_candidates:
+      - {id: <candidate-id>, operation_ref: <operation-ref-or-null>, discovered_from: <source-ref>, state: <modeled_deep-or-stub_external-or-excluded-or-access_gap>, reason: <reason>, evidence_refs: []}
+    search_ledger:
+      - {id: <search-id>, question: <question>, source_refs: [], result: <result>, generated_candidate_refs: [], material_changes: []}
+    saturation:
+      rule: two-complete-expansions-without-material-change
+      final_passes:
+        - {sequence: 1, search_refs: [], material_changes: []}
+        - {sequence: 2, search_refs: [], material_changes: []}
+      result: <saturated-or-saturated_with_access_gaps>
+    evidence:
+      - {id: <evidence-id>, source_ref: <source-ref>, locator: <locator>, excerpt: <short-literal-excerpt>, epistemic_status: <documented-or-inferred-or-validated>, transformation: <literal-or-normalized-or-translated-or-composed>, support_refs: []}
+    divergences:
+      - {id: <divergence-id>, subject_ref: <ref>, variants: [], impact: <impact>, evidence_refs: []}
+    gap_evidence:
+      - {id: <gap-evidence-id>, gap_ref: <gap-ref>, searched_source_refs: [], queries: [], negative_result: <result>, saturation_basis: <basis>, missing_authority: <authority-or-null>, unlock_experiment: <experiment>, pass_evidence: <criterion>}
+    coverage: {operation_candidates_discovered: 0, classified: 0, pending: 0, modeled_deep: 0, stub_external: 0, excluded: 0, access_gap: 0}
+```
+
+Uma evidência contém `id`, `source_ref`, `locator`, `excerpt`, `epistemic_status` e `transformation`; `support_refs` aponta somente para IDs de outras evidências que sustentam uma inferência. Um binding contém origem, destino, transformação, condição e `evidence_ref`. Um gap contém pergunta, impacto, `blocking_for`, comportamento seguro e ref da sua prova.
+
+Refs de default apontam para IDs de `produced_bindings`. A cobertura deve satisfazer `classified = modeled_deep + stub_external + excluded + access_gap`, `pending = 0` e `operation_candidates_discovered = classified`.
+
+Em constraint `requires`, o primeiro `field_ref` exige os demais. `only_one`, `all_or_none`, `zero_or_one` e `at_least_one` operam sobre todo o conjunto e usam `predicate: null`. Somente `relational` usa o segundo shape e exatamente um entre `right_field_ref` e `literal` deve ser preenchido.
+
+## Gate de entrega
+
+Antes de entregar, confirme:
+
+- não há candidato pendente e a saturação está provada;
+- toda necessidade da tarefa está fechada ou classificada como gap;
+- toda operação do fecho é invocável e todo resolver possui bindings, ambiguidade e três outcomes;
+- todas as refs de campo, constraint, binding, default, edge, evidence e gap resolvem;
+- nenhum claim inferido ou composto está marcado como documentado;
+- quando houver escrita, ela tem exemplo fiel, side effects, duplicata, unknown commit e read-back, ou gaps explícitos;
+- o core continua suficiente quando assurance, raw, renders e relatórios são ocultados;
+- nenhum requisito foi satisfeito apenas por valor vazio ou `unknown` sem `gap_ref` e impacto.
+
+Use `READY` somente se todos os gates passarem e não houver gap bloqueante. Caso falte fato, acesso ou autoridade essencial, use `BLOCKED` e indique o experimento que pode desbloquear.
+
+Nunca emita `CONFORMIDADE_N1=PASS` ou `PRONTIDAO_N2=PASS`; esses vereditos pertencem à bancada independente.
