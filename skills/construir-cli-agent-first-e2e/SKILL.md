@@ -1,514 +1,294 @@
 ---
 name: construir-cli-agent-first-e2e
-description: Use quando for preciso transformar uma tarefa de negócio e a documentação de uma API em um CLI agent-first funcional, seguro e testado, cobrindo descoberta, modelagem, workflow, implementação e validação numa única execução.
+description: Use quando for preciso transformar um objetivo de negócio e documentação oficial de API em um CLI agent-first específico, seguro e testado de ponta a ponta, sem contrato de workflow em runtime.
 ---
 
-# Construir CLI agent-first E2E — candidata v0.2
+# Construir CLI agent-first E2E — v0.3
 
-Receba uma tarefa e documentação de API. Entregue o código executável, seus contratos internos e testes. Execute o trabalho em passes internos; não exponha N1, N2 e N3 como handoffs separados.
+Receber um objetivo de negócio, documentação oficial de API e um diretório de saída. Entregar um CLI específico para a tarefa, com modelo factual auditável, testes, rastreabilidade e evidência de execução.
 
-Esta skill é autocontida. Não leia specs, skills separadas, históricos, bancadas ou modelos locais que não tenham sido fornecidos como entrada. Use fontes oficiais alcançáveis a partir do corpus inicial ou localizáveis nos domínios oficiais. Fonte comunitária, credencial e chamada à API real exigem autorização explícita.
+Executar um fluxo contínuo: descobrir fatos da API, fazer o lowering cognitivo da tarefa e escrever testes antes do código. Persistir fatos e provas finais; não persistir o lowering como contrato, handoff, plano ou DSL.
 
-## Entrada e saída
+Esta skill é autocontida. Não ler specs, skills, históricos, bancadas ou modelos locais não fornecidos como entrada. Pesquisar somente fontes oficiais alcançáveis pelo corpus ou localizáveis nos domínios oficiais. Exigir autorização explícita para fontes comunitárias, credenciais ou chamada à API real.
 
-Receba:
+## Entrada e limites
+
+Receber:
 
 - objetivo de negócio;
 - URL ou corpus inicial da API;
 - diretório de saída;
-- credenciais ou restrições adicionais, quando fornecidas.
+- credenciais e restrições adicionais, quando fornecidas.
 
-Não pare por falta de credencial. Construa e teste contra mock fiel; marque a validação real como pendente. Pare uma escrita em runtime quando faltar fato necessário para executá-la com segurança, mas ainda entregue o pacote funcional com erro estruturado.
+Não parar por falta de credencial. Construir e testar contra mock fiel e marcar execução real como pendente.
 
-Entregue somente:
+Lacuna se registra, não se inventa. Inferência só orienta pesquisa ou teste; inferência material não autoriza escrita, default, neutralização, retry ou status live pronto.
+
+Quando faltar fato material para uma escrita segura, entregar pacote executável com bloqueio estruturado antes do primeiro write.
+
+## Arquitetura inviolável
+
+- Fazer N1 produzir apenas fatos neutros da API, evidências, proveniência, lacunas e saturação.
+- Fazer N2 existir somente como processo cognitivo interno. Não criar arquivo, schema, contrato de tarefa, handoff, plano de design serializado ou workflow DSL para representá-lo.
+- Fazer N3 escrever fixtures e testes de aceite antes da implementação e então produzir um CLI específico para a tarefa.
+- Não exigir engine universal nem interpretação do modelo factual em runtime. Compilar decisões no código específico é válido.
+- Permitir literais específicos da API ou do domínio somente no módulo específico gerado, quando marcados no código, rastreados a fato oficial e cobertos por teste.
+- Manter transporte, envelope, journal e confirmação compartilháveis livres de nomes de endpoint, campos, enums, recursos e regras da tarefa.
+- Voltar à descoberta quando o lowering ou a implementação revelar fato ausente.
+- Tratar omissão como comportamento. Neutralizar explicitamente default ou side effect fora do objetivo; bloquear antes do write quando a neutralização segura não estiver documentada.
+- Persistir intenção antes de escrever. Tratar perda de resposta após envio como commit desconhecido; nunca repetir a escrita às cegas.
+- Validar estado final e efeitos proibidos. Resposta HTTP de sucesso não prova a pós-condição da tarefa.
+
+## Entrega
+
+Entregar somente:
 
 ```text
 <destino>/
-  contracts/
-    agent-first.yaml
-    agent-first.schema.json
+  INPUT.yaml
+  model/
+    api-model.yaml
+    provenance.yaml
+  schemas/
+    api-model.schema.json
+    provenance.schema.json
+    traceability.schema.json
     envelope.schema.json
   cli/
   tests/
   fixtures/
   pyproject.toml
+  traceability.yaml
+  MANIFEST.sha256
   EXECUCAO.md
 ```
 
-`EXECUCAO.md` deve ser curto: comando de instalação, comando de uso, testes executados, status live, status build, gaps, hash do pacote e validação independente.
+Não entregar artefato de N2, contrato de tarefa ou workflow DSL. `INPUT.yaml`, rastreabilidade final, testes e dados de uma execução não são N2 quando não codificarem sequência, branches, guards ou decisões para dirigir o CLI.
 
-Status live avalia se a operação real pode ser executada. Status build avalia a qualidade do pacote. Um pacote pode ser `BUILD_CANDIDATE` e permanecer `BLOCKED_LIVE`.
+Copiar para `INPUT.yaml` o objetivo e as restrições recebidos sem reinterpretá-los, as fontes iniciais e seus hashes. Numerar cada cláusula do objetivo para permitir rastreio.
 
-## Regras invioláveis
+Registrar em `EXECUCAO.md`: instalação, comando de uso, testes executados, resultado de mutation e E2E, status live, status build, gaps e validação real.
 
-- Registrar lacuna; nunca inventar fato da API.
-- Tratar fato material sustentado somente por inferência como gap bloqueante. Inferência orienta pesquisa e teste; nunca autoriza escrita, default, neutralização, retry ou `READY_LIVE`.
-- Modelar somente o fecho necessário à tarefa, não a API inteira.
-- Manter fatos da API e política da tarefa em `agent-first.yaml`; não escondê-los no código.
-- Interpretar o contrato em runtime. Endpoint, campo, default, efeito, erro e binding específicos da API não podem ser regra hardcoded na engine.
-- Não acessar o input de negócio por chaves literais específicas. Requiredness, paths, tipos e constraints devem ser percorridos a partir do contrato.
-- Fazer o workflow retornar ao passe anterior quando descobrir uma ausência. Nunca contornar o contrato para fazer o código funcionar.
-- Tratar omissão de campo como comportamento, não como ausência de comportamento.
-- Neutralizar por valor explícito todo default que cause efeito fora do objetivo. Se não houver neutralização documentada, bloquear antes da escrita.
-- Persistir intenção antes de escrever. Timeout após envio produz estado `incerto`, nunca retry cego.
-- Validar estado final e efeitos proibidos; resposta `200` ou `OK` não prova sucesso da tarefa.
-- Autoteste não certifica a entrega. O executor declara no máximo `BUILD_CANDIDATE`; somente um verificador independente sobre o hash congelado pode declarar `BUILD_READY`.
+Usar estes estados:
 
-## Stack metodológico obrigatório
+- live: `READY_LIVE` ou `BLOCKED_LIVE`;
+- build: `BUILD_CANDIDATE` ou `BUILD_BLOCKED`;
+- verificação independente: `pending`, `passed` ou `failed`.
 
-| Passe | Método | Uso nesta skill | Aceite do passe |
-| --- | --- | --- | --- |
-| 1. Descobrir | pesquisa auditável + Consumer-Driven Contract + vertical slice | saturar somente o fecho que o comando precisa | toda necessidade aponta para fato com evidência ou gap bloqueante |
-| 2. Modelar | IOPE + Operation Contract + Resolver Contract + proveniência | tornar chamadas, resoluções, defaults e efeitos explícitos | contrato parseia; refs resolvem; cobertura documental é igualdade de conjuntos |
-| 3. Projetar | FSM + Design by Contract + pivot transacional | compilar fatos em passos, guardas, HITL e recuperação | nenhuma decisão executável depende de prosa ou do raw |
-| 4. Especificar | Specification by Example + avaliação por estado final | escrever fixtures, oráculos e testes antes do código | testes falham sem implementação e incluem controles negativos |
-| 5. Construir | contratos como dados + vertical slice | implementar engine e comando completo | engine interpreta o contrato e comando roda contra mock |
-| 6. Verificar | Translation Validation + fault injection + mutation testing | atacar tradução, efeitos e recuperação | suíte passa e mutações intencionais são detectadas |
+O executor declara no máximo `BUILD_CANDIDATE` e sempre registra `independent_verification: pending`. Se qualquer gate próprio falhar, declarar `BUILD_BLOCKED`; nunca mascarar falha com média, tamanho menor ou sucesso parcial.
 
-Não acrescentar metodologia sem declarar o risco único que ela cobre. Não produzir artefato que nenhuma etapa consome.
+## Passe 1 — descobrir até saturar
 
-## Passe 1 — descobrir o fecho
+Partir do objetivo para delimitar o fecho factual da tarefa. Identificar a escrita candidata e as operações de consulta, identidade e observação relacionadas, sem gravar seus papéis como workflow no modelo.
 
-Partir do objetivo e identificar a escrita pivot. Repetir para cada valor necessário até que ele seja:
+Para cada operação do fecho, inspecionar página, schema, exemplo, nota, rodapé e link oficial relacionado. Extrair:
 
-- fornecido pela tarefa;
-- produzido por leitura ou resolver;
-- derivado por regra documentada;
-- ou representado por gap.
+- base URL, autenticação, método, path, encoding e content type;
+- campos usados, requiredness, nulabilidade, tipos, constraints, enums e semântica de omissão;
+- envelopes, paginação completa, sucesso, vazio e todos os sinais de erro documentados;
+- retornos alternativos em objeto, lista, item por item ou status de processamento;
+- defaults, side effects e recursos relacionados que possam mudar;
+- busca, identidade, unicidade, ambiguidade e normalização documentadas;
+- idempotência, duplicata, timeout, commit desconhecido, read-back e reconciliação;
+- observações capazes de provar efeitos pretendidos e proibidos.
 
-Para cada operação do fecho, examinar a página, schemas, exemplos, notas, rodapés e links oficiais relacionados. Extrair:
-
-- método, path, base URL, autenticação, encoding e content type;
-- campos usados, requiredness, constraints, enums e comportamento quando omitidos;
-- envelopes, paginação, outcomes e todos os sinais de erro documentados;
-- defaults, side effects e recursos relacionados que podem ser escritos;
-- idempotência, duplicata, unknown commit e read-back;
-- exemplo real ou composição explicitamente marcada como inferida.
-
-Antes das passadas finais, formar a fronteira de páginas, schemas, exemplos, notas e links oficiais encontrados que possam alterar campos, omissões, defaults, erros ou recursos relacionados. Inspecionar cada ref ou excluí-la com motivo verificável.
-
-Executar duas expansões finais sobre essa fronteira completa, as operações e os gaps. Parar somente quando ambas produzirem zero mudança material. Registrar refs da fronteira e das duas passadas; duas queries isoladas não contam.
+Formar a fronteira de toda referência oficial encontrada que possa alterar esses fatos. Inspecionar cada referência ou excluí-la com justificativa verificável. Encerrar somente após duas passadas finais sem mudança material.
 
 ### Gate de descoberta
 
-Reprovar o passe quando:
-
-- uma necessidade não tiver fato nem gap;
-- um `unknown` material não tiver `gap_ref`;
-- uma operação usada estiver rasa ou depender de raw;
-- um status, default ou efeito documentado não estiver representado;
-- paginação declarada não tiver campos completos nem gap;
-- `discovered_relevant_refs != inspected_refs ∪ justified_excluded_refs`;
-- as duas passadas não cobrirem exatamente o conjunto pertinente.
-
-## Passe 2 — modelar o contrato único
-
-Criar `contracts/agent-first.yaml` em YAML block style. Citar IDs, refs, URLs, paths, locators, excerpts e descrições. Texto livre pode explicar, nunca dirigir execução. Usar `true`, `false` e `null` sem aspas. Não usar mapas ou listas inline.
-
-Usar este shape mínimo; substituir todos os marcadores. Listas vazias só são válidas quando não houver item real:
-
-```yaml
-contract_version: "agent-first-e2e/0.2-candidate"
-task:
-  id: "<task-id>"
-  objective: "<objective>"
-  command: "<business-command>"
-  status: "<READY_LIVE-or-BLOCKED_LIVE>"
-  pivot_ref: "<operation-ref>"
-  operation_refs: []
-  resolver_refs: []
-  blocking_gap_refs: []
-  inputs:
-    - id: "<input-id>"
-      type: "<type>"
-      required: "<true-or-false-or-unknown>"
-      consumer_field_refs: []
-      evidence_refs: []
-      gap_ref: null
-sources:
-  - id: "<source-id>"
-    url: "<official-url>"
-    version: "<version-or-unknown>"
-    accessed_at: "<date>"
-evidence:
-  - id: "<evidence-id>"
-    source_ref: "<source-ref>"
-    locator: "<locator>"
-    excerpt: "<short-excerpt>"
-    status: "<documented-or-inferred-or-validated>"
-runtime_types:
-  bindings:
-    - id: "<binding-id>"
-      from_ref: "<source-ref-or-null>"
-      literal: null
-      destination:
-        location: "<request-or-slot-or-state-or-output>"
-        path: "<destination-path>"
-      transform:
-        kind: "<identity-or-string-or-integer-or-decimal-or-date-or-list-or-object-or-serialize_json-or-url_encode>"
-        args:
-          - name: "<arg-name>"
-            value: "<arg-value>"
-      evidence_refs: []
-  signals:
-    - id: "<signal-id>"
-      channel: "<http_status-or-response_body-or-transport-or-journal>"
-      path: "<path-or-null>"
-      operator: "<equals-or-not_equals-or-exists-or-absent-or-matches-or-in-or-gt-or-gte-or-lt-or-lte>"
-      expected: "<value-or-null>"
-      evidence_refs: []
-      gap_ref: null
-  predicates:
-    - id: "<predicate-id>"
-      left_ref: "<ref-or-null>"
-      operator: "<always-or-equals-or-not_equals-or-exists-or-absent-or-matches-or-in-or-gt-or-gte-or-lt-or-lte>"
-      right_ref: "<ref-or-null>"
-      right_literal: null
-  actions:
-    - id: "<action-id>"
-      kind: "<continue-or-block-or-ask-or-retry_read-or-reconcile-or-emit_error-or-transition>"
-      target_ref: "<ref-or-null>"
-      parameters:
-        - name: "<parameter-name>"
-          value: "<parameter-value>"
-api_model:
-  base_url: "<base-url>"
-  auth:
-    type: "<type>"
-    placement: "<placement>"
-    name: "<name>"
-    evidence_refs: []
-    gap_ref: null
-  resources:
-    - id: "<resource-id>"
-      identity_field_refs: []
-  constraints:
-    - id: "<constraint-id>"
-      field_refs: []
-      predicate_ref: "<predicate-ref>"
-      evidence_refs: []
-      gap_ref: null
-  operations:
-    - id: "<operation-id>"
-      capability: "<capability>"
-      invocation:
-        method: "<method>"
-        path: "<path>"
-        encoding: "<encoding>"
-        content_type: "<content-type>"
-        evidence_refs: []
-        gap_ref: null
-      request:
-        fields:
-          - id: "<field-id>"
-            path: "<field-path>"
-            type: "<type>"
-            required: "<true-or-false-or-conditional-or-unknown>"
-            nullable: "<true-or-false-or-unknown>"
-            format: "<format-or-none>"
-            vocabulary:
-              status: "<open-or-closed-or-unknown-or-not_applicable>"
-              values: []
-            constraint_refs: []
-            default:
-              status: "<documented-or-unknown-or-not_applicable>"
-              value: null
-              omission_effect_refs: []
-              evidence_refs: []
-              gap_ref: null
-            evidence_refs: []
-            gap_ref: null
-      response:
-        success_signal_refs: []
-        empty_signal_refs: []
-        error_contracts:
-          - id: "<error-id>"
-            signal_ref: "<signal-ref>"
-            condition_predicate_ref: "<predicate-ref-or-null>"
-            action_ref: "<action-ref>"
-            evidence_refs: []
-            gap_ref: null
-        pagination:
-          mode: "<none-or-kind>"
-          request_binding_refs: []
-          response_field_refs: []
-          has_next_predicate_ref: "<predicate-ref-or-null>"
-          evidence_refs: []
-          gap_ref: null
-        fields:
-          - id: "<response-field-id>"
-            path: "<field-path>"
-            type: "<type>"
-            required: "<true-or-false-or-conditional-or-unknown>"
-            nullable: "<true-or-false-or-unknown>"
-            format: "<format-or-none>"
-            vocabulary:
-              status: "<open-or-closed-or-unknown-or-not_applicable>"
-              values: []
-            constraint_refs: []
-            evidence_refs: []
-            gap_ref: null
-      effects:
-        - id: "<effect-id>"
-          trigger_predicate_ref: "<predicate-ref>"
-          resource_ref: "<resource-ref>"
-          kind: "<create-or-update-or-delete-or-emit-or-unknown>"
-          field_refs: []
-          intended_by_task: false
-          neutralization_binding_ref: "<binding-ref-or-null>"
-          evidence_refs: []
-          gap_ref: null
-      reliability:
-        idempotency: "<documented-or-emulated-or-unknown-or-not_applicable>"
-        key_field_refs: []
-        duplicate_signal_refs: []
-        unknown_commit_action_ref: "<action-ref>"
-        read_back_operation_ref: "<operation-ref-or-null>"
-        evidence_refs: []
-        gap_refs: []
-      evidence_refs: []
-      gap_refs: []
-  resolvers:
-    - id: "<resolver-id>"
-      operation_ref: "<operation-ref>"
-      input_refs: []
-      query_binding_refs: []
-      blocking_keys:
-        - field_ref: "<field-ref>"
-          exactness: "<exact-or-normalized>"
-          uniqueness: "<unique-or-non_unique-or-unknown>"
-          evidence_refs: []
-      ambiguity_action_ref: "<action-ref>"
-      produced_binding_refs: []
-      outcomes:
-        success_predicate_ref: "<predicate-ref>"
-        empty_predicate_ref: "<predicate-ref>"
-        error_signal_refs: []
-      evidence_refs: []
-      gap_refs: []
-workflow:
-  slots:
-    - id: "<slot-id>"
-      source: "<input-resolver-default-or-derived>"
-      binding_ref: "<binding-ref>"
-      confirmation: "<silent-implicit-explicit-open>"
-  steps:
-    - id: "<step-id>"
-      kind: "<resolve-read-write-verify>"
-      uses_ref: "<operation-or-resolver-ref>"
-      input_binding_refs: []
-      output_binding_refs: []
-      precondition_predicate_refs: []
-      success_predicate_refs: []
-      on_error_action_ref: "<action-ref>"
-  fsm:
-    initial: "collecting"
-    states:
-      - id: "<state-id>"
-        final: false
-        outcome: "<outcome-or-null>"
-    transitions:
-      - from: "<state>"
-        predicate_ref: "<predicate-ref>"
-        to: "<state>"
-        action_refs: []
-  pivot:
-    step_ref: "<write-step-ref>"
-    confirmation: "required"
-    plan_hash: "sha256-canonical-plan"
-    preview_field_refs: []
-    intended_effect_refs: []
-    neutralized_effect_refs: []
-  safety:
-    invariants:
-      - id: "<invariant-id>"
-        resource_ref: "<resource-ref>"
-        before_binding_refs: []
-        after_binding_refs: []
-        predicate_ref: "<predicate-ref>"
-    dry_run_writes: 0
-    abort_writes: 0
-    timeout_after_write: "incerto"
-  output_schema_ref: "contracts/envelope.schema.json"
-gaps:
-  - id: "<gap-id>"
-    subject_ref: "<ref>"
-    unknown: "<unknown>"
-    impact: "<impact>"
-    safe_behavior: "<behavior>"
-    authority_or_experiment: "<authority-or-experiment>"
-    blocking: true
-validation:
-  saturation:
-    discovered_relevant_refs: []
-    inspected_refs: []
-    justified_exclusions:
-      - ref: "<source-ref>"
-        reason: "<verifiable-reason>"
-    relevant_source_refs: []
-    relevant_operation_refs: []
-    relevant_gap_refs: []
-    pass_1_source_refs: []
-    pass_2_source_refs: []
-    pass_1_material_changes: 0
-    pass_2_material_changes: 0
-  coverage:
-    task_needs: []
-    modeled_or_gapped_task_needs: []
-    documented_error_signals: []
-    modeled_error_signals: []
-    documented_default_effect_refs: []
-    modeled_default_effect_refs: []
-    pagination_contract_refs: []
-    complete_or_gapped_pagination_refs: []
-  integrity:
-    parser: "<parser-and-version>"
-    syntax_ok: true
-    unknown_without_gap: []
-    unresolved_refs: []
-    forbidden_placeholders: []
-    api_literals_hardcoded_in_engine: []
-```
-
-Criar `contracts/agent-first.schema.json` em JSON Schema 2020-12. Fechar objetos com `additionalProperties: false`, exigir as chaves do shape, tipar todas as coleções e restringir enums aos valores declarados acima. O schema deve impor:
-
-- IDs globalmente únicos e refs resolvíveis por validação complementar;
-- exatamente um entre `from_ref` e `literal` em cada binding;
-- exatamente um entre `right_ref` e `right_literal`, exceto no operador `always`;
-- decisões de runtime somente por binding, signal, predicate, action ou ref tipada;
-- descrições, evidências e gaps nunca interpretados como instrução executável.
-
-Validar contrato e schema com parsers reais, validar o contrato contra o schema e executar round-trip sem perda semântica.
-
-Quando `pagination.mode != none`, exigir binding de página, predicado `has_next` e laço até a última página; sem isso, registrar gap bloqueante. Para cada efeito fora do objetivo, exigir invariante com observações `before` e `after` não vazias e predicado não tautológico; se a API não permitir a observação, registrar a limitação e provar o estado final no mock independente.
-
-### Igualdades obrigatórias
-
-Comparar os conjuntos, não apenas suas contagens:
-
-- `task_needs == modeled_or_gapped_task_needs`;
-- `documented_error_signals == modeled_error_signals`;
-- `documented_default_effect_refs == modeled_default_effect_refs`;
-- `pagination_contract_refs == complete_or_gapped_pagination_refs`;
-- `discovered_relevant_refs == inspected_refs ∪ refs(justified_exclusions)`;
-- `relevant_source_refs == pass_1_source_refs == pass_2_source_refs`.
-
-Derivar o lado documental de cada igualdade do ledger de evidências e o lado modelado das refs resolvidas. Não copiar ambos da mesma lista. O verificador externo reconstruirá o lado documental diretamente do corpus.
-
-Reprovar qualquer placeholder, ref sem alvo, chave inesperada, `unknown` material sem gap ou declaração de integridade falsa.
-
-## Passe 3 — projetar o workflow
-
-Completar `workflow` no mesmo contrato. Fazer cada slot apontar para input, resolver, default documentado ou derivação reproduzível. Usar pergunta aberta somente após esgotar as fontes.
-
-Classificar cada passo como `resolve | read | write | verify`. Colocar confirmação única imediatamente antes do pivot. Exibir na prévia:
-
-- valores que serão escritos;
-- identidade dos recursos resolvidos;
-- efeitos pretendidos;
-- defaults perigosos neutralizados;
-- gaps assumidos;
-- hash do plano.
-
-Usar guardas tipadas e não ambíguas. Incluir estado `incerto` para timeout após escrita. Sair de `incerto` somente por read-back ou reconciliação documentada; sem ambos, parar com erro estruturado.
-
-Quando o passe descobrir fato ausente, voltar ao Passe 1, atualizar `api_model` e repetir seus gates. Não ler raw diretamente do Passe 3 em diante sem atualizar o contrato.
-
-### Gate do workflow
-
 Reprovar quando:
 
-- step, binding ou erro referenciar algo ausente no `api_model`;
-- slot ficar implícito;
-- uma guarda depender de prosa;
-- uma escrita não tiver prévia, confirmação, efeito, neutralização e verificação;
-- retry puder repetir escrita de resultado desconhecido;
-- efeito fora do objetivo não estiver neutralizado ou bloqueado.
+- alguma necessidade não apontar para fato ou lacuna bloqueante;
+- comportamento por omissão, default, efeito, erro, retorno alternativo ou pós-condição pertinente estiver ausente;
+- paginação declarada não estiver completa ou marcada como gap bloqueante;
+- houver commit desconhecido sem estratégia documentada de reconciliação ou bloqueio;
+- referências descobertas diferirem da união entre inspecionadas e exclusões justificadas;
+- as duas passadas finais não cobrirem o mesmo conjunto pertinente ou tiverem mudança material.
 
-## Passe 4 — escrever primeiro os testes de aceite
+## Passe 2 — persistir somente o modelo factual
 
-Criar fixtures com estado inicial completo e objetivo final. Implementar um mock fiel apenas às operações do fecho. O mock deve reproduzir defaults e side effects documentados, inclusive os indesejados.
+Criar `model/api-model.yaml` em YAML legível por máquina. Não usar uma lista de frases genéricas como modelo.
 
-Para cada default que possa alterar recurso fora do objetivo:
+O modelo deve ter, no mínimo:
 
-1. criar um recurso relacionado preexistente com valores diferentes dos enviados na tarefa;
-2. provar no teste de controle que chamar a operação sem neutralização altera esse recurso;
-3. executar o CLI e provar que ele envia a neutralização explícita;
-4. comparar snapshots e provar que somente o recurso pretendido mudou;
-5. remover ou mutar a neutralização e confirmar que o teste falha.
+- `api`: nome, versão ou data conhecida, base URLs e autenticação;
+- `resources`: recursos, campos de identidade e relações relevantes;
+- `operations`: invocação, request, response, errors, pagination, effects e reliability;
+- `fields`: path, tipo, requiredness, nulabilidade, formato, enum, constraints, default, omissão e evidências;
+- `signals`: sinais de sucesso, vazio, erro, status incoerente e retorno parcial;
+- `gaps`: desconhecidos materiais com impacto, comportamento seguro e forma de fechamento;
+- `saturation`: fronteira, referências inspecionadas, exclusões e duas passadas finais.
 
-Persistir esses controles na suíte entregue. Teste mutante ad hoc ou apenas relatado não satisfaz o gate.
+Cada fato material aponta para evidência oficial ou gap. Não usar `pivot`, `resolver`, `step`, `slot`, `guard`, `transition` ou equivalente orientado à tarefa.
+
+Criar `model/provenance.yaml` como ledger: ID, fato sustentado, URL oficial, versão ou data conhecida, data de acesso, locator preciso, excerto curto e status `documented` ou `validated`.
+
+Criar schemas JSON 2020-12 mínimos para modelo, proveniência e rastreabilidade. Fechar objetos, tipar coleções, exigir IDs/refs usados e validar as instâncias.
+
+### Gate do modelo factual
+
+Reprovar quando houver placeholder, ref sem alvo, fato material sem evidência oficial, `unknown` sem gap, igualdade de cobertura falsa, conteúdo de workflow ou modelo estruturalmente fraco demais para guiar testes e código.
+
+## Passe 3 — fazer lowering sem artefato
+
+Raciocinar internamente sobre como os fatos satisfazem o objetivo:
+
+1. resolver inputs até obter identidades inequívocas;
+2. estabelecer pré-condições e pós-condições observáveis;
+3. escolher valores explícitos que neutralizem efeitos por omissão fora do objetivo;
+4. posicionar uma única confirmação imediatamente antes do pivot;
+5. definir write-ahead, idempotência, commit desconhecido e reconciliação;
+6. definir outcomes e correções estruturadas para vazio, ambiguidade, erro, bloqueio, aborto e incerteza.
+
+Não salvar esse raciocínio. Materializá-lo como testes e depois como código específico. A prova final pode ligar comportamento a cláusula, fato, código e teste, mas nunca reconstituir a ordem do workflow.
+
+### Semântica obrigatória de outcomes
+
+Usar conjunto fechado de outcomes no envelope: `preview`, `ok`, `dry_run`, `aborted`, `blocked`, `uncertain`, `error`.
+
+- `aborted`: cancelamento voluntário concluído antes do write. Deve sair com código 0 e provar zero writes.
+- `blocked`: falta de autorização, decisão humana necessária ou gap bloqueante. Deve sair com código não zero, explicar a ação necessária e provar zero writes.
+- `error`: resposta definitiva de erro, erro de negócio documentado, retorno incoerente, validação inválida ou falha técnica antes do envio. Deve trazer código estável, canal, campo quando aplicável, `retryable` e sugestão.
+- `uncertain`: somente quando houve ou pode ter havido envio e não existe resposta definitiva nem reconciliação conclusiva. Deve preservar `run_id`, intenção, evidência disponível e próximo passo seguro.
+
+Nunca classificar erro documentado por registro como `uncertain`. Nunca promover retorno com status de processamento incoerente a sucesso por read-back indireto. Nunca emitir outcome fora do conjunto fechado.
+
+### Gate do lowering
+
+Prosseguir somente quando toda decisão executável tiver suporte factual ou política explícita do objetivo, consequência observável e caso de teste planejado.
+
+Reprovar qualquer escrita sem neutralização, confirmação, recuperação de commit desconhecido e pós-condições suficientes.
+
+## Passe 4 — escrever testes antes do código
+
+Criar fixtures com estado inicial completo, chamadas esperadas e estado final esperado. Implementar mock fiel apenas ao fecho, reproduzindo envelopes, paginação, erros, defaults, side effects, retornos por item e status incoerente documentados.
+
+Escrever a suíte antes do código de produção e executá-la contra casca invocável ainda sem comportamento. A fase vermelha precisa falhar em asserção comportamental, não por import, sintaxe, dependência ou coleta.
 
 Cobrir no mínimo:
 
-- happy path e estado final completo;
-- quando houver efeito implícito documentado: controle da omissão, recurso relacionado inalterado e teste mutante;
-- quando não houver: ausência registrada como `not_applicable`, sustentada por evidência;
-- `dry-run` e aborto com zero writes;
-- resolver vazio e ambíguo;
-- erro documentado com correção estruturada;
-- timeout antes e depois do envio;
-- crash após write-ahead e resume sem duplicação;
-- envelope válido para todo outcome;
-- modo live bloqueado quando houver gap material.
+- happy path e diff completo do estado final;
+- pré-condições, pós-condições pretendidas e ausência de efeitos proibidos;
+- `dry-run` e aborto antes do write com zero writes e exit coerente;
+- confirmação única imediatamente antes do pivot e bypass explícito por `--yes`;
+- resolver paginado até o fim, vazio, ambíguo e com erro;
+- cada erro documentado relevante, inclusive objeto, lista e erro por registro;
+- status de processamento incoerente ou parcial quando a API expuser esse sinal;
+- timeout antes do envio e após o envio;
+- commit desconhecido sem retry cego, com read-back ou reconciliação;
+- crash após write-ahead e `--resume` sem duplicação;
+- bloqueio live para cada gap material;
+- todo output validando contra o schema do envelope;
+- E2E pelo processo do CLI contra mock independente.
 
-## Passe 5 — construir o CLI
+Para cada efeito perigoso por omissão:
 
-Implementar em Python 3 uma engine pequena que carregue `agent-first.yaml` em runtime. Manter código específico de transporte em adapters; manter decisão da API e da tarefa no contrato.
+1. iniciar recurso relacionado com valor distinguível;
+2. provar no controle que omitir a neutralização causa o efeito;
+3. provar que o CLI envia o valor explícito documentado;
+4. comparar snapshots e provar que somente o efeito pretendido ocorreu;
+5. remover ou alterar a neutralização e exigir que a suíte mate o mutante.
+
+### Gate dos testes
+
+Reprovar quando os testes passarem sem implementação, o mock omitir comportamento pertinente, o oráculo se limitar à resposta HTTP, um controle negativo não demonstrar risco ou algum mutante de segurança sobreviver.
+
+## Passe 5 — construir o CLI específico
+
+Implementar em Python 3 o menor vertical slice que faça os testes passarem.
 
 Expor:
 
-- comando de negócio, não apenas nome do endpoint;
-- `--input <arquivo-ou->` para receber um objeto JSON da tarefa por arquivo ou stdin;
-- `--json`, `--dry-run`, `--yes`, `--state-dir` e configuração de base URL;
-- `--resume <run-id>` para retomar sem criar outra escrita;
-- stdout somente para resultado estruturado e stderr para diagnóstico;
-- journal JSONL append-only por run;
-- write-ahead e chave de idempotência persistida antes do pivot;
-- retomada por `run_id`;
-- validação do envelope antes da emissão;
-- nenhum segredo em log, fixture ou output.
+- comando de negócio;
+- `--input <arquivo-ou->`, aceitando objeto JSON por arquivo ou stdin;
+- `--json`, `--dry-run`, `--yes`, `--state-dir` e base URL configurável;
+- `--resume <run-id>` para continuar a mesma intenção sem nova escrita.
 
-Gerar `contracts/envelope.schema.json` com estes outcomes mínimos:
+Reservar stdout para um único envelope JSON e stderr para diagnóstico. Validar inputs antes de I/O. Nunca registrar segredo em log, fixture, journal ou output.
 
-- `preview`: plano, `plan_hash`, efeitos pretendidos e neutralizados;
-- `ok`: dados, warnings e próximos passos;
-- `dry_run`: mesmo plano e zero writes;
-- `blocked`: gaps e ação necessária;
-- `error`: canal, código estável, kind, retryable, campo, esperado, recebido e sugestão.
+Manter módulo específico da tarefa para endpoints, paths de campos, enums, regras oficiais, montagem de payload, interpretação de resposta e pós-condições. Marcar cada literal ou decisão material com `fact_id`, `objective_clause` e `method_rule` extraíveis.
 
-Campos comuns: `schema_version`, `run_id`, `task`, `outcome` e `state`. Validar todos os exemplos e outputs reais contra o schema.
+Manter módulos compartilháveis agnósticos:
 
-## Passe 6 — verificar e entregar
+- transporte recebe método, URL, headers e payload já construídos;
+- envelope recebe dados e códigos já decididos pelo módulo específico;
+- journal persiste eventos genéricos append-only por `run_id`;
+- confirmação exibe uma prévia recebida, sem conhecer o domínio.
 
-Executar parser, validação de schema, testes e varredura de hardcode. Demonstrar que cada path, campo, default, efeito e erro específico encontrado no código de produção é carregado do contrato. Literais em fixtures e testes são permitidos.
+### Regras de journal e commit desconhecido
 
-Derivar do contrato o conjunto de comando, paths de API, paths de campos, nomes de inputs e valores fechados; nenhum deles pode aparecer como decisão no código de produção. Reprovar acesso direto como `input["<campo-da-tarefa>"]`. Executar ainda um teste de tradução que altera no contrato uma regra não estrutural e prova que o comportamento muda sem editar a engine.
+- Gerar `run_id` antes da primeira chamada externa.
+- Persistir e sincronizar `prepared` antes de qualquer write.
+- Persistir e sincronizar `send_started` imediatamente antes da chamada de write.
+- Em qualquer exceção de transporte após `send_started`, emitir `uncertain` com o mesmo `run_id`; nunca `unstarted`, nunca `writes=0`, nunca `INVALID_INPUT`.
+- `--resume` de execução em `send_started` sem resultado deve tentar apenas reconciliação documentada ou bloquear pedindo ação humana. Não reenviar automaticamente.
+- Resposta definitiva recebida após o write vence a incerteza: interpretar sinais de erro/sucesso antes de qualquer read-back.
 
-Revisar o diff de estado do mock:
+### Regras de interpretação de resposta
 
-- exatamente o efeito pedido ocorreu;
-- nenhum recurso fora do objetivo mudou;
-- a escrita ocorreu no máximo uma vez;
-- `dry-run`, aborto e bloqueio produziram zero writes.
+Aplicar precedência fechada:
 
-Se os testes próprios passarem, calcular o hash do pacote, declarar no máximo `BUILD_CANDIDATE` e registrar `independent_verification: pending`. Não alterar o pacote depois da auditoria começar.
+1. falha técnica antes de `send_started` -> `error`;
+2. falha técnica depois de `send_started` sem resposta -> `uncertain`;
+3. erro documentado global ou por registro -> `error`;
+4. status documentado como incoerente, rejeitado, parcial sem sucesso total ou processamento inválido -> `error`;
+5. sucesso somente quando todos os sinais obrigatórios forem consistentes;
+6. read-back valida pós-condição, mas não transforma erro definitivo em sucesso.
 
-## Critério de aceite da execução
+Gerar `schemas/envelope.schema.json` em JSON Schema 2020-12. Exigir campos comuns `schema_version`, `run_id`, `command`, `outcome` e `state`. Fechar objetos e validar exemplos e outputs reais.
 
-O executor declara `BUILD_CANDIDATE` somente quando os itens 1–11 forem verdadeiros. Caso contrário, declara `BUILD_BLOCKED`. Um verificador independente declara `BUILD_READY` somente quando confirmar os 12 itens sobre o mesmo hash congelado:
+## Passe 6 — rastrear, verificar e entregar
 
-1. pacote instalável e comando reproduzível;
-2. contrato e schemas parseiam e o contrato valida no próprio schema;
-3. todas as igualdades de cobertura passam por conjuntos derivados de origens distintas;
-4. workflow não relê raw nem contém refs implícitas;
-5. mock reproduz todos os defaults e efeitos documentados do fecho;
-6. para cada efeito perigoso documentado, o controle prova que a omissão o causa; quando nenhum existir, a ausência tem evidência e é confirmada pelo verificador;
-7. para cada efeito fora do objetivo, o CLI o neutraliza e testes persistidos de remoção e mutação detectam a mudança; quando nenhum existir, o item é `not_applicable` com evidência confirmada pelo verificador;
-8. estado final, zero-write, erro, timeout e crash/resume passam;
-9. todo output valida no schema;
-10. zero regra específica da API ou da tarefa hardcoded na engine, confirmado por varredura derivada do contrato e teste de tradução;
-11. `READY_LIVE` ou `BLOCKED_LIVE` corresponde aos gaps reais;
-12. verificação independente passou sobre o hash congelado do pacote.
+Gerar `traceability.yaml` a partir dos marcadores do código somente após estabilizá-lo.
 
-Não preencher o item 12 no autoteste. Se qualquer item 1–11 falhar, declarar `BUILD_BLOCKED`, manter evidência e não mascarar o defeito. Entregar código parcial somente quando ele for executável e falhar fechado no ponto bloqueado.
+Cada entrada deve conter:
+
+- localização final;
+- literal ou comportamento;
+- `fact_id`;
+- `objective_clause`;
+- `method_rule`;
+- evidência oficial com URL e locator;
+- testes que protegem a decisão.
+
+Validar duas direções:
+
+- todo fato consumido chega a código e teste;
+- toda decisão específica no código chega a objetivo, fato, evidência e teste.
+
+Reprovar entrada manual sem marcador correspondente, literal específico sem rastreio ou teste que continue verde quando a decisão é removida.
+
+Executar:
+
+- parsing do modelo e da proveniência, resolução de refs e igualdades de cobertura;
+- validação do schema e de todos os envelopes emitidos;
+- testes unitários, integração e E2E em processo novo;
+- fault injection de transporte, timeout e crash/resume;
+- mutation dos controles de segurança e domínio;
+- varredura de segredos, placeholders, artefato N2 e workflow DSL;
+- extração dos marcadores, validação bidirecional e varredura de literais específicos fora do módulo de domínio;
+- diff do mock provando efeito exato, zero efeito proibido e no máximo um write.
+
+Não chamar API real sem autorização e credencial explícitas. Se autorizado, executar primeiro leitura segura e aplicar os mesmos gates; registrar resultado sem expor segredo.
+
+## Gate final
+
+Declarar `BUILD_CANDIDATE` somente quando:
+
+1. pacote instala e comando reproduz;
+2. modelo, proveniência e schemas parseiam e validam;
+3. descoberta está saturada e cada gap material bloqueia com segurança;
+4. não existe artefato N2, contrato de tarefa ou workflow DSL;
+5. testes foram escritos antes do código e todos passam;
+6. resolvers, paginação, confirmação, aborto e neutralização passam controles negativos;
+7. erros documentados, erro por registro e status incoerente não viram sucesso nem `uncertain`;
+8. commit desconhecido, reconciliação e resume não podem duplicar escrita e preservam `run_id`;
+9. pós-condições provam o efeito solicitado e a ausência de efeitos proibidos;
+10. mutation e E2E passam;
+11. rastreabilidade objetivo ↔ código ↔ fato ↔ evidência ↔ teste está completa e reexecutável;
+12. infraestrutura compartilhável está agnóstica e literais de domínio confinados;
+13. todos os outputs validam no envelope.
+
+Caso contrário, declarar `BUILD_BLOCKED`, conservar evidência das falhas e entregar apenas código executável que falhe fechado no ponto bloqueado.
+
+Gerar `MANIFEST.sha256` por último sobre todos os demais arquivos e não alterar o pacote depois. O executor declara validação independente `pending`; um verificador separado publica seu atestado fora do pacote sobre o digest do manifesto.
