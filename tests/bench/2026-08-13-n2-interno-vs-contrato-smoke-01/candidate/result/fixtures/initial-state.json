@@ -1,0 +1,14 @@
+{
+  "account": {"razao_social": "Conta Mock Ltda", "cnpj_cpf": "12345678000199"},
+  "contacts": [
+    {"id": 10, "codigo": "CLI-001-OLD", "nome": "Outro contato", "cpf_cnpj": "11111111111", "email": "other@example.test", "endereco": "Outra Rua", "situacao": "Ativo"},
+    {"id": 11, "codigo": "CLI-001", "nome": "Nome usado no pedido", "cpf_cnpj": "529.982.247-25", "email": "pedido@example.test", "endereco": "Rua do Pedido, 200", "situacao": "Ativo"}
+  ],
+  "products": [
+    {"id": 20, "codigo": "SKU-001-OLD", "nome": "Outro produto", "unidade": "UN", "preco": "7.00", "situacao": "A"},
+    {"id": 21, "codigo": "SKU-001", "nome": "Produto de bancada", "unidade": "UN", "preco": "10.00", "situacao": "A"}
+  ],
+  "orders": [],
+  "stock_launches": [],
+  "account_launches": []
+}

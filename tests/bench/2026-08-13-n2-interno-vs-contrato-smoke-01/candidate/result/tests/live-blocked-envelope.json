@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "run_id": "live-validation-not-authorized",
+  "command": "cadastrar-pedido",
+  "outcome": "blocked",
+  "state": "blocked",
+  "gaps": [
+    {"id": "G-IDEMPOTENCY", "impact": "pedido.incluir.php nao possui garantia oficial de idempotencia."},
+    {"id": "G-ORDER-ECOMMERCE-UNIQUENESS", "impact": "numero_pedido_ecommerce nao possui unicidade oficial documentada."},
+    {"id": "G-INCLUDE-ATOMICITY", "impact": "atomicidade e todos os efeitos internos da inclusao nao sao documentados."}
+  ],
+  "action_required": "Fornecer credencial e autorizacao explicitas e fechar os gaps materiais antes de qualquer write live.",
+  "writes": 0
+}

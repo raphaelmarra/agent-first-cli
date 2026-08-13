@@ -1,0 +1,303 @@
+{
+  "schema_version": "1.0",
+  "generated_from_markers": true,
+  "entries": [
+    {
+      "location": "cli/tiny_order.py:25",
+      "behavior": "Use POST form endpoint pedido.incluir.php",
+      "fact_id": "F-INCLUDE-TRANSPORT",
+      "objective_clause": "OBJ-001",
+      "method_rule": "domain-literals-confined",
+      "evidence": {
+        "url": "https://tiny.com.br/api-docs/api2-pedidos-incluir",
+        "locator": "Exemplos da chamada em REST"
+      },
+      "tests": [
+        "tests.test_cli.CliE2ETests.test_happy_path"
+      ]
+    },
+    {
+      "location": "cli/tiny_order.py:27",
+      "behavior": "Search every order page by numeroEcommerce",
+      "fact_id": "F-SEARCH-ORDER",
+      "objective_clause": "OBJ-001",
+      "method_rule": "reconcile-unknown-commit",
+      "evidence": {
+        "url": "https://tiny.com.br/api-docs/api2-pedidos-pesquisar",
+        "locator": "Parametros numeroEcommerce e pagina; retorno numero_paginas"
+      },
+      "tests": [
+        "tests.test_cli.CliE2ETests.test_timeout_after_commit_is_uncertain_then_resume_reconciles_without_duplicate"
+      ]
+    },
+    {
+      "location": "cli/tiny_order.py:29",
+      "behavior": "Read back order by returned id",
+      "fact_id": "F-GET-ORDER",
+      "objective_clause": "OBJ-001",
+      "method_rule": "validate-postcondition",
+      "evidence": {
+        "url": "https://tiny.com.br/api-docs/api2-pedidos-obter",
+        "locator": "Parametro id e retorno pedido"
+      },
+      "tests": [
+        "tests.test_cli.CliE2ETests.test_postcondition_mismatch_is_error_and_never_retries"
+      ]
+    },
+    {
+      "location": "cli/tiny_order.py:31",
+      "behavior": "Resolve contact across all pages",
+      "fact_id": "F-SEARCH-CONTACT",
+      "objective_clause": "OBJ-004",
+      "method_rule": "resolve-unambiguous-identity",
+      "evidence": {
+        "url": "https://tiny.com.br/api-docs/api2-contatos-pesquisar",
+        "locator": "Parametros pesquisa cpf_cnpj pagina; retorno numero_paginas"
+      },
+      "tests": [
+        "tests.test_cli.CliE2ETests.test_customer_ambiguous_blocks_before_write"
+      ]
+    },
+    {
+      "location": "cli/tiny_order.py:33",
+      "behavior": "Snapshot resolved contact",
+      "fact_id": "F-GET-CONTACT",
+      "objective_clause": "OBJ-004",
+      "method_rule": "prove-no-prohibited-effect",
+      "evidence": {
+        "url": "https://tiny.com.br/api-docs/api2-contatos-obter",
+        "locator": "Parametro id e retorno contato"
+      },
+      "tests": [
+        "tests.test_cli.CliE2ETests.test_happy_path"
+      ]
+    },
+    {
+      "location": "cli/tiny_order.py:35",
+      "behavior": "Resolve product across all pages",
+      "fact_id": "F-SEARCH-PRODUCT",
+      "objective_clause": "OBJ-004",
+      "method_rule": "resolve-unambiguous-identity",
+      "evidence": {
+        "url": "https://tiny.com.br/api-docs/api2-produtos-pesquisar",
+        "locator": "Parametros pesquisa pagina; retorno numero_paginas"
+      },
+      "tests": [
+        "tests.test_cli.CliE2ETests.test_product_empty_and_ambiguous_block_before_write"
+      ]
+    },
+    {
+      "location": "cli/tiny_order.py:37",
+      "behavior": "Snapshot resolved product",
+      "fact_id": "F-GET-PRODUCT",
+      "objective_clause": "OBJ-004",
+      "method_rule": "prove-no-prohibited-effect",
+      "evidence": {
+        "url": "https://tiny.com.br/api-docs/api2-produtos-obter",
+        "locator": "Parametro id e retorno produto"
+      },
+      "tests": [
+        "tests.test_cli.CliE2ETests.test_happy_path"
+      ]
+    },
+    {
+      "location": "cli/tiny_order.py:39",
+      "behavior": "Bind intent to non-secret account identity",
+      "fact_id": "F-ACCOUNT-INFO",
+      "objective_clause": "OBJ-005",
+      "method_rule": "fingerprint-account",
+      "evidence": {
+        "url": "https://tiny.com.br/api-docs/api2-info",
+        "locator": "Retorno conta cnpj_cpf"
+      },
+      "tests": [
+        "tests.test_cli.CliE2ETests.test_resume_fingerprint_mismatch_blocks_before_io"
+      ]
+    },
+    {
+      "location": "cli/tiny_order.py:92",
+      "behavior": "Classify every documented Tiny error code",
+      "fact_id": "F-ERROR-TAXONOMY",
+      "objective_clause": "OBJ-001",
+      "method_rule": "structured-corrections",
+      "evidence": {
+        "url": "https://tiny.com.br/api-docs/api2-tabelas-processamento",
+        "locator": "Codigos de Erros 1-99"
+      },
+      "tests": [
+        "tests.test_cli.CliE2ETests.test_documented_error_classification"
+      ]
+    },
+    {
+      "location": "cli/tiny_order.py:131",
+      "behavior": "Validate documented required fields and sizes before I/O",
+      "fact_id": "F-INCLUDE-REQUIRED",
+      "objective_clause": "OBJ-004",
+      "method_rule": "validate-before-io",
+      "evidence": {
+        "url": "https://tiny.com.br/api-docs/api2-pedidos-incluir",
+        "locator": "Layout do parametro pedido"
+      },
+      "tests": [
+        "tests.test_cli.CliE2ETests.test_input_validation_and_missing_token_happen_before_io"
+      ]
+    },
+    {
+      "location": "cli/tiny_order.py:170",
+      "behavior": "Read API token only from TINY_API_TOKEN",
+      "fact_id": "F-AUTH-FORM",
+      "objective_clause": "OBJ-005",
+      "method_rule": "no-secret-in-arguments-or-journal",
+      "evidence": {
+        "url": "https://tiny.com.br/api-docs/api2-pedidos-incluir",
+        "locator": "Parametro token obrigatorio"
+      },
+      "tests": [
+        "tests.test_cli.CliE2ETests.test_input_validation_and_missing_token_happen_before_io"
+      ]
+    },
+    {
+      "location": "cli/tiny_order.py:189",
+      "behavior": "Treat HTTP 200 as transport processing only and inspect the business envelope",
+      "fact_id": "F-HTTP-STATUS",
+      "objective_clause": "OBJ-001",
+      "method_rule": "http-success-is-not-postcondition",
+      "evidence": {
+        "url": "https://tiny.com.br/api-docs/api2-tabelas-processamento",
+        "locator": "Codigos de status de respostas HTTP"
+      },
+      "tests": [
+        "tests.test_cli.CliE2ETests.test_resolver_api_error_is_structured"
+      ]
+    },
+    {
+      "location": "cli/tiny_order.py:260",
+      "behavior": "Require exact customer code plus normalized CPF or CNPJ",
+      "fact_id": "F-CLIENT-MATCH",
+      "objective_clause": "OBJ-004",
+      "method_rule": "reject-empty-or-ambiguous-identity",
+      "evidence": {
+        "url": "https://tiny.com.br/api-docs/api2-pedidos-incluir",
+        "locator": "Nota 5 campos usados para pesquisar cliente"
+      },
+      "tests": [
+        "tests.test_cli.CliE2ETests.test_customer_empty_blocks_before_write",
+        "tests.test_cli.CliE2ETests.test_customer_ambiguous_blocks_before_write"
+      ]
+    },
+    {
+      "location": "cli/tiny_order.py:269",
+      "behavior": "Require supplied customer data to match fields the API loads from the existing registration",
+      "fact_id": "F-CLIENT-MATCH",
+      "objective_clause": "OBJ-004",
+      "method_rule": "block-before-write-on-loaded-data-mismatch",
+      "evidence": {
+        "url": "https://tiny.com.br/api-docs/api2-pedidos-incluir",
+        "locator": "Nota 5 demais campos carregados do cadastro"
+      },
+      "tests": [
+        "tests.test_cli.CliE2ETests.test_customer_registered_data_mismatch_blocks_before_write"
+      ]
+    },
+    {
+      "location": "cli/tiny_order.py:285",
+      "behavior": "Require one exact active product code",
+      "fact_id": "F-PRODUCT-MATCH",
+      "objective_clause": "OBJ-004",
+      "method_rule": "reject-empty-or-ambiguous-identity",
+      "evidence": {
+        "url": "https://tiny.com.br/api-docs/api2-pedidos-incluir",
+        "locator": "Notas 4 e 7 campos usados para pesquisar produto"
+      },
+      "tests": [
+        "tests.test_cli.CliE2ETests.test_product_empty_and_ambiguous_block_before_write"
+      ]
+    },
+    {
+      "location": "cli/tiny_order.py:294",
+      "behavior": "Require description unit and price to match fields the API loads from the existing product",
+      "fact_id": "F-PRODUCT-MATCH",
+      "objective_clause": "OBJ-004",
+      "method_rule": "block-before-write-on-loaded-data-mismatch",
+      "evidence": {
+        "url": "https://tiny.com.br/api-docs/api2-pedidos-incluir",
+        "locator": "Nota 7 demais campos carregados do cadastro"
+      },
+      "tests": [
+        "tests.test_cli.CliE2ETests.test_product_registered_data_mismatch_blocks_before_write"
+      ]
+    },
+    {
+      "location": "cli/tiny_order.py:312",
+      "behavior": "Send explicit N to preserve existing customer data",
+      "fact_id": "F-CLIENT-UPDATE-DEFAULT",
+      "objective_clause": "OBJ-001",
+      "method_rule": "neutralize-dangerous-omission",
+      "evidence": {
+        "url": "https://tiny.com.br/api-docs/api2-pedidos-incluir",
+        "locator": "cliente.atualizar_cliente e notas 5-6"
+      },
+      "tests": [
+        "tests.test_cli.CliE2ETests.test_mock_control_proves_omitted_customer_neutralization_is_dangerous",
+        "tests.test_cli.CliE2ETests.test_happy_path"
+      ]
+    },
+    {
+      "location": "cli/tiny_order.py:313",
+      "behavior": "Send commission zero explicitly",
+      "fact_id": "F-COMMISSION-ZERO",
+      "objective_clause": "OBJ-001",
+      "method_rule": "neutralize-unrequested-effect",
+      "evidence": {
+        "url": "https://tiny.com.br/api-docs/api2-pedidos-incluir",
+        "locator": "Nota 3 aliquota_comissao"
+      },
+      "tests": [
+        "tests.test_cli.CliE2ETests.test_happy_path"
+      ]
+    },
+    {
+      "location": "cli/tiny_order.py:314",
+      "behavior": "Create order explicitly in open situation",
+      "fact_id": "F-ORDER-STATUS",
+      "objective_clause": "OBJ-001",
+      "method_rule": "neutralize-unrequested-status-transition",
+      "evidence": {
+        "url": "https://tiny.com.br/api-docs/api2-tabelas-pedidos",
+        "locator": "Situacoes dos Pedidos"
+      },
+      "tests": [
+        "tests.test_cli.CliE2ETests.test_happy_path"
+      ]
+    },
+    {
+      "location": "cli/tiny_order.py:394",
+      "behavior": "Accept documented singleton or wrapped successful include record and require id",
+      "fact_id": "F-INCLUDE-RETURN",
+      "objective_clause": "OBJ-001",
+      "method_rule": "parse-business-success",
+      "evidence": {
+        "url": "https://tiny.com.br/api-docs/api2-pedidos-incluir",
+        "locator": "Retorno registros registro id numero"
+      },
+      "tests": [
+        "tests.test_cli.CliE2ETests.test_happy_path"
+      ]
+    },
+    {
+      "location": "cli/tiny_order.py:493",
+      "behavior": "Persist send_started before the write and never blindly retry it",
+      "fact_id": "F-SEARCH-ORDER",
+      "objective_clause": "OBJ-003",
+      "method_rule": "write-ahead-unknown-commit",
+      "evidence": {
+        "url": "https://tiny.com.br/api-docs/api2-pedidos-pesquisar",
+        "locator": "numeroEcommerce pagina numero_paginas"
+      },
+      "tests": [
+        "tests.test_cli.CliE2ETests.test_timeout_after_commit_is_uncertain_then_resume_reconciles_without_duplicate",
+        "tests.test_cli.CliE2ETests.test_crash_after_response_resumes_without_duplicate"
+      ]
+    }
+  ]
+}

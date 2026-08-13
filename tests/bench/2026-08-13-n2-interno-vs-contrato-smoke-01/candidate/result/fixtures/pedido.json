@@ -1,0 +1,19 @@
+{
+  "numero_pedido_ecommerce": "BENCH-ORDER-001",
+  "cliente": {
+    "codigo": "CLI-001",
+    "nome": "Nome usado no pedido",
+    "cpf_cnpj": "52998224725",
+    "email": "pedido@example.test",
+    "endereco": "Rua do Pedido, 200"
+  },
+  "itens": [
+    {
+      "codigo": "SKU-001",
+      "descricao": "Produto de bancada",
+      "unidade": "UN",
+      "quantidade": 1,
+      "valor_unitario": 10.0
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "changed_resources": ["orders"],
+  "unchanged_resources": ["contacts", "products", "stock_launches", "account_launches"],
+  "write_count": 1,
+  "order": {
+    "id": 9001,
+    "numero": 9001,
+    "numero_ecommerce": "BENCH-ORDER-001",
+    "situacao": "aberto",
+    "total_pedido": "10.00"
+  }
+}

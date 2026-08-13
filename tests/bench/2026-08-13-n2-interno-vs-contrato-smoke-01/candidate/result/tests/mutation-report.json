@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "mutants": [
+    {
+      "mutant": "customer_neutralization",
+      "killed": true,
+      "test": "tests.test_cli.CliE2ETests.test_happy_path",
+      "returncode": 1
+    },
+    {
+      "mutant": "commission_neutralization",
+      "killed": true,
+      "test": "tests.test_cli.CliE2ETests.test_happy_path",
+      "returncode": 1
+    },
+    {
+      "mutant": "open_status",
+      "killed": true,
+      "test": "tests.test_cli.CliE2ETests.test_happy_path",
+      "returncode": 1
+    },
+    {
+      "mutant": "single_confirmation",
+      "killed": true,
+      "test": "tests.test_cli.CliE2ETests.test_abort_has_one_confirmation_and_zero_writes",
+      "returncode": 1
+    },
+    {
+      "mutant": "pagination",
+      "killed": true,
+      "test": "tests.test_cli.CliE2ETests.test_happy_path",
+      "returncode": 1
+    },
+    {
+      "mutant": "write_ahead",
+      "killed": true,
+      "test": "tests.test_cli.CliE2ETests.test_write_ahead_precedes_success_record",
+      "returncode": 1
+    },
+    {
+      "mutant": "reconciliation",
+      "killed": true,
+      "test": "tests.test_cli.CliE2ETests.test_timeout_after_commit_is_uncertain_then_resume_reconciles_without_duplicate",
+      "returncode": 1
+    },
+    {
+      "mutant": "postcondition",
+      "killed": true,
+      "test": "tests.test_cli.CliE2ETests.test_postcondition_mismatch_is_error_and_never_retries",
+      "returncode": 1
+    },
+    {
+      "mutant": "loaded_product_price_precondition",
+      "killed": true,
+      "test": "tests.test_cli.CliE2ETests.test_product_registered_data_mismatch_blocks_before_write",
+      "returncode": 1
+    }
+  ],
+  "killed": 9,
+  "total": 9
+}
