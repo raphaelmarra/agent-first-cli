@@ -1,0 +1,2823 @@
+contract_version: "agent-first-e2e/0.2-candidate"
+task:
+  id: "tiny-api2-cadastrar-pedido"
+  objective: "Cadastrar exatamente um pedido de venda sem alterar nem criar o cadastro do cliente"
+  command: "cadastrar-pedido"
+  status: "BLOCKED_LIVE"
+  pivot_ref: "op-order-include"
+  operation_refs:
+    - "op-contact-search"
+    - "op-contact-get"
+    - "op-order-include"
+    - "op-order-get"
+    - "op-order-search"
+  resolver_refs:
+    - "resolver-existing-contact"
+    - "resolver-order-reconciliation"
+  blocking_gap_refs:
+    - "gap-customer-match-semantics"
+  inputs:
+    - id: "input-order-number"
+      type: "string"
+      required: true
+      consumer_field_refs:
+        - "field-order-number-ecommerce"
+      evidence_refs:
+        - "ev-order-number"
+      gap_ref: null
+    - id: "input-customer"
+      type: "object"
+      required: true
+      consumer_field_refs:
+        - "field-order-customer"
+      evidence_refs:
+        - "ev-order-customer"
+      gap_ref: null
+    - id: "input-customer-code"
+      type: "string"
+      required: true
+      consumer_field_refs:
+        - "field-order-customer-code"
+        - "field-contact-search-query"
+      evidence_refs:
+        - "ev-customer-code"
+      gap_ref: null
+    - id: "input-customer-name"
+      type: "string"
+      required: true
+      consumer_field_refs:
+        - "field-order-customer-name"
+      evidence_refs:
+        - "ev-customer-name"
+      gap_ref: null
+    - id: "input-customer-tax-id"
+      type: "string"
+      required: true
+      consumer_field_refs:
+        - "field-order-customer-tax-id"
+        - "field-contact-search-tax-id"
+      evidence_refs:
+        - "ev-customer-tax-id"
+      gap_ref: null
+    - id: "input-customer-email"
+      type: "string"
+      required: true
+      consumer_field_refs:
+        - "field-order-customer-email"
+      evidence_refs:
+        - "ev-customer-email"
+      gap_ref: null
+    - id: "input-customer-address"
+      type: "string"
+      required: true
+      consumer_field_refs:
+        - "field-order-customer-address"
+      evidence_refs:
+        - "ev-customer-address"
+      gap_ref: null
+    - id: "input-items"
+      type: "list"
+      required: true
+      consumer_field_refs:
+        - "field-order-items"
+      evidence_refs:
+        - "ev-order-items"
+      gap_ref: null
+    - id: "input-item-code"
+      type: "string"
+      required: true
+      consumer_field_refs:
+        - "field-order-item-code"
+      evidence_refs:
+        - "ev-item-code"
+      gap_ref: null
+    - id: "input-item-description"
+      type: "string"
+      required: true
+      consumer_field_refs:
+        - "field-order-item-description"
+      evidence_refs:
+        - "ev-item-description"
+      gap_ref: null
+    - id: "input-item-unit"
+      type: "string"
+      required: true
+      consumer_field_refs:
+        - "field-order-item-unit"
+      evidence_refs:
+        - "ev-item-unit"
+      gap_ref: null
+    - id: "input-item-quantity"
+      type: "decimal"
+      required: true
+      consumer_field_refs:
+        - "field-order-item-quantity"
+      evidence_refs:
+        - "ev-item-decimals"
+      gap_ref: null
+    - id: "input-item-unit-price"
+      type: "decimal"
+      required: true
+      consumer_field_refs:
+        - "field-order-item-unit-price"
+      evidence_refs:
+        - "ev-item-decimals"
+      gap_ref: null
+sources:
+  - id: "src-api-index"
+    url: "https://tiny.com.br/api-docs/"
+    version: "API 2.0"
+    accessed_at: "2026-08-13"
+  - id: "src-order-include"
+    url: "https://tiny.com.br/api-docs/api2-pedidos-incluir"
+    version: "API 2.0"
+    accessed_at: "2026-08-13"
+  - id: "src-contact-search"
+    url: "https://tiny.com.br/api-docs/api2-contatos-pesquisar"
+    version: "API 2.0"
+    accessed_at: "2026-08-13"
+  - id: "src-contact-get"
+    url: "https://tiny.com.br/api-docs/api2-contatos-obter"
+    version: "API 2.0"
+    accessed_at: "2026-08-13"
+  - id: "src-order-search"
+    url: "https://tiny.com.br/api-docs/api2-pedidos-pesquisar"
+    version: "API 2.0"
+    accessed_at: "2026-08-13"
+  - id: "src-order-get"
+    url: "https://tiny.com.br/api-docs/api2-pedidos-obter"
+    version: "API 2.0"
+    accessed_at: "2026-08-13"
+  - id: "src-processing-errors"
+    url: "https://tiny.com.br/api-docs/api2-tabelas-processamento"
+    version: "API 2.0"
+    accessed_at: "2026-08-13"
+  - id: "src-api-limits"
+    url: "https://tiny.com.br/api-docs/api2-limites-api"
+    version: "API 2.0"
+    accessed_at: "2026-08-13"
+  - id: "src-order-tables"
+    url: "https://tiny.com.br/api-docs/api2-tabelas-pedidos"
+    version: "API 2.0"
+    accessed_at: "2026-08-13"
+evidence:
+  - id: "ev-api-lifecycle"
+    source_ref: "src-api-index"
+    locator: "Serviços da API V2, linhas 276-289"
+    excerpt: "A API V2 segue funcional, sem data estimada de descontinuação, e exige token."
+    status: "documented"
+  - id: "ev-auth-and-include-call"
+    source_ref: "src-order-include"
+    locator: "Parâmetros do serviço e exemplo REST, linhas 284-290 e 428-459"
+    excerpt: "token, pedido e formato são obrigatórios; o exemplo envia POST para pedido.incluir.php."
+    status: "documented"
+  - id: "ev-order-customer"
+    source_ref: "src-order-include"
+    locator: "Layout do pedido, linhas 294-300"
+    excerpt: "pedido.cliente é obrigatório e o nome do cliente é obrigatório."
+    status: "documented"
+  - id: "ev-customer-code"
+    source_ref: "src-order-include"
+    locator: "Layout e nota 5, linhas 299 e 389-391"
+    excerpt: "codigo é opcional na API e participa da pesquisa do cliente cadastrado."
+    status: "documented"
+  - id: "ev-customer-name"
+    source_ref: "src-order-include"
+    locator: "Layout do cliente, linha 300"
+    excerpt: "nome é string obrigatória de até 30 caracteres."
+    status: "documented"
+  - id: "ev-customer-tax-id"
+    source_ref: "src-order-include"
+    locator: "Layout e nota 5, linhas 303 e 389-391"
+    excerpt: "cpf_cnpj tem até 18 caracteres e participa da pesquisa do cliente."
+    status: "documented"
+  - id: "ev-customer-address"
+    source_ref: "src-order-include"
+    locator: "Layout do cliente, linha 306"
+    excerpt: "endereco é opcional na API e admite até 50 caracteres."
+    status: "documented"
+  - id: "ev-customer-email"
+    source_ref: "src-order-include"
+    locator: "Layout do cliente, linha 315"
+    excerpt: "email é opcional na API e admite até 50 caracteres."
+    status: "documented"
+  - id: "ev-customer-update-default"
+    source_ref: "src-order-include"
+    locator: "Layout do cliente e nota 6, linhas 316 e 390-391"
+    excerpt: "atualizar_cliente aceita S ou N, omite para S, e cliente inexistente é incluído apesar do valor."
+    status: "documented"
+  - id: "ev-order-items"
+    source_ref: "src-order-include"
+    locator: "Layout dos itens, linhas 331-338"
+    excerpt: "itens e item são obrigatórios; descrição, unidade, quantidade e valor_unitario são obrigatórios."
+    status: "documented"
+  - id: "ev-item-code"
+    source_ref: "src-order-include"
+    locator: "Layout e nota 7, linhas 333-335 e 392"
+    excerpt: "codigo de até 60 caracteres é usado para pesquisar produto; se localizado, outros campos vêm do cadastro."
+    status: "documented"
+  - id: "ev-item-description"
+    source_ref: "src-order-include"
+    locator: "Layout do item, linha 335"
+    excerpt: "descricao é obrigatória e admite até 120 caracteres."
+    status: "documented"
+  - id: "ev-item-unit"
+    source_ref: "src-order-include"
+    locator: "Layout do item, linha 336"
+    excerpt: "unidade é obrigatória e admite até 3 caracteres."
+    status: "documented"
+  - id: "ev-item-decimals"
+    source_ref: "src-order-include"
+    locator: "Layout e nota 2, linhas 337-338 e 387"
+    excerpt: "quantidade e valor_unitario são decimais obrigatórios e usam ponto como separador."
+    status: "documented"
+  - id: "ev-order-number"
+    source_ref: "src-order-include"
+    locator: "Layout do pedido, linha 369"
+    excerpt: "numero_pedido_ecommerce identifica o pedido no ecommerce ou sistema e admite até 50 caracteres."
+    status: "documented"
+  - id: "ev-include-response"
+    source_ref: "src-order-include"
+    locator: "Retorno do serviço, linhas 401-421"
+    excerpt: "O retorno traz processamento, status, erros condicionais e registro com id e numero."
+    status: "documented"
+  - id: "ev-contact-search-call"
+    source_ref: "src-contact-search"
+    locator: "Parâmetros e exemplo REST, linhas 283-299 e 336-368"
+    excerpt: "Pesquisa de contato usa POST contatos.pesquisa.php, pesquisa obrigatória, cpf_cnpj opcional e pagina."
+    status: "documented"
+  - id: "ev-contact-search-pagination"
+    source_ref: "src-contact-search"
+    locator: "Nota 4 e retorno, linhas 293-310"
+    excerpt: "pagina omite para 1, lista 100 registros, e o retorno informa pagina e numero_paginas."
+    status: "documented"
+  - id: "ev-contact-search-results"
+    source_ref: "src-contact-search"
+    locator: "Retorno do serviço, linhas 311-335"
+    excerpt: "Cada contato retornado pode trazer id, codigo, cpf_cnpj, endereco e email."
+    status: "documented"
+  - id: "ev-contact-get-call"
+    source_ref: "src-contact-get"
+    locator: "Parâmetros, retorno e exemplo REST, linhas 284-306 e 367-400"
+    excerpt: "Obter contato usa POST contato.obter.php com id e retorna o contato."
+    status: "documented"
+  - id: "ev-order-search-call"
+    source_ref: "src-order-search"
+    locator: "Parâmetros e exemplo REST, linhas 283-303 e 339-371"
+    excerpt: "Pesquisar pedidos aceita numeroEcommerce e pagina via POST pedidos.pesquisa.php."
+    status: "documented"
+  - id: "ev-order-search-pagination"
+    source_ref: "src-order-search"
+    locator: "Retorno do serviço, linhas 317-338"
+    excerpt: "A busca retorna pagina, numero_paginas e pedidos com id, numero e numero_ecommerce."
+    status: "documented"
+  - id: "ev-order-get-call"
+    source_ref: "src-order-get"
+    locator: "Parâmetros, retorno e exemplo REST, linhas 284-303 e 408-440"
+    excerpt: "Obter pedido usa POST pedido.obter.php com id e retorna o pedido."
+    status: "documented"
+  - id: "ev-processing-status"
+    source_ref: "src-processing-errors"
+    locator: "Status de Processamento, linhas 278-285"
+    excerpt: "3 significa processado corretamente; 1, 2 e 4 representam não processado, erros ou parcial."
+    status: "documented"
+  - id: "ev-error-codes"
+    source_ref: "src-processing-errors"
+    locator: "Códigos de Erros, linhas 286-310"
+    excerpt: "A tabela enumera credencial, limite, duplicidade, validação, não localizado, inesperado e manutenção."
+    status: "documented"
+  - id: "ev-http-status"
+    source_ref: "src-processing-errors"
+    locator: "Códigos HTTP, linhas 311-315"
+    excerpt: "A documentação lista HTTP 200 como solicitação processada."
+    status: "documented"
+  - id: "ev-rate-limits"
+    source_ref: "src-api-limits"
+    locator: "Limites, linhas 276-296"
+    excerpt: "Limites variam por plano; x-limit-api informa chamadas por minuto e consultas retornam até 100 registros."
+    status: "documented"
+  - id: "ev-order-status-open"
+    source_ref: "src-order-tables"
+    locator: "Situações dos Pedidos, linhas 278-290"
+    excerpt: "A tabela documenta aberto, aprovado, preparando_envio, faturado e demais situações."
+    status: "documented"
+  - id: "ev-api-separate-effects"
+    source_ref: "src-api-index"
+    locator: "Serviços de Pedidos, linhas 391-406"
+    excerpt: "Lançar estoque e lançar contas são operações oficiais separadas da inclusão do pedido."
+    status: "documented"
+runtime_types:
+  bindings:
+    - id: "b-order-number"
+      from_ref: "input.numero_pedido_ecommerce"
+      literal: null
+      destination:
+        location: "state"
+        path: "order_payload.numero_pedido_ecommerce"
+      transform:
+        kind: "string"
+        args:
+          - name: "strip"
+            value: true
+          - name: "task_input_ref"
+            value: "input-order-number"
+      evidence_refs:
+        - "ev-order-number"
+    - id: "b-customer-code"
+      from_ref: "input.cliente.codigo"
+      literal: null
+      destination:
+        location: "state"
+        path: "order_payload.cliente.codigo"
+      transform:
+        kind: "string"
+        args:
+          - name: "strip"
+            value: true
+          - name: "task_input_ref"
+            value: "input-customer-code"
+      evidence_refs:
+        - "ev-customer-code"
+    - id: "b-customer-name"
+      from_ref: "input.cliente.nome"
+      literal: null
+      destination:
+        location: "state"
+        path: "order_payload.cliente.nome"
+      transform:
+        kind: "string"
+        args:
+          - name: "strip"
+            value: true
+          - name: "task_input_ref"
+            value: "input-customer-name"
+      evidence_refs:
+        - "ev-customer-name"
+    - id: "b-customer-tax-id"
+      from_ref: "input.cliente.cpf_cnpj"
+      literal: null
+      destination:
+        location: "state"
+        path: "order_payload.cliente.cpf_cnpj"
+      transform:
+        kind: "string"
+        args:
+          - name: "strip"
+            value: true
+          - name: "task_input_ref"
+            value: "input-customer-tax-id"
+      evidence_refs:
+        - "ev-customer-tax-id"
+    - id: "b-customer-email"
+      from_ref: "input.cliente.email"
+      literal: null
+      destination:
+        location: "state"
+        path: "order_payload.cliente.email"
+      transform:
+        kind: "string"
+        args:
+          - name: "strip"
+            value: true
+          - name: "task_input_ref"
+            value: "input-customer-email"
+      evidence_refs:
+        - "ev-customer-email"
+    - id: "b-customer-address"
+      from_ref: "input.cliente.endereco"
+      literal: null
+      destination:
+        location: "state"
+        path: "order_payload.cliente.endereco"
+      transform:
+        kind: "string"
+        args:
+          - name: "strip"
+            value: true
+          - name: "task_input_ref"
+            value: "input-customer-address"
+      evidence_refs:
+        - "ev-customer-address"
+    - id: "b-items"
+      from_ref: "input.itens"
+      literal: null
+      destination:
+        location: "state"
+        path: "order_payload.itens"
+      transform:
+        kind: "list"
+        args:
+          - name: "wrap_key"
+            value: "item"
+          - name: "task_input_ref"
+            value: "input-items"
+      evidence_refs:
+        - "ev-order-items"
+    - id: "b-customer-object-validation"
+      from_ref: "input.cliente"
+      literal: null
+      destination:
+        location: "slot"
+        path: "validation.customer"
+      transform:
+        kind: "object"
+        args:
+          - name: "task_input_ref"
+            value: "input-customer"
+      evidence_refs:
+        - "ev-order-customer"
+    - id: "b-item-code-validation"
+      from_ref: "input.itens[*].codigo"
+      literal: null
+      destination:
+        location: "slot"
+        path: "validation.item_code"
+      transform:
+        kind: "list"
+        args:
+          - name: "task_input_ref"
+            value: "input-item-code"
+      evidence_refs:
+        - "ev-item-code"
+    - id: "b-item-description-validation"
+      from_ref: "input.itens[*].descricao"
+      literal: null
+      destination:
+        location: "slot"
+        path: "validation.item_description"
+      transform:
+        kind: "list"
+        args:
+          - name: "task_input_ref"
+            value: "input-item-description"
+      evidence_refs:
+        - "ev-item-description"
+    - id: "b-item-unit-validation"
+      from_ref: "input.itens[*].unidade"
+      literal: null
+      destination:
+        location: "slot"
+        path: "validation.item_unit"
+      transform:
+        kind: "list"
+        args:
+          - name: "task_input_ref"
+            value: "input-item-unit"
+      evidence_refs:
+        - "ev-item-unit"
+    - id: "b-item-quantity-validation"
+      from_ref: "input.itens[*].quantidade"
+      literal: null
+      destination:
+        location: "slot"
+        path: "validation.item_quantity"
+      transform:
+        kind: "list"
+        args:
+          - name: "task_input_ref"
+            value: "input-item-quantity"
+      evidence_refs:
+        - "ev-item-decimals"
+    - id: "b-item-unit-price-validation"
+      from_ref: "input.itens[*].valor_unitario"
+      literal: null
+      destination:
+        location: "slot"
+        path: "validation.item_unit_price"
+      transform:
+        kind: "list"
+        args:
+          - name: "task_input_ref"
+            value: "input-item-unit-price"
+      evidence_refs:
+        - "ev-item-decimals"
+    - id: "b-neutralize-customer-update"
+      from_ref: null
+      literal: "N"
+      destination:
+        location: "state"
+        path: "order_payload.cliente.atualizar_cliente"
+      transform:
+        kind: "identity"
+        args:
+          - name: "mode"
+            value: "literal"
+      evidence_refs:
+        - "ev-customer-update-default"
+    - id: "b-auth-token"
+      from_ref: "env.TINY_API_TOKEN"
+      literal: null
+      destination:
+        location: "request"
+        path: "form.token"
+      transform:
+        kind: "string"
+        args:
+          - name: "strip"
+            value: true
+      evidence_refs:
+        - "ev-auth-and-include-call"
+    - id: "b-format-json"
+      from_ref: null
+      literal: "JSON"
+      destination:
+        location: "request"
+        path: "form.formato"
+      transform:
+        kind: "identity"
+        args:
+          - name: "mode"
+            value: "literal"
+      evidence_refs:
+        - "ev-auth-and-include-call"
+    - id: "b-order-json"
+      from_ref: "state.order_payload"
+      literal: null
+      destination:
+        location: "request"
+        path: "form.pedido"
+      transform:
+        kind: "serialize_json"
+        args:
+          - name: "ensure_ascii"
+            value: false
+          - name: "wrap_key"
+            value: "pedido"
+      evidence_refs:
+        - "ev-auth-and-include-call"
+    - id: "b-contact-query"
+      from_ref: "input.cliente.codigo"
+      literal: null
+      destination:
+        location: "request"
+        path: "form.pesquisa"
+      transform:
+        kind: "string"
+        args:
+          - name: "strip"
+            value: true
+      evidence_refs:
+        - "ev-contact-search-call"
+    - id: "b-contact-tax-id-query"
+      from_ref: "input.cliente.cpf_cnpj"
+      literal: null
+      destination:
+        location: "request"
+        path: "form.cpf_cnpj"
+      transform:
+        kind: "string"
+        args:
+          - name: "strip"
+            value: true
+      evidence_refs:
+        - "ev-contact-search-call"
+    - id: "b-contact-page"
+      from_ref: "state.contact_page"
+      literal: null
+      destination:
+        location: "request"
+        path: "form.pagina"
+      transform:
+        kind: "integer"
+        args:
+          - name: "minimum"
+            value: 1
+      evidence_refs:
+        - "ev-contact-search-pagination"
+    - id: "b-contact-id"
+      from_ref: "state.contact_id"
+      literal: null
+      destination:
+        location: "request"
+        path: "form.id"
+      transform:
+        kind: "integer"
+        args:
+          - name: "minimum"
+            value: 1
+      evidence_refs:
+        - "ev-contact-get-call"
+    - id: "b-resolved-contact-id"
+      from_ref: "resolver.match.contato.id"
+      literal: null
+      destination:
+        location: "state"
+        path: "contact_id"
+      transform:
+        kind: "integer"
+        args:
+          - name: "minimum"
+            value: 1
+      evidence_refs:
+        - "ev-contact-search-results"
+    - id: "b-contact-id-before"
+      from_ref: "state.contact_id"
+      literal: null
+      destination:
+        location: "state"
+        path: "contact_id_before"
+      transform:
+        kind: "integer"
+        args:
+          - name: "minimum"
+            value: 1
+      evidence_refs:
+        - "ev-contact-search-results"
+    - id: "b-contact-id-after"
+      from_ref: "state.contact_id"
+      literal: null
+      destination:
+        location: "state"
+        path: "contact_id_after"
+      transform:
+        kind: "integer"
+        args:
+          - name: "minimum"
+            value: 1
+      evidence_refs:
+        - "ev-contact-search-results"
+    - id: "b-order-id"
+      from_ref: "state.order_id"
+      literal: null
+      destination:
+        location: "request"
+        path: "form.id"
+      transform:
+        kind: "integer"
+        args:
+          - name: "minimum"
+            value: 1
+      evidence_refs:
+        - "ev-order-get-call"
+    - id: "b-reconciled-order-id"
+      from_ref: "resolver.match.pedido.id"
+      literal: null
+      destination:
+        location: "state"
+        path: "order_id"
+      transform:
+        kind: "integer"
+        args:
+          - name: "minimum"
+            value: 1
+      evidence_refs:
+        - "ev-order-search-pagination"
+    - id: "b-order-search-number"
+      from_ref: "input.numero_pedido_ecommerce"
+      literal: null
+      destination:
+        location: "request"
+        path: "form.numeroEcommerce"
+      transform:
+        kind: "string"
+        args:
+          - name: "strip"
+            value: true
+      evidence_refs:
+        - "ev-order-search-call"
+    - id: "b-order-page"
+      from_ref: "state.order_page"
+      literal: null
+      destination:
+        location: "request"
+        path: "form.pagina"
+      transform:
+        kind: "integer"
+        args:
+          - name: "minimum"
+            value: 1
+      evidence_refs:
+        - "ev-order-search-pagination"
+    - id: "b-contact-before"
+      from_ref: "response.retorno.contato"
+      literal: null
+      destination:
+        location: "state"
+        path: "contact_before"
+      transform:
+        kind: "object"
+        args:
+          - name: "copy"
+            value: true
+      evidence_refs:
+        - "ev-contact-get-call"
+    - id: "b-contact-after"
+      from_ref: "response.retorno.contato"
+      literal: null
+      destination:
+        location: "state"
+        path: "contact_after"
+      transform:
+        kind: "object"
+        args:
+          - name: "copy"
+            value: true
+      evidence_refs:
+        - "ev-contact-get-call"
+    - id: "b-order-id-from-include"
+      from_ref: "response.retorno.registros[0].registro.id"
+      literal: null
+      destination:
+        location: "state"
+        path: "order_id"
+      transform:
+        kind: "integer"
+        args:
+          - name: "minimum"
+            value: 1
+      evidence_refs:
+        - "ev-include-response"
+    - id: "b-order-result"
+      from_ref: "response.retorno.pedido"
+      literal: null
+      destination:
+        location: "output"
+        path: "data.pedido"
+      transform:
+        kind: "object"
+        args:
+          - name: "copy"
+            value: true
+      evidence_refs:
+        - "ev-order-get-call"
+  signals:
+    - id: "signal-http-200"
+      channel: "http_status"
+      path: null
+      operator: "equals"
+      expected: 200
+      evidence_refs:
+        - "ev-http-status"
+      gap_ref: null
+    - id: "signal-status-ok"
+      channel: "response_body"
+      path: "retorno.status"
+      operator: "equals"
+      expected: "OK"
+      evidence_refs:
+        - "ev-include-response"
+      gap_ref: null
+    - id: "signal-status-error"
+      channel: "response_body"
+      path: "retorno.status"
+      operator: "equals"
+      expected: "Erro"
+      evidence_refs:
+        - "ev-include-response"
+      gap_ref: null
+    - id: "signal-processing-ok"
+      channel: "response_body"
+      path: "retorno.status_processamento"
+      operator: "equals"
+      expected: 3
+      evidence_refs:
+        - "ev-processing-status"
+      gap_ref: null
+    - id: "signal-api-code"
+      channel: "response_body"
+      path: "retorno.codigo_erro"
+      operator: "exists"
+      expected: true
+      evidence_refs:
+        - "ev-error-codes"
+      gap_ref: null
+    - id: "signal-empty-code"
+      channel: "response_body"
+      path: "retorno.codigo_erro"
+      operator: "equals"
+      expected: 20
+      evidence_refs:
+        - "ev-error-codes"
+      gap_ref: null
+    - id: "signal-order-id"
+      channel: "response_body"
+      path: "retorno.registros[0].registro.id"
+      operator: "exists"
+      expected: true
+      evidence_refs:
+        - "ev-include-response"
+      gap_ref: null
+    - id: "signal-contact-object"
+      channel: "response_body"
+      path: "retorno.contato.id"
+      operator: "exists"
+      expected: true
+      evidence_refs:
+        - "ev-contact-get-call"
+      gap_ref: null
+    - id: "signal-order-object"
+      channel: "response_body"
+      path: "retorno.pedido.id"
+      operator: "exists"
+      expected: true
+      evidence_refs:
+        - "ev-order-get-call"
+      gap_ref: null
+    - id: "signal-timeout-before-send"
+      channel: "transport"
+      path: "timeout_before_send"
+      operator: "exists"
+      expected: true
+      evidence_refs:
+        - "ev-http-status"
+      gap_ref: null
+    - id: "signal-timeout-after-send"
+      channel: "transport"
+      path: "timeout_after_send"
+      operator: "exists"
+      expected: true
+      evidence_refs:
+        - "ev-http-status"
+      gap_ref: null
+    - id: "signal-write-ahead"
+      channel: "journal"
+      path: "write_ahead"
+      operator: "exists"
+      expected: true
+      evidence_refs:
+        - "ev-auth-and-include-call"
+      gap_ref: null
+  predicates:
+    - id: "predicate-always"
+      left_ref: null
+      operator: "always"
+      right_ref: null
+      right_literal: null
+    - id: "predicate-http-ok"
+      left_ref: "signal-http-200"
+      operator: "equals"
+      right_ref: null
+      right_literal: true
+    - id: "predicate-response-ok"
+      left_ref: "signal-status-ok"
+      operator: "equals"
+      right_ref: null
+      right_literal: true
+    - id: "predicate-processing-ok"
+      left_ref: "signal-processing-ok"
+      operator: "equals"
+      right_ref: null
+      right_literal: true
+    - id: "predicate-order-id-exists"
+      left_ref: "signal-order-id"
+      operator: "equals"
+      right_ref: null
+      right_literal: true
+    - id: "predicate-contact-exists"
+      left_ref: "signal-contact-object"
+      operator: "equals"
+      right_ref: null
+      right_literal: true
+    - id: "predicate-order-exists"
+      left_ref: "signal-order-object"
+      operator: "equals"
+      right_ref: null
+      right_literal: true
+    - id: "predicate-contact-unique"
+      left_ref: "state.contact_match_count"
+      operator: "equals"
+      right_ref: null
+      right_literal: 1
+    - id: "predicate-contact-empty"
+      left_ref: "state.contact_match_count"
+      operator: "equals"
+      right_ref: null
+      right_literal: 0
+    - id: "predicate-contact-ambiguous"
+      left_ref: "state.contact_match_count"
+      operator: "gt"
+      right_ref: null
+      right_literal: 1
+    - id: "predicate-order-unique"
+      left_ref: "state.order_match_count"
+      operator: "equals"
+      right_ref: null
+      right_literal: 1
+    - id: "predicate-order-empty"
+      left_ref: "state.order_match_count"
+      operator: "equals"
+      right_ref: null
+      right_literal: 0
+    - id: "predicate-order-ambiguous"
+      left_ref: "state.order_match_count"
+      operator: "gt"
+      right_ref: null
+      right_literal: 1
+    - id: "predicate-contact-unchanged"
+      left_ref: "state.contact_before"
+      operator: "equals"
+      right_ref: "state.contact_after"
+      right_literal: null
+    - id: "predicate-contact-identity-preserved"
+      left_ref: "state.contact_id_before"
+      operator: "equals"
+      right_ref: "state.contact_id_after"
+      right_literal: null
+    - id: "predicate-customer-update-neutralized"
+      left_ref: "state.order_payload.cliente.atualizar_cliente"
+      operator: "equals"
+      right_ref: null
+      right_literal: "N"
+    - id: "predicate-customer-update-trigger"
+      left_ref: "state.order_payload.cliente.atualizar_cliente"
+      operator: "not_equals"
+      right_ref: null
+      right_literal: "N"
+    - id: "predicate-name-max"
+      left_ref: "length:input.cliente.nome"
+      operator: "lte"
+      right_ref: null
+      right_literal: 30
+    - id: "predicate-code-max"
+      left_ref: "length:input.cliente.codigo"
+      operator: "lte"
+      right_ref: null
+      right_literal: 30
+    - id: "predicate-tax-id-max"
+      left_ref: "length:input.cliente.cpf_cnpj"
+      operator: "lte"
+      right_ref: null
+      right_literal: 18
+    - id: "predicate-email-max"
+      left_ref: "length:input.cliente.email"
+      operator: "lte"
+      right_ref: null
+      right_literal: 50
+    - id: "predicate-address-max"
+      left_ref: "length:input.cliente.endereco"
+      operator: "lte"
+      right_ref: null
+      right_literal: 50
+    - id: "predicate-order-number-max"
+      left_ref: "length:input.numero_pedido_ecommerce"
+      operator: "lte"
+      right_ref: null
+      right_literal: 50
+    - id: "predicate-item-code-max"
+      left_ref: "max_length:input.itens[*].codigo"
+      operator: "lte"
+      right_ref: null
+      right_literal: 60
+    - id: "predicate-item-description-max"
+      left_ref: "max_length:input.itens[*].descricao"
+      operator: "lte"
+      right_ref: null
+      right_literal: 120
+    - id: "predicate-item-unit-max"
+      left_ref: "max_length:input.itens[*].unidade"
+      operator: "lte"
+      right_ref: null
+      right_literal: 3
+    - id: "predicate-items-nonempty"
+      left_ref: "length:input.itens"
+      operator: "gt"
+      right_ref: null
+      right_literal: 0
+  actions:
+    - id: "action-api-error"
+      kind: "emit_error"
+      target_ref: "signal-api-code"
+      parameters:
+        - name: "code"
+          value: "TINY_API_ERROR"
+        - name: "kind"
+          value: "api_rejection"
+        - name: "retryable_codes"
+          value:
+            - 6
+            - 11
+            - 35
+            - 99
+        - name: "suggestion"
+          value: "Corrija o erro indicado pela API; para limite ou manutenção, aguarde antes de nova execução."
+    - id: "action-contact-empty"
+      kind: "block"
+      target_ref: "resolver-existing-contact"
+      parameters:
+        - name: "code"
+          value: "CONTACT_NOT_FOUND"
+        - name: "suggestion"
+          value: "Cadastre ou identifique previamente um contato existente; o CLI não autoriza criação implícita."
+    - id: "action-contact-ambiguous"
+      kind: "ask"
+      target_ref: "resolver-existing-contact"
+      parameters:
+        - name: "code"
+          value: "CONTACT_AMBIGUOUS"
+        - name: "suggestion"
+          value: "Use código e CPF/CNPJ que resolvam exatamente um contato."
+    - id: "action-order-ambiguous"
+      kind: "block"
+      target_ref: "resolver-order-reconciliation"
+      parameters:
+        - name: "code"
+          value: "RECONCILIATION_AMBIGUOUS"
+        - name: "suggestion"
+          value: "Inspecione os pedidos com o número externo e não repita a escrita."
+    - id: "action-order-existing"
+      kind: "block"
+      target_ref: "resolver-order-reconciliation"
+      parameters:
+        - name: "code"
+          value: "ORDER_ALREADY_EXISTS"
+        - name: "suggestion"
+          value: "Use outro número externo ou retome a execução que criou o pedido existente."
+    - id: "action-reconcile"
+      kind: "reconcile"
+      target_ref: "resolver-order-reconciliation"
+      parameters:
+        - name: "on_empty"
+          value: "UNCERTAIN_COMMIT"
+        - name: "on_ambiguous"
+          value: "RECONCILIATION_AMBIGUOUS"
+        - name: "suggestion"
+          value: "Não repita a escrita; retome somente após uma reconciliação exata."
+    - id: "action-timeout-before-send"
+      kind: "emit_error"
+      target_ref: "signal-timeout-before-send"
+      parameters:
+        - name: "code"
+          value: "TIMEOUT_BEFORE_SEND"
+        - name: "retryable"
+          value: true
+        - name: "kind"
+          value: "timeout_before_send"
+        - name: "suggestion"
+          value: "Verifique conectividade; uma nova execução é segura porque nada foi enviado."
+    - id: "action-timeout-after-send"
+      kind: "transition"
+      target_ref: "resolver-order-reconciliation"
+      parameters:
+        - name: "state"
+          value: "incerto"
+        - name: "retry_write"
+          value: false
+        - name: "code"
+          value: "UNCERTAIN_COMMIT"
+        - name: "kind"
+          value: "unknown_commit"
+        - name: "suggestion"
+          value: "Retome com --resume; não repita a escrita."
+        - name: "transport_kind"
+          value: "timeout_after_send"
+    - id: "action-continue"
+      kind: "continue"
+      target_ref: null
+      parameters:
+        - name: "result"
+          value: "next"
+api_model:
+  base_url: "https://api.tiny.com.br/api2"
+  auth:
+    type: "token"
+    placement: "form_body"
+    name: "token"
+    evidence_refs:
+      - "ev-auth-and-include-call"
+      - "ev-api-lifecycle"
+    gap_ref: null
+  resources:
+    - id: "resource-order"
+      identity_field_refs:
+        - "response-order-id"
+        - "response-order-number"
+        - "response-order-number-ecommerce"
+    - id: "resource-contact"
+      identity_field_refs:
+        - "response-contact-id"
+        - "response-contact-code"
+        - "response-contact-tax-id"
+  constraints:
+    - id: "constraint-customer-name-max"
+      field_refs:
+        - "field-order-customer-name"
+      predicate_ref: "predicate-name-max"
+      evidence_refs:
+        - "ev-customer-name"
+      gap_ref: null
+    - id: "constraint-customer-code-max"
+      field_refs:
+        - "field-order-customer-code"
+      predicate_ref: "predicate-code-max"
+      evidence_refs:
+        - "ev-customer-code"
+      gap_ref: null
+    - id: "constraint-customer-tax-id-max"
+      field_refs:
+        - "field-order-customer-tax-id"
+      predicate_ref: "predicate-tax-id-max"
+      evidence_refs:
+        - "ev-customer-tax-id"
+      gap_ref: null
+    - id: "constraint-customer-email-max"
+      field_refs:
+        - "field-order-customer-email"
+      predicate_ref: "predicate-email-max"
+      evidence_refs:
+        - "ev-customer-email"
+      gap_ref: null
+    - id: "constraint-customer-address-max"
+      field_refs:
+        - "field-order-customer-address"
+      predicate_ref: "predicate-address-max"
+      evidence_refs:
+        - "ev-customer-address"
+      gap_ref: null
+    - id: "constraint-order-number-max"
+      field_refs:
+        - "field-order-number-ecommerce"
+      predicate_ref: "predicate-order-number-max"
+      evidence_refs:
+        - "ev-order-number"
+      gap_ref: null
+    - id: "constraint-item-code-max"
+      field_refs:
+        - "field-order-item-code"
+      predicate_ref: "predicate-item-code-max"
+      evidence_refs:
+        - "ev-item-code"
+      gap_ref: null
+    - id: "constraint-item-description-max"
+      field_refs:
+        - "field-order-item-description"
+      predicate_ref: "predicate-item-description-max"
+      evidence_refs:
+        - "ev-item-description"
+      gap_ref: null
+    - id: "constraint-item-unit-max"
+      field_refs:
+        - "field-order-item-unit"
+      predicate_ref: "predicate-item-unit-max"
+      evidence_refs:
+        - "ev-item-unit"
+      gap_ref: null
+    - id: "constraint-items-nonempty"
+      field_refs:
+        - "field-order-items"
+      predicate_ref: "predicate-items-nonempty"
+      evidence_refs:
+        - "ev-order-items"
+      gap_ref: null
+  operations:
+    - id: "op-contact-search"
+      capability: "search_existing_contact"
+      invocation:
+        method: "POST"
+        path: "/contatos.pesquisa.php"
+        encoding: "form_urlencoded"
+        content_type: "application/x-www-form-urlencoded"
+        evidence_refs:
+          - "ev-contact-search-call"
+        gap_ref: null
+      request:
+        fields:
+          - id: "field-contact-search-token"
+            path: "token"
+            type: "string"
+            required: true
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "open"
+              values: !!seq
+            constraint_refs: !!seq
+            default:
+              status: "not_applicable"
+              value: null
+              omission_effect_refs: !!seq
+              evidence_refs:
+                - "ev-contact-search-call"
+              gap_ref: null
+            evidence_refs:
+              - "ev-contact-search-call"
+            gap_ref: null
+          - id: "field-contact-search-query"
+            path: "pesquisa"
+            type: "string"
+            required: true
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "open"
+              values: !!seq
+            constraint_refs: !!seq
+            default:
+              status: "not_applicable"
+              value: null
+              omission_effect_refs: !!seq
+              evidence_refs:
+                - "ev-contact-search-call"
+              gap_ref: null
+            evidence_refs:
+              - "ev-contact-search-call"
+            gap_ref: null
+          - id: "field-contact-search-tax-id"
+            path: "cpf_cnpj"
+            type: "string"
+            required: false
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "open"
+              values: !!seq
+            constraint_refs: !!seq
+            default:
+              status: "unknown"
+              value: null
+              omission_effect_refs: !!seq
+              evidence_refs:
+                - "ev-contact-search-call"
+              gap_ref: "gap-contact-search-uniqueness"
+            evidence_refs:
+              - "ev-contact-search-call"
+            gap_ref: null
+          - id: "field-contact-search-page"
+            path: "pagina"
+            type: "integer"
+            required: false
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "not_applicable"
+              values: !!seq
+            constraint_refs: !!seq
+            default:
+              status: "documented"
+              value: 1
+              omission_effect_refs: !!seq
+              evidence_refs:
+                - "ev-contact-search-pagination"
+              gap_ref: null
+            evidence_refs:
+              - "ev-contact-search-pagination"
+            gap_ref: null
+          - id: "field-contact-search-format"
+            path: "formato"
+            type: "string"
+            required: true
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "closed"
+              values:
+                - "JSON"
+            constraint_refs: !!seq
+            default:
+              status: "not_applicable"
+              value: null
+              omission_effect_refs: !!seq
+              evidence_refs:
+                - "ev-contact-search-call"
+              gap_ref: null
+            evidence_refs:
+              - "ev-contact-search-call"
+            gap_ref: null
+      response:
+        success_signal_refs:
+          - "signal-http-200"
+          - "signal-status-ok"
+          - "signal-processing-ok"
+        empty_signal_refs:
+          - "signal-empty-code"
+        error_contracts:
+          - id: "error-contact-search-api"
+            signal_ref: "signal-status-error"
+            condition_predicate_ref: null
+            action_ref: "action-api-error"
+            evidence_refs:
+              - "ev-error-codes"
+            gap_ref: null
+        pagination:
+          mode: "page_number"
+          request_binding_refs:
+            - "b-contact-page"
+          response_field_refs:
+            - "response-contact-page"
+            - "response-contact-pages"
+          has_next_predicate_ref: "predicate-always"
+          evidence_refs:
+            - "ev-contact-search-pagination"
+          gap_ref: null
+        fields:
+          - id: "response-contact-page"
+            path: "retorno.pagina"
+            type: "integer"
+            required: true
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "not_applicable"
+              values: !!seq
+            constraint_refs: !!seq
+            evidence_refs:
+              - "ev-contact-search-pagination"
+            gap_ref: null
+          - id: "response-contact-pages"
+            path: "retorno.numero_paginas"
+            type: "integer"
+            required: true
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "not_applicable"
+              values: !!seq
+            constraint_refs: !!seq
+            evidence_refs:
+              - "ev-contact-search-pagination"
+            gap_ref: null
+          - id: "response-contact-id"
+            path: "retorno.contatos[*].contato.id"
+            type: "integer"
+            required: "conditional"
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "not_applicable"
+              values: !!seq
+            constraint_refs: !!seq
+            evidence_refs:
+              - "ev-contact-search-results"
+            gap_ref: null
+          - id: "response-contact-code"
+            path: "retorno.contatos[*].contato.codigo"
+            type: "string"
+            required: "conditional"
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "open"
+              values: !!seq
+            constraint_refs: !!seq
+            evidence_refs:
+              - "ev-contact-search-results"
+            gap_ref: null
+          - id: "response-contact-tax-id"
+            path: "retorno.contatos[*].contato.cpf_cnpj"
+            type: "string"
+            required: "conditional"
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "open"
+              values: !!seq
+            constraint_refs: !!seq
+            evidence_refs:
+              - "ev-contact-search-results"
+            gap_ref: null
+      effects: !!seq
+      reliability:
+        idempotency: "not_applicable"
+        key_field_refs:
+          - "field-contact-search-query"
+          - "field-contact-search-tax-id"
+        duplicate_signal_refs: !!seq
+        unknown_commit_action_ref: "action-continue"
+        read_back_operation_ref: null
+        evidence_refs:
+          - "ev-contact-search-call"
+        gap_refs:
+          - "gap-contact-search-uniqueness"
+      evidence_refs:
+        - "ev-contact-search-call"
+        - "ev-contact-search-pagination"
+      gap_refs:
+        - "gap-contact-search-uniqueness"
+    - id: "op-contact-get"
+      capability: "get_contact_snapshot"
+      invocation:
+        method: "POST"
+        path: "/contato.obter.php"
+        encoding: "form_urlencoded"
+        content_type: "application/x-www-form-urlencoded"
+        evidence_refs:
+          - "ev-contact-get-call"
+        gap_ref: null
+      request:
+        fields:
+          - id: "field-contact-get-token"
+            path: "token"
+            type: "string"
+            required: true
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "open"
+              values: !!seq
+            constraint_refs: !!seq
+            default:
+              status: "not_applicable"
+              value: null
+              omission_effect_refs: !!seq
+              evidence_refs:
+                - "ev-contact-get-call"
+              gap_ref: null
+            evidence_refs:
+              - "ev-contact-get-call"
+            gap_ref: null
+          - id: "field-contact-get-id"
+            path: "id"
+            type: "integer"
+            required: true
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "not_applicable"
+              values: !!seq
+            constraint_refs: !!seq
+            default:
+              status: "not_applicable"
+              value: null
+              omission_effect_refs: !!seq
+              evidence_refs:
+                - "ev-contact-get-call"
+              gap_ref: null
+            evidence_refs:
+              - "ev-contact-get-call"
+            gap_ref: null
+          - id: "field-contact-get-format"
+            path: "formato"
+            type: "string"
+            required: true
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "closed"
+              values:
+                - "JSON"
+            constraint_refs: !!seq
+            default:
+              status: "not_applicable"
+              value: null
+              omission_effect_refs: !!seq
+              evidence_refs:
+                - "ev-contact-get-call"
+              gap_ref: null
+            evidence_refs:
+              - "ev-contact-get-call"
+            gap_ref: null
+      response:
+        success_signal_refs:
+          - "signal-http-200"
+          - "signal-status-ok"
+          - "signal-processing-ok"
+          - "signal-contact-object"
+        empty_signal_refs:
+          - "signal-status-error"
+        error_contracts:
+          - id: "error-contact-get-api"
+            signal_ref: "signal-status-error"
+            condition_predicate_ref: null
+            action_ref: "action-api-error"
+            evidence_refs:
+              - "ev-error-codes"
+            gap_ref: null
+        pagination:
+          mode: "none"
+          request_binding_refs: !!seq
+          response_field_refs: !!seq
+          has_next_predicate_ref: null
+          evidence_refs:
+            - "ev-contact-get-call"
+          gap_ref: null
+        fields:
+          - id: "response-contact-object"
+            path: "retorno.contato"
+            type: "object"
+            required: "conditional"
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "not_applicable"
+              values: !!seq
+            constraint_refs: !!seq
+            evidence_refs:
+              - "ev-contact-get-call"
+            gap_ref: null
+      effects: !!seq
+      reliability:
+        idempotency: "not_applicable"
+        key_field_refs:
+          - "field-contact-get-id"
+        duplicate_signal_refs: !!seq
+        unknown_commit_action_ref: "action-continue"
+        read_back_operation_ref: null
+        evidence_refs:
+          - "ev-contact-get-call"
+        gap_refs: !!seq
+      evidence_refs:
+        - "ev-contact-get-call"
+      gap_refs: !!seq
+    - id: "op-order-include"
+      capability: "create_sales_order"
+      invocation:
+        method: "POST"
+        path: "/pedido.incluir.php"
+        encoding: "form_urlencoded"
+        content_type: "application/x-www-form-urlencoded"
+        evidence_refs:
+          - "ev-auth-and-include-call"
+        gap_ref: null
+      request:
+        fields:
+          - id: "field-order-token"
+            path: "token"
+            type: "string"
+            required: true
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "open"
+              values: !!seq
+            constraint_refs: !!seq
+            default:
+              status: "not_applicable"
+              value: null
+              omission_effect_refs: !!seq
+              evidence_refs:
+                - "ev-auth-and-include-call"
+              gap_ref: null
+            evidence_refs:
+              - "ev-auth-and-include-call"
+            gap_ref: null
+          - id: "field-order-body"
+            path: "pedido"
+            type: "object"
+            required: true
+            nullable: false
+            format: "json_string"
+            vocabulary:
+              status: "not_applicable"
+              values: !!seq
+            constraint_refs: !!seq
+            default:
+              status: "not_applicable"
+              value: null
+              omission_effect_refs: !!seq
+              evidence_refs:
+                - "ev-auth-and-include-call"
+              gap_ref: null
+            evidence_refs:
+              - "ev-auth-and-include-call"
+            gap_ref: null
+          - id: "field-order-format"
+            path: "formato"
+            type: "string"
+            required: true
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "closed"
+              values:
+                - "JSON"
+            constraint_refs: !!seq
+            default:
+              status: "not_applicable"
+              value: null
+              omission_effect_refs: !!seq
+              evidence_refs:
+                - "ev-auth-and-include-call"
+              gap_ref: null
+            evidence_refs:
+              - "ev-auth-and-include-call"
+            gap_ref: null
+          - id: "field-order-customer"
+            path: "pedido.cliente"
+            type: "object"
+            required: true
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "not_applicable"
+              values: !!seq
+            constraint_refs: !!seq
+            default:
+              status: "not_applicable"
+              value: null
+              omission_effect_refs: !!seq
+              evidence_refs:
+                - "ev-order-customer"
+              gap_ref: null
+            evidence_refs:
+              - "ev-order-customer"
+            gap_ref: null
+          - id: "field-order-customer-code"
+            path: "pedido.cliente.codigo"
+            type: "string"
+            required: false
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "open"
+              values: !!seq
+            constraint_refs:
+              - "constraint-customer-code-max"
+            default:
+              status: "unknown"
+              value: null
+              omission_effect_refs:
+                - "effect-contact-create"
+              evidence_refs:
+                - "ev-customer-code"
+              gap_ref: "gap-contact-search-uniqueness"
+            evidence_refs:
+              - "ev-customer-code"
+            gap_ref: null
+          - id: "field-order-customer-name"
+            path: "pedido.cliente.nome"
+            type: "string"
+            required: true
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "open"
+              values: !!seq
+            constraint_refs:
+              - "constraint-customer-name-max"
+            default:
+              status: "not_applicable"
+              value: null
+              omission_effect_refs: !!seq
+              evidence_refs:
+                - "ev-customer-name"
+              gap_ref: null
+            evidence_refs:
+              - "ev-customer-name"
+            gap_ref: null
+          - id: "field-order-customer-tax-id"
+            path: "pedido.cliente.cpf_cnpj"
+            type: "string"
+            required: false
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "open"
+              values: !!seq
+            constraint_refs:
+              - "constraint-customer-tax-id-max"
+            default:
+              status: "unknown"
+              value: null
+              omission_effect_refs:
+                - "effect-contact-create"
+              evidence_refs:
+                - "ev-customer-tax-id"
+              gap_ref: "gap-contact-search-uniqueness"
+            evidence_refs:
+              - "ev-customer-tax-id"
+            gap_ref: null
+          - id: "field-order-customer-email"
+            path: "pedido.cliente.email"
+            type: "string"
+            required: false
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "open"
+              values: !!seq
+            constraint_refs:
+              - "constraint-customer-email-max"
+            default:
+              status: "not_applicable"
+              value: null
+              omission_effect_refs: !!seq
+              evidence_refs:
+                - "ev-customer-email"
+              gap_ref: null
+            evidence_refs:
+              - "ev-customer-email"
+            gap_ref: null
+          - id: "field-order-customer-address"
+            path: "pedido.cliente.endereco"
+            type: "string"
+            required: false
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "open"
+              values: !!seq
+            constraint_refs:
+              - "constraint-customer-address-max"
+            default:
+              status: "not_applicable"
+              value: null
+              omission_effect_refs: !!seq
+              evidence_refs:
+                - "ev-customer-address"
+              gap_ref: null
+            evidence_refs:
+              - "ev-customer-address"
+            gap_ref: null
+          - id: "field-order-customer-update"
+            path: "pedido.cliente.atualizar_cliente"
+            type: "string"
+            required: false
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "closed"
+              values:
+                - "S"
+                - "N"
+            constraint_refs: !!seq
+            default:
+              status: "documented"
+              value: "S"
+              omission_effect_refs:
+                - "effect-contact-update"
+              evidence_refs:
+                - "ev-customer-update-default"
+              gap_ref: null
+            evidence_refs:
+              - "ev-customer-update-default"
+            gap_ref: null
+          - id: "field-order-items"
+            path: "pedido.itens"
+            type: "list"
+            required: true
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "not_applicable"
+              values: !!seq
+            constraint_refs:
+              - "constraint-items-nonempty"
+            default:
+              status: "not_applicable"
+              value: null
+              omission_effect_refs: !!seq
+              evidence_refs:
+                - "ev-order-items"
+              gap_ref: null
+            evidence_refs:
+              - "ev-order-items"
+            gap_ref: null
+          - id: "field-order-item-code"
+            path: "pedido.itens[*].item.codigo"
+            type: "string"
+            required: false
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "open"
+              values: !!seq
+            constraint_refs:
+              - "constraint-item-code-max"
+            default:
+              status: "not_applicable"
+              value: null
+              omission_effect_refs: !!seq
+              evidence_refs:
+                - "ev-item-code"
+              gap_ref: null
+            evidence_refs:
+              - "ev-item-code"
+            gap_ref: null
+          - id: "field-order-item-description"
+            path: "pedido.itens[*].item.descricao"
+            type: "string"
+            required: true
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "open"
+              values: !!seq
+            constraint_refs:
+              - "constraint-item-description-max"
+            default:
+              status: "not_applicable"
+              value: null
+              omission_effect_refs: !!seq
+              evidence_refs:
+                - "ev-item-description"
+              gap_ref: null
+            evidence_refs:
+              - "ev-item-description"
+            gap_ref: null
+          - id: "field-order-item-unit"
+            path: "pedido.itens[*].item.unidade"
+            type: "string"
+            required: true
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "open"
+              values: !!seq
+            constraint_refs:
+              - "constraint-item-unit-max"
+            default:
+              status: "not_applicable"
+              value: null
+              omission_effect_refs: !!seq
+              evidence_refs:
+                - "ev-item-unit"
+              gap_ref: null
+            evidence_refs:
+              - "ev-item-unit"
+            gap_ref: null
+          - id: "field-order-item-quantity"
+            path: "pedido.itens[*].item.quantidade"
+            type: "decimal"
+            required: true
+            nullable: false
+            format: "dot_decimal"
+            vocabulary:
+              status: "not_applicable"
+              values: !!seq
+            constraint_refs: !!seq
+            default:
+              status: "not_applicable"
+              value: null
+              omission_effect_refs: !!seq
+              evidence_refs:
+                - "ev-item-decimals"
+              gap_ref: null
+            evidence_refs:
+              - "ev-item-decimals"
+            gap_ref: null
+          - id: "field-order-item-unit-price"
+            path: "pedido.itens[*].item.valor_unitario"
+            type: "decimal"
+            required: true
+            nullable: false
+            format: "dot_decimal"
+            vocabulary:
+              status: "not_applicable"
+              values: !!seq
+            constraint_refs: !!seq
+            default:
+              status: "not_applicable"
+              value: null
+              omission_effect_refs: !!seq
+              evidence_refs:
+                - "ev-item-decimals"
+              gap_ref: null
+            evidence_refs:
+              - "ev-item-decimals"
+            gap_ref: null
+          - id: "field-order-number-ecommerce"
+            path: "pedido.numero_pedido_ecommerce"
+            type: "string"
+            required: false
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "open"
+              values: !!seq
+            constraint_refs:
+              - "constraint-order-number-max"
+            default:
+              status: "not_applicable"
+              value: null
+              omission_effect_refs: !!seq
+              evidence_refs:
+                - "ev-order-number"
+              gap_ref: null
+            evidence_refs:
+              - "ev-order-number"
+            gap_ref: null
+      response:
+        success_signal_refs:
+          - "signal-http-200"
+          - "signal-status-ok"
+          - "signal-processing-ok"
+          - "signal-order-id"
+        empty_signal_refs: !!seq
+        error_contracts:
+          - id: "error-order-include-api"
+            signal_ref: "signal-status-error"
+            condition_predicate_ref: null
+            action_ref: "action-api-error"
+            evidence_refs:
+              - "ev-error-codes"
+            gap_ref: null
+        pagination:
+          mode: "none"
+          request_binding_refs: !!seq
+          response_field_refs: !!seq
+          has_next_predicate_ref: null
+          evidence_refs:
+            - "ev-include-response"
+          gap_ref: null
+        fields:
+          - id: "response-order-created-id"
+            path: "retorno.registros[0].registro.id"
+            type: "integer"
+            required: "conditional"
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "not_applicable"
+              values: !!seq
+            constraint_refs: !!seq
+            evidence_refs:
+              - "ev-include-response"
+            gap_ref: null
+          - id: "response-order-created-number"
+            path: "retorno.registros[0].registro.numero"
+            type: "integer"
+            required: "conditional"
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "not_applicable"
+              values: !!seq
+            constraint_refs: !!seq
+            evidence_refs:
+              - "ev-include-response"
+            gap_ref: null
+      effects:
+        - id: "effect-order-create"
+          trigger_predicate_ref: "predicate-always"
+          resource_ref: "resource-order"
+          kind: "create"
+          field_refs:
+            - "field-order-body"
+          intended_by_task: true
+          neutralization_binding_ref: null
+          evidence_refs:
+            - "ev-auth-and-include-call"
+          gap_ref: null
+        - id: "effect-contact-update"
+          trigger_predicate_ref: "predicate-customer-update-trigger"
+          resource_ref: "resource-contact"
+          kind: "update"
+          field_refs:
+            - "field-order-customer-code"
+            - "field-order-customer-name"
+            - "field-order-customer-tax-id"
+            - "field-order-customer-email"
+            - "field-order-customer-address"
+          intended_by_task: false
+          neutralization_binding_ref: "b-neutralize-customer-update"
+          evidence_refs:
+            - "ev-customer-update-default"
+          gap_ref: null
+        - id: "effect-contact-create"
+          trigger_predicate_ref: "predicate-contact-empty"
+          resource_ref: "resource-contact"
+          kind: "create"
+          field_refs:
+            - "field-order-customer-code"
+            - "field-order-customer-name"
+            - "field-order-customer-tax-id"
+          intended_by_task: false
+          neutralization_binding_ref: null
+          evidence_refs:
+            - "ev-customer-update-default"
+          gap_ref: "gap-customer-match-semantics"
+      reliability:
+        idempotency: "emulated"
+        key_field_refs:
+          - "field-order-number-ecommerce"
+        duplicate_signal_refs:
+          - "signal-api-code"
+        unknown_commit_action_ref: "action-reconcile"
+        read_back_operation_ref: "op-order-get"
+        evidence_refs:
+          - "ev-order-number"
+          - "ev-order-search-call"
+        gap_refs:
+          - "gap-order-idempotency"
+          - "gap-order-number-uniqueness"
+      evidence_refs:
+        - "ev-auth-and-include-call"
+        - "ev-order-customer"
+        - "ev-order-items"
+        - "ev-include-response"
+      gap_refs:
+        - "gap-order-idempotency"
+        - "gap-order-number-uniqueness"
+    - id: "op-order-get"
+      capability: "verify_created_order"
+      invocation:
+        method: "POST"
+        path: "/pedido.obter.php"
+        encoding: "form_urlencoded"
+        content_type: "application/x-www-form-urlencoded"
+        evidence_refs:
+          - "ev-order-get-call"
+        gap_ref: null
+      request:
+        fields:
+          - id: "field-order-get-token"
+            path: "token"
+            type: "string"
+            required: true
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "open"
+              values: !!seq
+            constraint_refs: !!seq
+            default:
+              status: "not_applicable"
+              value: null
+              omission_effect_refs: !!seq
+              evidence_refs:
+                - "ev-order-get-call"
+              gap_ref: null
+            evidence_refs:
+              - "ev-order-get-call"
+            gap_ref: null
+          - id: "field-order-get-id"
+            path: "id"
+            type: "integer"
+            required: true
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "not_applicable"
+              values: !!seq
+            constraint_refs: !!seq
+            default:
+              status: "not_applicable"
+              value: null
+              omission_effect_refs: !!seq
+              evidence_refs:
+                - "ev-order-get-call"
+              gap_ref: null
+            evidence_refs:
+              - "ev-order-get-call"
+            gap_ref: null
+          - id: "field-order-get-format"
+            path: "formato"
+            type: "string"
+            required: true
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "closed"
+              values:
+                - "JSON"
+            constraint_refs: !!seq
+            default:
+              status: "not_applicable"
+              value: null
+              omission_effect_refs: !!seq
+              evidence_refs:
+                - "ev-order-get-call"
+              gap_ref: null
+            evidence_refs:
+              - "ev-order-get-call"
+            gap_ref: null
+      response:
+        success_signal_refs:
+          - "signal-http-200"
+          - "signal-status-ok"
+          - "signal-processing-ok"
+          - "signal-order-object"
+        empty_signal_refs:
+          - "signal-status-error"
+        error_contracts:
+          - id: "error-order-get-api"
+            signal_ref: "signal-status-error"
+            condition_predicate_ref: null
+            action_ref: "action-api-error"
+            evidence_refs:
+              - "ev-error-codes"
+            gap_ref: null
+        pagination:
+          mode: "none"
+          request_binding_refs: !!seq
+          response_field_refs: !!seq
+          has_next_predicate_ref: null
+          evidence_refs:
+            - "ev-order-get-call"
+          gap_ref: null
+        fields:
+          - id: "response-order-id"
+            path: "retorno.pedido.id"
+            type: "integer"
+            required: "conditional"
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "not_applicable"
+              values: !!seq
+            constraint_refs: !!seq
+            evidence_refs:
+              - "ev-order-get-call"
+            gap_ref: null
+          - id: "response-order-number"
+            path: "retorno.pedido.numero"
+            type: "integer"
+            required: "conditional"
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "not_applicable"
+              values: !!seq
+            constraint_refs: !!seq
+            evidence_refs:
+              - "ev-order-get-call"
+            gap_ref: null
+          - id: "response-order-number-ecommerce"
+            path: "retorno.pedido.numero_ecommerce"
+            type: "string"
+            required: "conditional"
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "open"
+              values: !!seq
+            constraint_refs: !!seq
+            evidence_refs:
+              - "ev-order-get-call"
+            gap_ref: null
+          - id: "response-order-customer"
+            path: "retorno.pedido.cliente"
+            type: "object"
+            required: true
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "not_applicable"
+              values: !!seq
+            constraint_refs: !!seq
+            evidence_refs:
+              - "ev-order-get-call"
+            gap_ref: null
+          - id: "response-order-items"
+            path: "retorno.pedido.itens"
+            type: "list"
+            required: true
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "not_applicable"
+              values: !!seq
+            constraint_refs: !!seq
+            evidence_refs:
+              - "ev-order-get-call"
+            gap_ref: null
+      effects: !!seq
+      reliability:
+        idempotency: "not_applicable"
+        key_field_refs:
+          - "field-order-get-id"
+        duplicate_signal_refs: !!seq
+        unknown_commit_action_ref: "action-continue"
+        read_back_operation_ref: null
+        evidence_refs:
+          - "ev-order-get-call"
+        gap_refs: !!seq
+      evidence_refs:
+        - "ev-order-get-call"
+      gap_refs: !!seq
+    - id: "op-order-search"
+      capability: "reconcile_order_by_external_number"
+      invocation:
+        method: "POST"
+        path: "/pedidos.pesquisa.php"
+        encoding: "form_urlencoded"
+        content_type: "application/x-www-form-urlencoded"
+        evidence_refs:
+          - "ev-order-search-call"
+        gap_ref: null
+      request:
+        fields:
+          - id: "field-order-search-token"
+            path: "token"
+            type: "string"
+            required: true
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "open"
+              values: !!seq
+            constraint_refs: !!seq
+            default:
+              status: "not_applicable"
+              value: null
+              omission_effect_refs: !!seq
+              evidence_refs:
+                - "ev-order-search-call"
+              gap_ref: null
+            evidence_refs:
+              - "ev-order-search-call"
+            gap_ref: null
+          - id: "field-order-search-number"
+            path: "numeroEcommerce"
+            type: "string"
+            required: false
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "open"
+              values: !!seq
+            constraint_refs: !!seq
+            default:
+              status: "unknown"
+              value: null
+              omission_effect_refs: !!seq
+              evidence_refs:
+                - "ev-order-search-call"
+              gap_ref: "gap-order-number-uniqueness"
+            evidence_refs:
+              - "ev-order-search-call"
+            gap_ref: null
+          - id: "field-order-search-page"
+            path: "pagina"
+            type: "integer"
+            required: false
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "not_applicable"
+              values: !!seq
+            constraint_refs: !!seq
+            default:
+              status: "documented"
+              value: 1
+              omission_effect_refs: !!seq
+              evidence_refs:
+                - "ev-order-search-pagination"
+              gap_ref: null
+            evidence_refs:
+              - "ev-order-search-pagination"
+            gap_ref: null
+          - id: "field-order-search-format"
+            path: "formato"
+            type: "string"
+            required: true
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "closed"
+              values:
+                - "JSON"
+            constraint_refs: !!seq
+            default:
+              status: "not_applicable"
+              value: null
+              omission_effect_refs: !!seq
+              evidence_refs:
+                - "ev-order-search-call"
+              gap_ref: null
+            evidence_refs:
+              - "ev-order-search-call"
+            gap_ref: null
+      response:
+        success_signal_refs:
+          - "signal-http-200"
+          - "signal-status-ok"
+          - "signal-processing-ok"
+        empty_signal_refs:
+          - "signal-empty-code"
+        error_contracts:
+          - id: "error-order-search-api"
+            signal_ref: "signal-status-error"
+            condition_predicate_ref: null
+            action_ref: "action-api-error"
+            evidence_refs:
+              - "ev-error-codes"
+            gap_ref: null
+        pagination:
+          mode: "page_number"
+          request_binding_refs:
+            - "b-order-page"
+          response_field_refs:
+            - "response-order-search-page"
+            - "response-order-search-pages"
+          has_next_predicate_ref: "predicate-always"
+          evidence_refs:
+            - "ev-order-search-pagination"
+          gap_ref: null
+        fields:
+          - id: "response-order-search-page"
+            path: "retorno.pagina"
+            type: "integer"
+            required: true
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "not_applicable"
+              values: !!seq
+            constraint_refs: !!seq
+            evidence_refs:
+              - "ev-order-search-pagination"
+            gap_ref: null
+          - id: "response-order-search-pages"
+            path: "retorno.numero_paginas"
+            type: "integer"
+            required: true
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "not_applicable"
+              values: !!seq
+            constraint_refs: !!seq
+            evidence_refs:
+              - "ev-order-search-pagination"
+            gap_ref: null
+          - id: "response-order-search-id"
+            path: "retorno.pedidos[*].pedido.id"
+            type: "integer"
+            required: "conditional"
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "not_applicable"
+              values: !!seq
+            constraint_refs: !!seq
+            evidence_refs:
+              - "ev-order-search-pagination"
+            gap_ref: null
+          - id: "response-order-search-number-ecommerce"
+            path: "retorno.pedidos[*].pedido.numero_ecommerce"
+            type: "string"
+            required: "conditional"
+            nullable: false
+            format: "none"
+            vocabulary:
+              status: "open"
+              values: !!seq
+            constraint_refs: !!seq
+            evidence_refs:
+              - "ev-order-search-pagination"
+            gap_ref: null
+      effects: !!seq
+      reliability:
+        idempotency: "not_applicable"
+        key_field_refs:
+          - "field-order-search-number"
+        duplicate_signal_refs: !!seq
+        unknown_commit_action_ref: "action-continue"
+        read_back_operation_ref: null
+        evidence_refs:
+          - "ev-order-search-call"
+        gap_refs:
+          - "gap-order-number-uniqueness"
+      evidence_refs:
+        - "ev-order-search-call"
+        - "ev-order-search-pagination"
+      gap_refs:
+        - "gap-order-number-uniqueness"
+  resolvers:
+    - id: "resolver-existing-contact"
+      operation_ref: "op-contact-search"
+      input_refs:
+        - "input-customer-code"
+        - "input-customer-tax-id"
+      query_binding_refs:
+        - "b-auth-token"
+        - "b-contact-query"
+        - "b-contact-tax-id-query"
+        - "b-contact-page"
+        - "b-format-json"
+      blocking_keys:
+        - field_ref: "response-contact-code"
+          exactness: "exact"
+          uniqueness: "unknown"
+          evidence_refs:
+            - "ev-contact-search-results"
+        - field_ref: "response-contact-tax-id"
+          exactness: "normalized"
+          uniqueness: "unknown"
+          evidence_refs:
+            - "ev-contact-search-results"
+      ambiguity_action_ref: "action-contact-ambiguous"
+      produced_binding_refs:
+        - "b-resolved-contact-id"
+      outcomes:
+        success_predicate_ref: "predicate-contact-unique"
+        empty_predicate_ref: "predicate-contact-empty"
+        error_signal_refs:
+          - "signal-status-error"
+      evidence_refs:
+        - "ev-contact-search-call"
+        - "ev-contact-search-results"
+      gap_refs:
+        - "gap-contact-search-uniqueness"
+    - id: "resolver-order-reconciliation"
+      operation_ref: "op-order-search"
+      input_refs:
+        - "input-order-number"
+      query_binding_refs:
+        - "b-auth-token"
+        - "b-order-search-number"
+        - "b-order-page"
+        - "b-format-json"
+      blocking_keys:
+        - field_ref: "response-order-search-number-ecommerce"
+          exactness: "exact"
+          uniqueness: "unknown"
+          evidence_refs:
+            - "ev-order-search-pagination"
+      ambiguity_action_ref: "action-order-ambiguous"
+      produced_binding_refs:
+        - "b-reconciled-order-id"
+      outcomes:
+        success_predicate_ref: "predicate-order-unique"
+        empty_predicate_ref: "predicate-order-empty"
+        error_signal_refs:
+          - "signal-status-error"
+      evidence_refs:
+        - "ev-order-search-call"
+        - "ev-order-search-pagination"
+      gap_refs:
+        - "gap-order-number-uniqueness"
+workflow:
+  slots:
+    - id: "slot-order-payload"
+      source: "input"
+      binding_ref: "b-order-json"
+      confirmation: "explicit"
+    - id: "slot-contact-identity"
+      source: "resolver"
+      binding_ref: "b-resolved-contact-id"
+      confirmation: "silent"
+    - id: "slot-customer-update-policy"
+      source: "default"
+      binding_ref: "b-neutralize-customer-update"
+      confirmation: "implicit"
+    - id: "slot-order-id"
+      source: "resolver"
+      binding_ref: "b-reconciled-order-id"
+      confirmation: "silent"
+  steps:
+    - id: "step-resolve-contact"
+      kind: "resolve"
+      uses_ref: "resolver-existing-contact"
+      input_binding_refs:
+        - "b-auth-token"
+        - "b-contact-query"
+        - "b-contact-tax-id-query"
+        - "b-contact-page"
+        - "b-format-json"
+      output_binding_refs:
+        - "b-resolved-contact-id"
+      precondition_predicate_refs:
+        - "predicate-always"
+      success_predicate_refs:
+        - "predicate-contact-unique"
+      on_error_action_ref: "action-contact-empty"
+    - id: "step-read-contact-before"
+      kind: "read"
+      uses_ref: "op-contact-get"
+      input_binding_refs:
+        - "b-auth-token"
+        - "b-contact-id"
+        - "b-format-json"
+      output_binding_refs:
+        - "b-contact-before"
+        - "b-contact-id-before"
+      precondition_predicate_refs:
+        - "predicate-contact-unique"
+      success_predicate_refs:
+        - "predicate-http-ok"
+        - "predicate-response-ok"
+        - "predicate-processing-ok"
+        - "predicate-contact-exists"
+      on_error_action_ref: "action-api-error"
+    - id: "step-check-order-duplicate"
+      kind: "resolve"
+      uses_ref: "resolver-order-reconciliation"
+      input_binding_refs:
+        - "b-auth-token"
+        - "b-order-search-number"
+        - "b-order-page"
+        - "b-format-json"
+      output_binding_refs:
+        - "b-reconciled-order-id"
+      precondition_predicate_refs:
+        - "predicate-contact-unique"
+      success_predicate_refs:
+        - "predicate-order-empty"
+      on_error_action_ref: "action-order-existing"
+    - id: "step-write-order"
+      kind: "write"
+      uses_ref: "op-order-include"
+      input_binding_refs:
+        - "b-auth-token"
+        - "b-order-json"
+        - "b-format-json"
+      output_binding_refs:
+        - "b-order-id-from-include"
+      precondition_predicate_refs:
+        - "predicate-contact-unique"
+        - "predicate-customer-update-neutralized"
+      success_predicate_refs:
+        - "predicate-http-ok"
+        - "predicate-response-ok"
+        - "predicate-processing-ok"
+        - "predicate-order-id-exists"
+      on_error_action_ref: "action-api-error"
+    - id: "step-read-order-after"
+      kind: "verify"
+      uses_ref: "op-order-get"
+      input_binding_refs:
+        - "b-auth-token"
+        - "b-order-id"
+        - "b-format-json"
+      output_binding_refs:
+        - "b-order-result"
+      precondition_predicate_refs:
+        - "predicate-order-id-exists"
+      success_predicate_refs:
+        - "predicate-http-ok"
+        - "predicate-response-ok"
+        - "predicate-processing-ok"
+        - "predicate-order-exists"
+      on_error_action_ref: "action-api-error"
+    - id: "step-resolve-contact-after"
+      kind: "verify"
+      uses_ref: "resolver-existing-contact"
+      input_binding_refs:
+        - "b-auth-token"
+        - "b-contact-query"
+        - "b-contact-tax-id-query"
+        - "b-contact-page"
+        - "b-format-json"
+      output_binding_refs:
+        - "b-resolved-contact-id"
+        - "b-contact-id-after"
+      precondition_predicate_refs:
+        - "predicate-order-exists"
+      success_predicate_refs:
+        - "predicate-contact-unique"
+        - "predicate-contact-identity-preserved"
+      on_error_action_ref: "action-contact-ambiguous"
+    - id: "step-read-contact-after"
+      kind: "verify"
+      uses_ref: "op-contact-get"
+      input_binding_refs:
+        - "b-auth-token"
+        - "b-contact-id"
+        - "b-format-json"
+      output_binding_refs:
+        - "b-contact-after"
+      precondition_predicate_refs:
+        - "predicate-order-exists"
+      success_predicate_refs:
+        - "predicate-http-ok"
+        - "predicate-response-ok"
+        - "predicate-processing-ok"
+        - "predicate-contact-exists"
+        - "predicate-contact-unchanged"
+      on_error_action_ref: "action-api-error"
+  fsm:
+    initial: "collecting"
+    states:
+      - id: "collecting"
+        final: false
+        outcome: null
+      - id: "resolving"
+        final: false
+        outcome: null
+      - id: "preview"
+        final: false
+        outcome: "preview"
+      - id: "intent_persisted"
+        final: false
+        outcome: null
+      - id: "writing"
+        final: false
+        outcome: null
+      - id: "verifying"
+        final: false
+        outcome: null
+      - id: "incerto"
+        final: false
+        outcome: "error"
+      - id: "succeeded"
+        final: true
+        outcome: "ok"
+      - id: "blocked"
+        final: true
+        outcome: "blocked"
+      - id: "failed"
+        final: true
+        outcome: "error"
+    transitions:
+      - from: "collecting"
+        predicate_ref: "predicate-always"
+        to: "resolving"
+        action_refs:
+          - "action-continue"
+      - from: "resolving"
+        predicate_ref: "predicate-contact-unique"
+        to: "preview"
+        action_refs:
+          - "action-continue"
+      - from: "resolving"
+        predicate_ref: "predicate-contact-empty"
+        to: "blocked"
+        action_refs:
+          - "action-contact-empty"
+      - from: "resolving"
+        predicate_ref: "predicate-contact-ambiguous"
+        to: "blocked"
+        action_refs:
+          - "action-contact-ambiguous"
+      - from: "preview"
+        predicate_ref: "predicate-customer-update-neutralized"
+        to: "intent_persisted"
+        action_refs:
+          - "action-continue"
+      - from: "intent_persisted"
+        predicate_ref: "predicate-always"
+        to: "writing"
+        action_refs:
+          - "action-continue"
+      - from: "writing"
+        predicate_ref: "predicate-order-id-exists"
+        to: "verifying"
+        action_refs:
+          - "action-continue"
+      - from: "writing"
+        predicate_ref: "predicate-always"
+        to: "incerto"
+        action_refs:
+          - "action-timeout-after-send"
+      - from: "incerto"
+        predicate_ref: "predicate-order-unique"
+        to: "verifying"
+        action_refs:
+          - "action-reconcile"
+      - from: "verifying"
+        predicate_ref: "predicate-contact-unchanged"
+        to: "succeeded"
+        action_refs:
+          - "action-continue"
+  pivot:
+    step_ref: "step-write-order"
+    confirmation: "required"
+    plan_hash: "sha256-canonical-plan"
+    preview_field_refs:
+      - "field-order-number-ecommerce"
+      - "field-order-customer-code"
+      - "field-order-customer-name"
+      - "field-order-customer-tax-id"
+      - "field-order-customer-email"
+      - "field-order-customer-address"
+      - "field-order-items"
+      - "field-order-customer-update"
+    intended_effect_refs:
+      - "effect-order-create"
+    neutralized_effect_refs:
+      - "effect-contact-update"
+  safety:
+    invariants:
+      - id: "invariant-contact-unchanged"
+        resource_ref: "resource-contact"
+        before_binding_refs:
+          - "b-contact-before"
+        after_binding_refs:
+          - "b-contact-after"
+        predicate_ref: "predicate-contact-unchanged"
+      - id: "invariant-contact-identity-preserved"
+        resource_ref: "resource-contact"
+        before_binding_refs:
+          - "b-contact-id-before"
+        after_binding_refs:
+          - "b-contact-id-after"
+        predicate_ref: "predicate-contact-identity-preserved"
+    dry_run_writes: 0
+    abort_writes: 0
+    timeout_after_write: "incerto"
+  output_schema_ref: "contracts/envelope.schema.json"
+gaps:
+  - id: "gap-customer-match-semantics"
+    subject_ref: "effect-contact-create"
+    unknown: "A documentação diz que código, nome e CPF/CNPJ pesquisam o cliente, mas não define se a correspondência usa conjunção, prioridade ou alternativa."
+    impact: "Mesmo após resolver código e CPF/CNPJ externamente, um nome divergente pode não ser localizado internamente e a inclusão cria outro contato ignorando atualizar_cliente=N."
+    safe_behavior: "Bloquear a base URL live oficial; em mock, testar busca prévia, neutralização, busca posterior e detecção de identidade duplicada."
+    authority_or_experiment: "Obter regra oficial de matching ou validar em conta autorizada com nome do pedido diferente do cadastro."
+    blocking: true
+  - id: "gap-contact-search-uniqueness"
+    subject_ref: "resolver-existing-contact"
+    unknown: "A documentação não garante unicidade nem explicita normalização da pesquisa de contatos."
+    impact: "Uma pesquisa ampla poderia selecionar o contato errado ou permitir criação implícita."
+    safe_behavior: "Paginar tudo, filtrar código exato e CPF/CNPJ normalizado, exigir exatamente um resultado e bloquear zero ou múltiplos."
+    authority_or_experiment: "Validar em conta autorizada com contatos colidentes."
+    blocking: false
+  - id: "gap-order-idempotency"
+    subject_ref: "op-order-include"
+    unknown: "A documentação não declara idempotência nem chave nativa para pedido.incluir.php."
+    impact: "Repetir após timeout pode duplicar pedido."
+    safe_behavior: "Persistir intenção, jamais repetir escrita de resultado desconhecido e reconciliar por leitura."
+    authority_or_experiment: "Confirmação oficial da Tiny/Olist ou experimento live autorizado."
+    blocking: false
+  - id: "gap-order-number-uniqueness"
+    subject_ref: "resolver-order-reconciliation"
+    unknown: "A documentação permite buscar por numeroEcommerce, mas não afirma que ele é único."
+    impact: "Read-back ambíguo não prova qual pedido foi criado."
+    safe_behavior: "Aceitar reconciliação somente com um resultado exato; zero ou múltiplos permanecem incertos e não repetem a escrita."
+    authority_or_experiment: "Validar regra de unicidade com a Tiny/Olist ou conta autorizada."
+    blocking: false
+validation:
+  saturation:
+    discovered_relevant_refs:
+      - "src-api-index"
+      - "src-order-include"
+      - "src-contact-search"
+      - "src-contact-get"
+      - "src-order-search"
+      - "src-order-get"
+      - "src-processing-errors"
+      - "src-api-limits"
+      - "src-order-tables"
+      - "https://tiny.com.br/api-docs/api2-tabelas-municipios"
+      - "https://tiny.com.br/api-docs/api2-tabelas-paises"
+      - "https://tiny.com.br/api-docs/api2-tabelas-formas-pagamento"
+    inspected_refs:
+      - "src-api-index"
+      - "src-order-include"
+      - "src-contact-search"
+      - "src-contact-get"
+      - "src-order-search"
+      - "src-order-get"
+      - "src-processing-errors"
+      - "src-api-limits"
+      - "src-order-tables"
+    justified_exclusions:
+      - ref: "https://tiny.com.br/api-docs/api2-tabelas-municipios"
+        reason: "Nenhum campo de cidade é consumido pela tarefa."
+      - ref: "https://tiny.com.br/api-docs/api2-tabelas-paises"
+        reason: "Nenhum campo de país é consumido pela tarefa."
+      - ref: "https://tiny.com.br/api-docs/api2-tabelas-formas-pagamento"
+        reason: "A tarefa não envia forma nem parcelas de pagamento."
+    relevant_source_refs:
+      - "src-api-index"
+      - "src-order-include"
+      - "src-contact-search"
+      - "src-contact-get"
+      - "src-order-search"
+      - "src-order-get"
+      - "src-processing-errors"
+      - "src-api-limits"
+      - "src-order-tables"
+    relevant_operation_refs:
+      - "op-contact-search"
+      - "op-contact-get"
+      - "op-order-include"
+      - "op-order-get"
+      - "op-order-search"
+    relevant_gap_refs:
+      - "gap-customer-match-semantics"
+      - "gap-contact-search-uniqueness"
+      - "gap-order-idempotency"
+      - "gap-order-number-uniqueness"
+    pass_1_source_refs:
+      - "src-api-index"
+      - "src-order-include"
+      - "src-contact-search"
+      - "src-contact-get"
+      - "src-order-search"
+      - "src-order-get"
+      - "src-processing-errors"
+      - "src-api-limits"
+      - "src-order-tables"
+    pass_2_source_refs:
+      - "src-api-index"
+      - "src-order-include"
+      - "src-contact-search"
+      - "src-contact-get"
+      - "src-order-search"
+      - "src-order-get"
+      - "src-processing-errors"
+      - "src-api-limits"
+      - "src-order-tables"
+    pass_1_material_changes: 0
+    pass_2_material_changes: 0
+  coverage:
+    task_needs:
+      - "need-authenticate"
+      - "need-resolve-existing-contact"
+      - "need-preserve-contact"
+      - "need-create-order"
+      - "need-verify-order"
+      - "need-recover-unknown-commit"
+    modeled_or_gapped_task_needs:
+      - "need-authenticate"
+      - "need-resolve-existing-contact"
+      - "need-preserve-contact"
+      - "need-create-order"
+      - "need-verify-order"
+      - "need-recover-unknown-commit"
+    documented_error_signals:
+      - "signal-status-error"
+      - "signal-api-code"
+    modeled_error_signals:
+      - "signal-status-error"
+      - "signal-api-code"
+    documented_default_effect_refs:
+      - "effect-contact-update"
+      - "effect-contact-create"
+    modeled_default_effect_refs:
+      - "effect-contact-update"
+      - "effect-contact-create"
+    pagination_contract_refs:
+      - "op-contact-search"
+      - "op-order-search"
+    complete_or_gapped_pagination_refs:
+      - "op-contact-search"
+      - "op-order-search"
+  integrity:
+    parser: "agent_first_yaml/1.0 (stdlib) and json/CPython"
+    syntax_ok: true
+    unknown_without_gap: !!seq
+    unresolved_refs: !!seq
+    forbidden_placeholders: !!seq
+    api_literals_hardcoded_in_engine: !!seq

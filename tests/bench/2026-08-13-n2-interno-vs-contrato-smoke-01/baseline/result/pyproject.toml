@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tiny-agent-first-cli"
+version = "0.1.0"
+description = "Contract-driven CLI to register a Tiny/Olist API 2.0 sales order safely"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+tiny-agent-first = "cli.__main__:main"
+
+[tool.setuptools]
+packages = ["cli"]
+
+[tool.setuptools.data-files]
+"contracts" = [
+  "contracts/agent-first.yaml",
+  "contracts/agent-first.schema.json",
+  "contracts/envelope.schema.json"
+]
