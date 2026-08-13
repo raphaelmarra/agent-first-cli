@@ -3,7 +3,7 @@ name: modelar-api-agent-first
 description: Use quando o usuário pedir para levantar ou modelar uma API, transformar documentação raw em ODG, executar o Núcleo 1 ou preparar o insumo do Núcleo 2 para uma tarefa de negócio.
 ---
 
-# Modelar API agent-first — N1 v4.1-candidate
+# Modelar API agent-first — N1 v4.2-candidate
 
 Produza um `odg.yaml` suficiente para o Núcleo 2 ou prove, sem inventar, por que o handoff está bloqueado.
 
@@ -119,6 +119,8 @@ Em `consumes|produces`, ambos os `field_ref` são obrigatórios. Em `writes`, us
 
 Separe em cada erro o sinal, a condição e a ação corretiva. Condição e ação têm evidências independentes; sem fonte da ação, registre-a como `unknown`.
 
+Todo sinal documentado em outcome `error` deve apontar para um contrato em `errors[]`. Se a fonte trouxer apenas o status, crie o contrato com esse sinal e gaps próprios para condição ou ação desconhecidas; não agregue sinais e omita seus contratos.
+
 Para escrita, embuta valor estruturado, envelope, serialização no wire e content type sustentados pela fonte. Rotule a transformação como `literal`, `normalized`, `translated` ou `composed`; composição nunca é `documented`.
 
 ### 4. Registrar a prova
@@ -150,7 +152,7 @@ Todo `id` é globalmente único, minúsculo e qualificado por ponto. Use estes p
 
 ```yaml
 odg:
-  contract_version: "n1-odg/4.1-candidate"
+  contract_version: "n1-odg/4.2-candidate"
   operational_core:
     api:
       id: "<api-id>"
@@ -180,7 +182,7 @@ odg:
     target_task:
       id: "<task-id>"
       objective: "<objective>"
-      pivot_ref: "<operation-ref>"
+      pivot_ref: "<operation-ref-or-null-when-BLOCKED>"
       closure_policy: "<policy>"
       input_slots:
         - id: "<slot-id>"
@@ -264,6 +266,7 @@ odg:
                   evidence_refs:
                     - "<evidence-ref>"
               field_refs: []
+              error_refs: []
               evidence_refs: []
               gap_ref: null
           fields:
@@ -327,6 +330,18 @@ odg:
             field_refs:
               - "<field-ref>"
             predicate: null
+            evidence_refs:
+              - "<evidence-ref>"
+            gap_ref: null
+          - id: "<relational-constraint-id>"
+            type: "relational"
+            field_refs:
+              - "<field-ref>"
+            predicate:
+              left_field_ref: "<field-ref>"
+              operator: "<eq-or-ne-or-gt-or-gte-or-lt-or-lte-or-in-or-not_in-or-matches>"
+              right_field_ref: null
+              literal: null
             evidence_refs:
               - "<evidence-ref>"
             gap_ref: null
@@ -543,6 +558,7 @@ odg:
       syntax_ok: true
       structure_ok: true
       string_round_trip_ok: true
+      error_coverage_ok: true
       unknown_keys: []
       duplicate_ids: []
       unresolved_refs: []
@@ -550,6 +566,8 @@ odg:
 ```
 
 Uma evidência contém `id`, `source_ref`, `locator`, `excerpt`, `epistemic_status` e `transformation`; `support_refs` aponta somente para IDs de outras evidências que sustentam uma inferência. Um binding contém origem, destino, transformação, condição e `evidence_ref`. Um gap contém pergunta, impacto, `blocking_for`, comportamento seguro e ref da sua prova.
+
+Em outcomes `success|empty`, `error_refs` fica vazio. Em outcome `error`, `error_refs` contém todos e somente os contratos aplicáveis; cada contrato aparece em exatamente um outcome da operação.
 
 Refs de default apontam para IDs de `produced_bindings`. A cobertura deve satisfazer `classified = modeled_deep + stub_external + excluded + access_gap`, `pending = 0` e `operation_candidates_discovered = classified`.
 
@@ -563,6 +581,7 @@ Antes de entregar, confirme:
 - percorra a árvore carregada e rejeite qualquer chave ausente ou desconhecida em relação ao contrato embutido;
 - confirme zero ID duplicado, ref sem alvo e marcador `<...>` residual; registre parser e resultados em `assurance.validation`;
 - confirme que todo string permaneceu idêntico depois do parse; truncamento ou chave nula inesperada reprova;
+- confirme que todo sinal documentado de erro possui contrato em `errors[]` e registre `error_coverage_ok`;
 - não há candidato pendente e a saturação está provada;
 - cada uma das duas passadas finais cobre a fronteira completa de fontes, candidatos e gaps; uma lista vazia só é válida quando a fronteira correspondente realmente era vazia;
 - toda necessidade da tarefa está fechada ou classificada como gap;
