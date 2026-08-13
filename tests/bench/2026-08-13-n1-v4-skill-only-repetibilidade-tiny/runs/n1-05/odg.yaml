@@ -1,0 +1,312 @@
+odg:
+  contract_version: n1-odg/4.0-candidate
+  operational_core:
+    api:
+      id: api.olist_erp_v3
+      version: {value: "3.1", evidence_refs: [evidence.v3.version-base], gap_ref: null}
+      base_urls:
+        - {id: base.olist_erp_v3.public, url: "https://api.tiny.com.br/public-api/v3", evidence_refs: [evidence.v3.version-base]}
+      auth_schemes:
+        - id: auth.olist_erp_v3.oauth2_bearer
+          type: oauth2_authorization_code_bearer
+          fields:
+            - {id: field.auth.olist_erp_v3.oauth2_bearer.request.authorization, name: Authorization, placement: header, required: true, evidence_refs: [evidence.auth.bearer], gap_ref: null}
+          evidence_refs: [evidence.auth.bearer, evidence.v3.security-scheme]
+          gap_ref: null
+    target_task:
+      id: task.cadastrar_pedido
+      objective: Cadastrar pedido de venda com deduplicacao, reconciliacao de resposta perdida e read-back.
+      pivot_ref: op.olist_erp_v3.orders.create
+      closure_policy: Usar a V3 indicada pela fonte inicial, coletar IDs diretos e numero externo estavel e fechar a escrita por listagem e obtencao; fatos ausentes permanecem gaps.
+      input_slots:
+        - {id: slot.order.external-number, type: string, required: true, cardinality: one, description: Identificador estavel do pedido no sistema de origem para reconciliacao.}
+        - {id: slot.order.contact-id, type: integer, required: true, cardinality: one, description: Identificador do contato ja resolvido.}
+        - {id: slot.order.item, type: object, required: true, cardinality: many, description: "Item com produto.id, quantidade e valorUnitario."}
+        - {id: slot.order.optional-data, type: object, required: false, cardinality: one, description: Situacao, datas e observacoes opcionais.}
+      operation_refs: [op.olist_erp_v3.orders.create, op.olist_erp_v3.orders.list, op.olist_erp_v3.orders.get]
+      resolver_refs: [resolver.olist_erp_v3.order-by-external-number]
+      resource_refs: [resource.olist_erp_v3.order]
+      blocking_gap_refs: [gap.olist_erp_v3.order-create-idempotency, gap.olist_erp_v3.external-number-reconciliation, gap.olist_erp_v3.created-id-readback-binding]
+    operations:
+      - id: op.olist_erp_v3.orders.create
+        capability: {action: create, resource: sales-order, evidence_refs: [evidence.create.contract]}
+        invocation: {method: POST, path: /pedidos, base_url_ref: base.olist_erp_v3.public, auth_ref: auth.olist_erp_v3.oauth2_bearer, encoding: json, content_type: application/json, evidence_refs: [evidence.create.contract], gap_refs: []}
+        request:
+          envelope: {shape: object, evidence_refs: [evidence.create.contract, evidence.create.fields], gap_ref: null}
+          fields:
+            - {id: field.op.olist_erp_v3.orders.create.request.id-contact, path: idContato, type: integer, required: false, nullable: true, format: null, vocab: {mode: open, values: []}, documented_default: null, slot: informable, match_role: blocking-key, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.create.fields], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.create.request.ecommerce, path: ecommerce, type: object, required: false, nullable: unknown, format: null, vocab: {mode: open, values: []}, documented_default: null, slot: data, match_role: none, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.create.fields], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.create.request.ecommerce.external-number, path: ecommerce.numeroPedidoEcommerce, type: string, required: false, nullable: true, format: null, vocab: {mode: open, values: []}, documented_default: null, slot: informable, match_role: blocking-key, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.create.fields], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.create.request.items, path: "itens[]", type: array, required: false, nullable: unknown, format: null, vocab: {mode: open, values: []}, documented_default: null, slot: data, match_role: none, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.create.fields], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.create.request.items.product-id, path: "itens[].produto.id", type: integer, required: false, nullable: false, format: null, vocab: {mode: open, values: []}, documented_default: null, slot: informable, match_role: blocking-key, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.create.fields], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.create.request.items.product-type, path: "itens[].produto.tipo", type: string, required: false, nullable: true, format: null, vocab: {mode: closed, values: [P, S]}, documented_default: null, slot: data, match_role: none, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.create.fields], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.create.request.items.quantity, path: "itens[].quantidade", type: number, required: false, nullable: true, format: float, vocab: {mode: open, values: []}, documented_default: null, slot: data, match_role: none, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.create.fields], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.create.request.items.unit-value, path: "itens[].valorUnitario", type: number, required: false, nullable: true, format: float, vocab: {mode: open, values: []}, documented_default: null, slot: data, match_role: none, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.create.fields], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.create.request.status, path: situacao, type: integer, required: false, nullable: true, format: null, vocab: {mode: closed, values: [8, 0, 3, 4, 1, 7, 5, 6, 2, 9]}, documented_default: null, slot: data, match_role: none, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.create.fields], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.create.request.date, path: data, type: string, required: false, nullable: true, format: date, vocab: {mode: open, values: []}, documented_default: null, slot: data, match_role: none, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.create.fields], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.create.request.notes, path: observacoes, type: string, required: false, nullable: true, format: null, vocab: {mode: open, values: []}, documented_default: null, slot: data, match_role: none, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.create.fields], gap_ref: null}
+        response:
+          success_envelope: {shape: object, evidence_refs: [evidence.create.response], gap_ref: null}
+          error_envelope: {shape: ErrorDTO-or-empty-body, evidence_refs: [evidence.error.contract], gap_ref: null}
+          parser_layers: [json]
+          pagination: {mode: none, request_field_refs: [], response_field_refs: [], evidence_refs: [evidence.create.contract], gap_ref: null}
+          outcomes:
+            - {id: outcome.olist_erp_v3.orders.create.success, kind: success, signals: [{kind: http-status, path: null, value: 200, evidence_refs: [evidence.create.contract]}], field_refs: [field.op.olist_erp_v3.orders.create.response.id, field.op.olist_erp_v3.orders.create.response.number], evidence_refs: [evidence.create.response], gap_ref: null}
+            - {id: outcome.olist_erp_v3.orders.create.error, kind: error, signals: [{kind: http-status, path: null, value: "400|401|403|404|500|503", evidence_refs: [evidence.error.contract]}], field_refs: [field.op.olist_erp_v3.orders.create.response.error-message, field.op.olist_erp_v3.orders.create.response.error-details], evidence_refs: [evidence.error.contract], gap_ref: null}
+          fields:
+            - {id: field.op.olist_erp_v3.orders.create.response.id, path: id, type: integer, required: unknown, nullable: unknown, format: null, vocab: {mode: open, values: []}, documented_default: null, slot: requestable, match_role: match-evidence, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.create.response], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.create.response.number, path: numeroPedido, type: string, required: unknown, nullable: unknown, format: null, vocab: {mode: open, values: []}, documented_default: null, slot: requestable, match_role: match-evidence, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.create.response], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.create.response.error-message, path: mensagem, type: string, required: unknown, nullable: unknown, format: null, vocab: {mode: open, values: []}, documented_default: null, slot: requestable, match_role: none, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.error.contract], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.create.response.error-details, path: "detalhes[]", type: array, required: false, nullable: true, format: null, vocab: {mode: open, values: []}, documented_default: null, slot: requestable, match_role: none, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.error.contract], gap_ref: null}
+        semantics:
+          when_to_use: {value: Criar um novo pedido de venda., evidence_refs: [evidence.create.contract], gap_ref: null}
+          when_not_to_use: {value: Nao repetir automaticamente quando o resultado da primeira escrita for desconhecido., evidence_refs: [], gap_ref: gap.olist_erp_v3.order-create-idempotency}
+          side_effects:
+            - {id: effect.olist_erp_v3.orders.create.order, resource_ref: resource.olist_erp_v3.order, effect: creates, evidence_refs: [evidence.write.order], gap_ref: null}
+        api_risk: {value: write, evidence_refs: [evidence.create.contract]}
+        native_role: {value: null, evidence_refs: [], gap_ref: null}
+        idempotency:
+          value: unknown
+          epistemic_status: unknown
+          scope: null
+          key_field_ref: null
+          duplicate_signal_ref: null
+          unknown_commit: {reconciliation_operation_ref: op.olist_erp_v3.orders.list, query_binding_refs: [binding.olist_erp_v3.reconcile.external-number], safe_behavior: Nao reenviar; paginar e exigir exatamente um match literal validado.}
+          read_back_ref: op.olist_erp_v3.orders.get
+          evidence_refs: []
+          gap_ref: gap.olist_erp_v3.order-create-idempotency
+        constraints: []
+        errors:
+          - id: error.olist_erp_v3.orders.create.http
+            signal: {http_status: "400|401|403|404|500|503", api_code: null, message_pattern: null, location: global, evidence_refs: [evidence.error.contract]}
+            condition: {value: A API rejeitou, negou, nao encontrou ou falhou ao processar., evidence_refs: [evidence.error.contract], gap_ref: null}
+            corrective_action: {status: unknown, value: null, evidence_refs: [], gap_ref: gap.olist_erp_v3.http-corrective-actions}
+        example_refs: [example.olist_erp_v3.orders.create.request]
+        evidence_refs: [evidence.create.contract, evidence.create.fields, evidence.create.response]
+        gap_refs: [gap.olist_erp_v3.order-create-idempotency, gap.olist_erp_v3.external-number-reconciliation, gap.olist_erp_v3.created-id-readback-binding]
+      - id: op.olist_erp_v3.orders.list
+        capability: {action: list, resource: sales-order, evidence_refs: [evidence.list.contract]}
+        invocation: {method: GET, path: /pedidos, base_url_ref: base.olist_erp_v3.public, auth_ref: auth.olist_erp_v3.oauth2_bearer, encoding: query, content_type: application/json, evidence_refs: [evidence.list.contract], gap_refs: []}
+        request:
+          envelope: {shape: query-parameters, evidence_refs: [evidence.list.contract], gap_ref: null}
+          fields:
+            - {id: field.op.olist_erp_v3.orders.list.request.external-number, path: numeroPedidoEcommerce, type: string, required: false, nullable: false, format: null, vocab: {mode: open, values: []}, documented_default: null, slot: informable, match_role: blocking-key, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.list.contract], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.list.request.limit, path: limit, type: integer, required: false, nullable: false, format: null, vocab: {mode: open, values: []}, documented_default: 100, slot: data, match_role: none, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.list.contract], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.list.request.offset, path: offset, type: integer, required: false, nullable: false, format: null, vocab: {mode: open, values: []}, documented_default: 0, slot: data, match_role: none, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.list.contract], gap_ref: null}
+        response:
+          success_envelope: {shape: "{itens: array, paginacao: object}", evidence_refs: [evidence.list.response], gap_ref: null}
+          error_envelope: {shape: ErrorDTO-or-empty-body, evidence_refs: [evidence.error.contract], gap_ref: null}
+          parser_layers: [json]
+          pagination: {mode: limit-offset, request_field_refs: [field.op.olist_erp_v3.orders.list.request.limit, field.op.olist_erp_v3.orders.list.request.offset], response_field_refs: [field.op.olist_erp_v3.orders.list.response.pagination.limit, field.op.olist_erp_v3.orders.list.response.pagination.offset, field.op.olist_erp_v3.orders.list.response.pagination.total], evidence_refs: [evidence.list.contract, evidence.list.response], gap_ref: null}
+          outcomes:
+            - {id: outcome.olist_erp_v3.orders.list.success, kind: success, signals: [{kind: http-status, path: null, value: 200, evidence_refs: [evidence.list.contract]}], field_refs: [field.op.olist_erp_v3.orders.list.response.items, field.op.olist_erp_v3.orders.list.response.item.id, field.op.olist_erp_v3.orders.list.response.item.external-number], evidence_refs: [evidence.list.response], gap_ref: null}
+            - {id: outcome.olist_erp_v3.orders.list.empty, kind: empty, signals: [{kind: empty-collection, path: itens, value: "[]", evidence_refs: [evidence.list.response]}], field_refs: [field.op.olist_erp_v3.orders.list.response.items], evidence_refs: [evidence.list.response], gap_ref: null}
+            - {id: outcome.olist_erp_v3.orders.list.error, kind: error, signals: [{kind: http-status, path: null, value: "400|401|403|404|500|503", evidence_refs: [evidence.error.contract]}], field_refs: [field.op.olist_erp_v3.orders.list.response.error-message, field.op.olist_erp_v3.orders.list.response.error-details], evidence_refs: [evidence.error.contract], gap_ref: null}
+          fields:
+            - {id: field.op.olist_erp_v3.orders.list.response.items, path: "itens[]", type: array, required: unknown, nullable: unknown, format: null, vocab: {mode: open, values: []}, documented_default: null, slot: requestable, match_role: none, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.list.response], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.list.response.item.id, path: "itens[].id", type: integer, required: unknown, nullable: true, format: null, vocab: {mode: open, values: []}, documented_default: null, slot: requestable, match_role: match-evidence, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.list.response], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.list.response.item.external-number, path: "itens[].ecommerce.numeroPedidoEcommerce", type: string, required: unknown, nullable: true, format: null, vocab: {mode: open, values: []}, documented_default: null, slot: requestable, match_role: match-evidence, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.list.response], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.list.response.pagination.limit, path: paginacao.limit, type: integer, required: unknown, nullable: unknown, format: null, vocab: {mode: open, values: []}, documented_default: null, slot: requestable, match_role: none, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.list.response], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.list.response.pagination.offset, path: paginacao.offset, type: integer, required: unknown, nullable: unknown, format: null, vocab: {mode: open, values: []}, documented_default: null, slot: requestable, match_role: none, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.list.response], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.list.response.pagination.total, path: paginacao.total, type: integer, required: unknown, nullable: unknown, format: null, vocab: {mode: open, values: []}, documented_default: null, slot: requestable, match_role: none, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.list.response], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.list.response.error-message, path: mensagem, type: string, required: unknown, nullable: unknown, format: null, vocab: {mode: open, values: []}, documented_default: null, slot: requestable, match_role: none, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.error.contract], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.list.response.error-details, path: "detalhes[]", type: array, required: false, nullable: true, format: null, vocab: {mode: open, values: []}, documented_default: null, slot: requestable, match_role: none, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.error.contract], gap_ref: null}
+        semantics:
+          when_to_use: {value: Listar e filtrar pedidos pelo numero do pedido no e-commerce., evidence_refs: [evidence.list.contract], gap_ref: null}
+          when_not_to_use: {value: Nao tratar o filtro como garantia de match exato ou unico., evidence_refs: [], gap_ref: gap.olist_erp_v3.external-number-reconciliation}
+          side_effects: []
+        api_risk: {value: read, evidence_refs: [evidence.list.contract]}
+        native_role: {value: match, evidence_refs: [evidence.list.contract], gap_ref: gap.olist_erp_v3.external-number-reconciliation}
+        idempotency: {value: not_applicable, epistemic_status: documented, scope: read-only, key_field_ref: null, duplicate_signal_ref: null, unknown_commit: {reconciliation_operation_ref: null, query_binding_refs: [], safe_behavior: not_applicable}, read_back_ref: null, evidence_refs: [evidence.list.contract], gap_ref: null}
+        constraints: []
+        errors:
+          - id: error.olist_erp_v3.orders.list.http
+            signal: {http_status: "400|401|403|404|500|503", api_code: null, message_pattern: null, location: global, evidence_refs: [evidence.error.contract]}
+            condition: {value: A API rejeitou, negou, nao encontrou ou falhou ao consultar., evidence_refs: [evidence.error.contract], gap_ref: null}
+            corrective_action: {status: unknown, value: null, evidence_refs: [], gap_ref: gap.olist_erp_v3.http-corrective-actions}
+        example_refs: []
+        evidence_refs: [evidence.list.contract, evidence.list.response]
+        gap_refs: [gap.olist_erp_v3.external-number-reconciliation]
+      - id: op.olist_erp_v3.orders.get
+        capability: {action: get, resource: sales-order, evidence_refs: [evidence.get.contract]}
+        invocation: {method: GET, path: "/pedidos/{idPedido}", base_url_ref: base.olist_erp_v3.public, auth_ref: auth.olist_erp_v3.oauth2_bearer, encoding: path, content_type: application/json, evidence_refs: [evidence.get.contract], gap_refs: []}
+        request:
+          envelope: {shape: path-parameter, evidence_refs: [evidence.get.contract], gap_ref: null}
+          fields:
+            - {id: field.op.olist_erp_v3.orders.get.request.id, path: idPedido, type: integer, required: true, nullable: false, format: null, vocab: {mode: open, values: []}, documented_default: null, slot: informable, match_role: blocking-key, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.get.contract], gap_ref: null}
+        response:
+          success_envelope: {shape: object, evidence_refs: [evidence.get.response], gap_ref: null}
+          error_envelope: {shape: ErrorDTO-or-empty-body, evidence_refs: [evidence.error.contract], gap_ref: null}
+          parser_layers: [json]
+          pagination: {mode: none, request_field_refs: [], response_field_refs: [], evidence_refs: [evidence.get.contract], gap_ref: null}
+          outcomes:
+            - {id: outcome.olist_erp_v3.orders.get.success, kind: success, signals: [{kind: http-status, path: null, value: 200, evidence_refs: [evidence.get.contract]}], field_refs: [field.op.olist_erp_v3.orders.get.response.id, field.op.olist_erp_v3.orders.get.response.external-number, field.op.olist_erp_v3.orders.get.response.items], evidence_refs: [evidence.get.response], gap_ref: null}
+            - {id: outcome.olist_erp_v3.orders.get.empty, kind: empty, signals: [{kind: http-status, path: null, value: 404, evidence_refs: [evidence.get.contract]}], field_refs: [], evidence_refs: [evidence.get.contract], gap_ref: null}
+            - {id: outcome.olist_erp_v3.orders.get.error, kind: error, signals: [{kind: http-status, path: null, value: "400|401|403|500|503", evidence_refs: [evidence.error.contract]}], field_refs: [field.op.olist_erp_v3.orders.get.response.error-message, field.op.olist_erp_v3.orders.get.response.error-details], evidence_refs: [evidence.error.contract], gap_ref: null}
+          fields:
+            - {id: field.op.olist_erp_v3.orders.get.response.id, path: id, type: integer, required: unknown, nullable: true, format: null, vocab: {mode: open, values: []}, documented_default: null, slot: requestable, match_role: match-evidence, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.get.response], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.get.response.number, path: numeroPedido, type: integer, required: unknown, nullable: true, format: null, vocab: {mode: open, values: []}, documented_default: null, slot: requestable, match_role: match-evidence, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.get.response], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.get.response.external-number, path: ecommerce.numeroPedidoEcommerce, type: string, required: unknown, nullable: true, format: null, vocab: {mode: open, values: []}, documented_default: null, slot: requestable, match_role: match-evidence, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.get.response], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.get.response.contact-id, path: cliente.id, type: integer, required: unknown, nullable: unknown, format: null, vocab: {mode: open, values: []}, documented_default: null, slot: requestable, match_role: match-evidence, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.get.response], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.get.response.items, path: "itens[]", type: array, required: unknown, nullable: true, format: null, vocab: {mode: open, values: []}, documented_default: null, slot: requestable, match_role: match-evidence, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.get.response], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.get.response.item.product-id, path: "itens[].produto.id", type: integer, required: unknown, nullable: true, format: null, vocab: {mode: open, values: []}, documented_default: null, slot: requestable, match_role: match-evidence, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.get.response], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.get.response.item.quantity, path: "itens[].quantidade", type: number, required: unknown, nullable: unknown, format: float, vocab: {mode: open, values: []}, documented_default: null, slot: requestable, match_role: match-evidence, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.get.response], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.get.response.item.unit-value, path: "itens[].valorUnitario", type: number, required: unknown, nullable: unknown, format: float, vocab: {mode: open, values: []}, documented_default: null, slot: requestable, match_role: match-evidence, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.get.response], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.get.response.error-message, path: mensagem, type: string, required: unknown, nullable: unknown, format: null, vocab: {mode: open, values: []}, documented_default: null, slot: requestable, match_role: none, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.error.contract], gap_ref: null}
+            - {id: field.op.olist_erp_v3.orders.get.response.error-details, path: "detalhes[]", type: array, required: false, nullable: true, format: null, vocab: {mode: open, values: []}, documented_default: null, slot: requestable, match_role: none, constraint_refs: [], default_binding_refs: [], evidence_refs: [evidence.error.contract], gap_ref: null}
+        semantics:
+          when_to_use: {value: Obter detalhes do pedido pelo identificador., evidence_refs: [evidence.get.contract], gap_ref: null}
+          when_not_to_use: {value: Nao usar sem idPedido resolvido., evidence_refs: [evidence.get.contract], gap_ref: null}
+          side_effects: []
+        api_risk: {value: read, evidence_refs: [evidence.get.contract]}
+        native_role: {value: validation, evidence_refs: [evidence.get.contract], gap_ref: null}
+        idempotency: {value: not_applicable, epistemic_status: documented, scope: read-only, key_field_ref: null, duplicate_signal_ref: null, unknown_commit: {reconciliation_operation_ref: null, query_binding_refs: [], safe_behavior: not_applicable}, read_back_ref: null, evidence_refs: [evidence.get.contract], gap_ref: null}
+        constraints: []
+        errors:
+          - id: error.olist_erp_v3.orders.get.http
+            signal: {http_status: "400|401|403|404|500|503", api_code: null, message_pattern: null, location: global, evidence_refs: [evidence.error.contract]}
+            condition: {value: A API rejeitou, negou, nao encontrou ou falhou ao obter., evidence_refs: [evidence.error.contract], gap_ref: null}
+            corrective_action: {status: unknown, value: null, evidence_refs: [], gap_ref: gap.olist_erp_v3.http-corrective-actions}
+        example_refs: []
+        evidence_refs: [evidence.get.contract, evidence.get.response]
+        gap_refs: [gap.olist_erp_v3.created-id-readback-binding]
+    resolvers:
+      - id: resolver.olist_erp_v3.order-by-external-number
+        goal: Resolver pedido previamente criado pelo numero estavel do pedido no e-commerce.
+        operation_ref: op.olist_erp_v3.orders.list
+        query_bindings:
+          - {id: binding.olist_erp_v3.reconcile.external-number, from: field.op.olist_erp_v3.orders.create.request.ecommerce.external-number, to: field.op.olist_erp_v3.orders.list.request.external-number, transform: literal, condition: quando a escrita usa numeroPedidoEcommerce, required: true, evidence_ref: evidence.edge.external-number, gap_ref: gap.olist_erp_v3.external-number-reconciliation}
+        blocking_keys:
+          - {field_ref: field.op.olist_erp_v3.orders.list.request.external-number, exactness: unknown, uniqueness_value: unknown, uniqueness_epistemic_status: unknown, evidence_refs: [evidence.list.contract], gap_ref: gap.olist_erp_v3.external-number-reconciliation}
+        match_evidence:
+          - {field_ref: field.op.olist_erp_v3.orders.list.response.item.external-number, semantics: Comparar literalmente com o numero externo enviado., evidence_refs: [evidence.list.response, evidence.edge.external-number]}
+        ambiguity:
+          signals_available:
+            - {id: signal.olist_erp_v3.order-by-external-number.candidate-count, kind: candidate-count, source_field_refs: [field.op.olist_erp_v3.orders.list.response.items, field.op.olist_erp_v3.orders.list.response.item.external-number], evidence_refs: [evidence.list.response], gap_ref: gap.olist_erp_v3.external-number-reconciliation}
+          behavior: Interromper quando a cardinalidade de matches literais for diferente de um.
+          evidence_refs: [evidence.list.response]
+          gap_ref: gap.olist_erp_v3.external-number-reconciliation
+        outcomes:
+          success: {condition: exatamente um item em todas as paginas tem numero externo literalmente igual, produced_field_refs: [field.op.olist_erp_v3.orders.list.response.item.id]}
+          empty: {condition: nenhum item em todas as paginas tem numero externo literalmente igual, produced_field_refs: []}
+          error: {condition: resposta HTTP de erro ou mais de um match literal, produced_field_refs: []}
+        produced_bindings:
+          - {id: binding.olist_erp_v3.reconcile.order-id-to-readback, from: field.op.olist_erp_v3.orders.list.response.item.id, to: field.op.olist_erp_v3.orders.get.request.id, transform: literal, condition: exatamente um match literal, evidence_ref: evidence.edge.list-id, gap_ref: gap.olist_erp_v3.created-id-readback-binding}
+        evidence_refs: [evidence.list.contract, evidence.list.response, evidence.edge.external-number]
+        gap_refs: [gap.olist_erp_v3.external-number-reconciliation, gap.olist_erp_v3.created-id-readback-binding]
+    resources:
+      - id: resource.olist_erp_v3.order
+        type: sales-order
+        fields:
+          - {id: field.resource.olist_erp_v3.order.resource.id, path: id, type: integer, evidence_refs: [evidence.resource.order]}
+          - {id: field.resource.olist_erp_v3.order.resource.number, path: numeroPedido, type: string, evidence_refs: [evidence.resource.order]}
+          - {id: field.resource.olist_erp_v3.order.resource.external-number, path: ecommerce.numeroPedidoEcommerce, type: string, evidence_refs: [evidence.resource.order]}
+          - {id: field.resource.olist_erp_v3.order.resource.contact-id, path: cliente.id, type: integer, evidence_refs: [evidence.resource.order]}
+          - {id: field.resource.olist_erp_v3.order.resource.items, path: "itens[]", type: array, evidence_refs: [evidence.resource.order]}
+        evidence_refs: [evidence.resource.order]
+    edges:
+      - {id: edge.olist_erp_v3.create-external-number-to-list-filter, type: consumes, from: {owner_ref: op.olist_erp_v3.orders.create, field_ref: field.op.olist_erp_v3.orders.create.request.ecommerce.external-number}, to: {owner_ref: op.olist_erp_v3.orders.list, field_ref: field.op.olist_erp_v3.orders.list.request.external-number}, purpose: dedupe, epistemic_status: inferred, evidence_ref: evidence.edge.external-number, confidence: medium, validated: false, gap_ref: gap.olist_erp_v3.external-number-reconciliation}
+      - {id: edge.olist_erp_v3.create-id-to-get-id, type: produces, from: {owner_ref: op.olist_erp_v3.orders.create, field_ref: field.op.olist_erp_v3.orders.create.response.id}, to: {owner_ref: op.olist_erp_v3.orders.get, field_ref: field.op.olist_erp_v3.orders.get.request.id}, purpose: readback, epistemic_status: inferred, evidence_ref: evidence.edge.create-id, confidence: medium, validated: false, gap_ref: gap.olist_erp_v3.created-id-readback-binding}
+      - {id: edge.olist_erp_v3.list-id-to-get-id, type: produces, from: {owner_ref: op.olist_erp_v3.orders.list, field_ref: field.op.olist_erp_v3.orders.list.response.item.id}, to: {owner_ref: op.olist_erp_v3.orders.get, field_ref: field.op.olist_erp_v3.orders.get.request.id}, purpose: readback, epistemic_status: inferred, evidence_ref: evidence.edge.list-id, confidence: medium, validated: false, gap_ref: gap.olist_erp_v3.created-id-readback-binding}
+      - {id: edge.olist_erp_v3.create-writes-order, type: writes, from: {owner_ref: op.olist_erp_v3.orders.create, field_ref: null}, to: {owner_ref: resource.olist_erp_v3.order, field_ref: null}, purpose: side-effect, epistemic_status: documented, evidence_ref: evidence.write.order, confidence: high, validated: false, gap_ref: null}
+    examples:
+      - id: example.olist_erp_v3.orders.create.request
+        operation_ref: op.olist_erp_v3.orders.create
+        kind: request
+        structured_value: {idContato: 123, ecommerce: {numeroPedidoEcommerce: EXT-2026-0001}, itens: [{produto: {id: 456, tipo: P}, quantidade: 1.0, valorUnitario: 10.5}], situacao: 0, data: "2026-08-13"}
+        serialized_wire: '{"idContato":123,"ecommerce":{"numeroPedidoEcommerce":"EXT-2026-0001"},"itens":[{"produto":{"id":456,"tipo":"P"},"quantidade":1.0,"valorUnitario":10.5}],"situacao":0,"data":"2026-08-13"}'
+        content_type: application/json
+        transformation: composed
+        epistemic_status: inferred
+        evidence_ref: evidence.example.create
+        gap_ref: null
+    gaps:
+      - {id: gap.olist_erp_v3.order-create-idempotency, subject_ref: op.olist_erp_v3.orders.create, question: A V3 oferece chave de idempotencia, rejeicao de duplicata ou semantica de repeticao para POST /pedidos?, impact: O N2 nao pode repetir escrita de resultado desconhecido nem interpretar duplicata com seguranca., blocking_for: [task.cadastrar_pedido], safe_behavior: Nunca repetir automaticamente; interromper e exigir reconciliacao validada., assurance_ref: gap-evidence.olist_erp_v3.order-create-idempotency}
+      - {id: gap.olist_erp_v3.external-number-reconciliation, subject_ref: resolver.olist_erp_v3.order-by-external-number, question: O filtro numeroPedidoEcommerce e exato, unico e imediatamente consistente apos criacao?, impact: Resultado vazio ou multiplo nao prova se a escrita ocorreu., blocking_for: [task.cadastrar_pedido], safe_behavior: Paginar, comparar literalmente e interromper se nao houver exatamente um match., assurance_ref: gap-evidence.olist_erp_v3.external-number-reconciliation}
+      - {id: gap.olist_erp_v3.created-id-readback-binding, subject_ref: edge.olist_erp_v3.create-id-to-get-id, question: O id de criacao e listagem e o mesmo idPedido aceito pela obtencao?, impact: A compatibilidade semantica nao foi declarada em uma unica fonte nem validada., blocking_for: [task.cadastrar_pedido], safe_behavior: Nao alegar read-back confirmado ate validar o binding., assurance_ref: gap-evidence.olist_erp_v3.created-id-readback-binding}
+      - {id: gap.olist_erp_v3.http-corrective-actions, subject_ref: api.olist_erp_v3, question: Qual acao corretiva oficial corresponde a cada erro 400 403 404 500 503?, impact: Erros podem ser detectados mas recuperacao nao deve ser inventada., blocking_for: [], safe_behavior: Parar e apresentar status e ErrorDTO sem retry automatico., assurance_ref: gap-evidence.olist_erp_v3.http-corrective-actions}
+    handoff_claim: {result: BLOCKED, blocking_gap_refs: [gap.olist_erp_v3.order-create-idempotency, gap.olist_erp_v3.external-number-reconciliation, gap.olist_erp_v3.created-id-readback-binding], external_audit: pending}
+  assurance:
+    scope:
+      seed_refs: [source.v2.index]
+      allowed_sources: [https://tiny.com.br, https://api.tiny.com.br, https://erp.tiny.com.br, https://ajuda.olist.com, https://api-docs.erp.olist.com]
+      access_date: "2026-08-13"
+      restrictions: Somente superficies oficiais alcancadas pela URL inicial ou dominios oficiais; sem credenciais, trafego ou runtime.
+    sources:
+      - {id: source.v2.index, kind: url, authority: Olist official API index, ref: "https://tiny.com.br/api-docs/api", version: V2-index-with-V3-pointer, accessed_at: "2026-08-13", state: visited, reason: Fonte inicial e inventario.}
+      - {id: source.v2.create, kind: url, authority: Olist official API V2 docs, ref: "https://tiny.com.br/api-docs/api2-pedidos-incluir", version: "2.0", accessed_at: "2026-08-13", state: visited, reason: Pivot legado e divergencia de duplicata.}
+      - {id: source.v2.list, kind: url, authority: Olist official API V2 docs, ref: "https://tiny.com.br/api-docs/api2-pedidos-pesquisar", version: "2.0", accessed_at: "2026-08-13", state: visited, reason: Pesquisa legada.}
+      - {id: source.v2.get, kind: url, authority: Olist official API V2 docs, ref: "https://tiny.com.br/api-docs/api2-pedidos-obter", version: "2.0", accessed_at: "2026-08-13", state: visited, reason: Read-back legado.}
+      - {id: source.v2.contacts, kind: url, authority: Olist official API V2 docs, ref: "https://tiny.com.br/api-docs/api2-contatos-pesquisar", version: "2.0", accessed_at: "2026-08-13", state: visited, reason: Resolver candidato classificado.}
+      - {id: source.v2.products, kind: url, authority: Olist official API V2 docs, ref: "https://tiny.com.br/api-docs/api2-produtos-pesquisar", version: "2.0", accessed_at: "2026-08-13", state: visited, reason: Resolver candidato classificado.}
+      - {id: source.v2.errors, kind: url, authority: Olist official API V2 docs, ref: "https://tiny.com.br/api-docs/api2-tabelas-processamento", version: "2.0", accessed_at: "2026-08-13", state: visited, reason: Erros legados.}
+      - {id: source.v2.auth, kind: url, authority: Olist official API V2 docs, ref: "https://tiny.com.br/api-docs/api2-gerar-token-api", version: "2.0", accessed_at: "2026-08-13", state: visited, reason: Autenticacao legada.}
+      - {id: source.v2.limits, kind: url, authority: Olist official API V2 docs, ref: "https://tiny.com.br/api-docs/api2-limites-api", version: "2.0", accessed_at: "2026-08-13", state: visited, reason: Limites legados.}
+      - {id: source.v2.order-tables, kind: url, authority: Olist official API V2 docs, ref: "https://tiny.com.br/api-docs/api2-tabelas-pedidos", version: "2.0", accessed_at: "2026-08-13", state: visited, reason: Vocabulario legado.}
+      - {id: source.v3.help, kind: url, authority: Olist official help, ref: "https://ajuda.olist.com/hubs-e-plataformas-via-api/aplicativos-api-v3-configuracoes-e-utilizacao", version: V3, accessed_at: "2026-08-13", state: visited, reason: Descoberta da V3 e link tecnico.}
+      - {id: source.v3.swagger-index, kind: url, authority: Olist official Swagger UI, ref: "https://erp.tiny.com.br/public-api/v3/swagger/index.html", version: "3.1", accessed_at: "2026-08-13", state: visited, reason: Descoberta do swagger.json.}
+      - {id: source.v3.swagger, kind: url, authority: Olist official OpenAPI, ref: "https://erp.tiny.com.br/public-api/v3/swagger/swagger.json", version: "3.1", accessed_at: "2026-08-13", state: visited, reason: Contrato maquina-legivel.}
+      - {id: source.v3.llms, kind: url, authority: Olist official documentation index, ref: "https://api-docs.erp.olist.com/llms.txt", version: 3.1.x, accessed_at: "2026-08-13", state: visited, reason: Inventario completo.}
+      - {id: source.v3.create, kind: url, authority: Olist official API V3 docs, ref: "https://api-docs.erp.olist.com/api-reference/pedidos/criar-pedido.md", version: "3.1", accessed_at: "2026-08-13", state: visited, reason: Criacao.}
+      - {id: source.v3.list, kind: url, authority: Olist official API V3 docs, ref: "https://api-docs.erp.olist.com/api-reference/pedidos/listar-pedidos.md", version: "3.1", accessed_at: "2026-08-13", state: visited, reason: Listagem e filtro externo.}
+      - {id: source.v3.get, kind: url, authority: Olist official API V3 docs, ref: "https://api-docs.erp.olist.com/api-reference/pedidos/obter-pedido.md", version: "3.1", accessed_at: "2026-08-13", state: visited, reason: Read-back.}
+      - {id: source.v3.auth, kind: url, authority: Olist official API V3 docs, ref: "https://api-docs.erp.olist.com/documentacao/comecando/autenticacao.md", version: 3.1.x, accessed_at: "2026-08-13", state: visited, reason: OAuth2 e Bearer.}
+      - {id: source.v3.limits, kind: url, authority: Olist official API V3 docs, ref: "https://api-docs.erp.olist.com/documentacao/comecando/limites-de-consulta.md", version: 3.1.x, accessed_at: "2026-08-13", state: visited, reason: Rate limits.}
+      - {id: source.v3.changelog-3-1-7, kind: url, authority: Olist official changelog, ref: "https://api-docs.erp.olist.com/changelog/versao-3-1-7.md", version: 3.1.7, accessed_at: "2026-08-13", state: visited, reason: Versao oficial mais recente.}
+    operation_candidates:
+      - {id: candidate.v3.orders.create, operation_ref: op.olist_erp_v3.orders.create, discovered_from: source.v3.llms, state: modeled_deep, reason: Pivot atual., evidence_refs: [evidence.create.contract]}
+      - {id: candidate.v3.orders.list, operation_ref: op.olist_erp_v3.orders.list, discovered_from: source.v3.llms, state: modeled_deep, reason: Dedupe e reconciliacao., evidence_refs: [evidence.list.contract]}
+      - {id: candidate.v3.orders.get, operation_ref: op.olist_erp_v3.orders.get, discovered_from: source.v3.llms, state: modeled_deep, reason: Read-back., evidence_refs: [evidence.get.contract]}
+      - {id: candidate.v2.orders.create, operation_ref: null, discovered_from: source.v2.index, state: excluded, reason: V2 funcional mas sem atualizacoes; V3 selecionada., evidence_refs: [evidence.seed.v2-v3, evidence.v2.create]}
+      - {id: candidate.v2.orders.list, operation_ref: null, discovered_from: source.v2.index, state: excluded, reason: Substituido pela listagem V3., evidence_refs: [evidence.seed.v2-v3]}
+      - {id: candidate.v2.orders.get, operation_ref: null, discovered_from: source.v2.index, state: excluded, reason: Substituido pela obtencao V3., evidence_refs: [evidence.seed.v2-v3]}
+      - {id: candidate.v2.contacts.search, operation_ref: null, discovered_from: source.v2.create, state: excluded, reason: Fecho coleta idContato e usa outra versao., evidence_refs: [evidence.v2.create]}
+      - {id: candidate.v2.products.search, operation_ref: null, discovered_from: source.v2.create, state: excluded, reason: Fecho coleta produto.id e usa outra versao., evidence_refs: [evidence.v2.create]}
+      - {id: candidate.v3.contacts.list, operation_ref: null, discovered_from: source.v3.llms, state: excluded, reason: Fora do fecho com idContato estavel., evidence_refs: [evidence.v3.inventory]}
+      - {id: candidate.v3.products.list, operation_ref: null, discovered_from: source.v3.llms, state: excluded, reason: Fora do fecho com produto.id estavel., evidence_refs: [evidence.v3.inventory]}
+    search_ledger:
+      - {id: search.inventory.seed, question: Quais superficies e versoes oficiais partem da URL inicial?, source_refs: [source.v2.index, source.v3.help, source.v3.swagger-index, source.v3.llms], result: V2 permanece funcional sem atualizacoes e aponta para V3 com OpenAPI., generated_candidate_refs: [candidate.v2.orders.create, candidate.v2.orders.list, candidate.v2.orders.get, candidate.v3.orders.create, candidate.v3.orders.list, candidate.v3.orders.get], material_changes: [Selecionada V3.]}
+      - {id: search.v2.closure, question: Como V2 cria pesquisa obtem e sinaliza duplicata?, source_refs: [source.v2.create, source.v2.list, source.v2.get, source.v2.errors], result: V2 documenta codigo 30 de duplicidade e os tres contratos., generated_candidate_refs: [candidate.v2.orders.create, candidate.v2.orders.list, candidate.v2.orders.get], material_changes: [Divergencia V2 V3 registrada.]}
+      - {id: search.v2.references, question: Que auxiliares V2 resolvem contato e produto?, source_refs: [source.v2.contacts, source.v2.products], result: Existem mas foram excluidos do fecho V3 com IDs diretos., generated_candidate_refs: [candidate.v2.contacts.search, candidate.v2.products.search], material_changes: []}
+      - {id: search.v3.contracts, question: Quais contratos V3 fecham criacao dedupe e read-back?, source_refs: [source.v3.swagger, source.v3.create, source.v3.list, source.v3.get], result: "POST /pedidos, GET /pedidos e GET /pedidos/{idPedido} modelados.", generated_candidate_refs: [candidate.v3.orders.create, candidate.v3.orders.list, candidate.v3.orders.get], material_changes: [Fecho V3 identificado.]}
+      - {id: search.v3.auth-and-limits, question: Como autenticar e quais limites existem?, source_refs: [source.v3.auth, source.v3.help, source.v3.limits], result: OAuth2 Bearer e limites por leitura e escrita., generated_candidate_refs: [], material_changes: [Autenticacao classificada.]}
+      - {id: search.v3.version, question: A versao recente altera pedidos?, source_refs: [source.v3.swagger, source.v3.changelog-3-1-7], result: OpenAPI 3.1; changelog 3.1.7 altera apenas notas fiscais., generated_candidate_refs: [], material_changes: [Divergencia de rotulo registrada.]}
+      - {id: search.saturation.pass-1, question: V3 documenta idempotencia duplicidade retry ou resposta perdida para criar pedido?, source_refs: [source.v3.llms, source.v3.swagger, source.v3.create, source.v3.list, source.v3.get], result: Nenhum contrato encontrado., generated_candidate_refs: [], material_changes: []}
+      - {id: search.saturation.pass-2, question: V3 garante match exato unicidade consistencia de numeroPedidoEcommerce e binding dos IDs?, source_refs: [source.v3.swagger, source.v3.create, source.v3.list, source.v3.get, source.v3.help], result: Apenas filtro e campos compativeis; nenhuma garantia adicional., generated_candidate_refs: [], material_changes: []}
+    saturation:
+      rule: two-complete-expansions-without-material-change
+      final_passes:
+        - {sequence: 1, search_refs: [search.saturation.pass-1], material_changes: []}
+        - {sequence: 2, search_refs: [search.saturation.pass-2], material_changes: []}
+      result: saturated
+    evidence:
+      - {id: evidence.seed.v2-v3, source_ref: source.v2.index, locator: "Servicos da API V2 linhas 276-289", excerpt: "A API V2 continuara funcional mas nao recebera mais atualizacoes.", epistemic_status: documented, transformation: normalized, support_refs: []}
+      - {id: evidence.v3.version-base, source_ref: source.v3.swagger, locator: "info.version; servers[0].url", excerpt: "version 3.1; https://api.tiny.com.br/public-api/v3", epistemic_status: documented, transformation: normalized, support_refs: []}
+      - {id: evidence.v3.security-scheme, source_ref: source.v3.swagger, locator: components.securitySchemes.bearerAuth, excerpt: "type http; scheme Bearer", epistemic_status: documented, transformation: normalized, support_refs: []}
+      - {id: evidence.auth.bearer, source_ref: source.v3.auth, locator: Utilizacao do token de acesso, excerpt: "Authorization: Bearer {access_token}", epistemic_status: documented, transformation: literal, support_refs: []}
+      - {id: evidence.create.contract, source_ref: source.v3.create, locator: paths./pedidos.post, excerpt: "Criar pedido; application/json; response 200", epistemic_status: documented, transformation: normalized, support_refs: []}
+      - {id: evidence.create.fields, source_ref: source.v3.create, locator: CriarPedidoModelRequest and refs, excerpt: "idContato, ecommerce.numeroPedidoEcommerce, itens produto quantidade valorUnitario", epistemic_status: documented, transformation: normalized, support_refs: []}
+      - {id: evidence.create.response, source_ref: source.v3.create, locator: CriarPedidoModelResponse, excerpt: "id integer; numeroPedido string", epistemic_status: documented, transformation: normalized, support_refs: []}
+      - {id: evidence.list.contract, source_ref: source.v3.list, locator: paths./pedidos.get.parameters, excerpt: "numeroPedidoEcommerce; limit default 100; offset default 0", epistemic_status: documented, transformation: normalized, support_refs: []}
+      - {id: evidence.list.response, source_ref: source.v3.list, locator: response 200, excerpt: "itens id ecommerce.numeroPedidoEcommerce; paginacao limit offset total", epistemic_status: documented, transformation: normalized, support_refs: []}
+      - {id: evidence.get.contract, source_ref: source.v3.get, locator: "paths./pedidos/{idPedido}.get", excerpt: "idPedido Identificador do pedido required true", epistemic_status: documented, transformation: normalized, support_refs: []}
+      - {id: evidence.get.response, source_ref: source.v3.get, locator: ObterPedidoModelResponse, excerpt: "id numeroPedido cliente ecommerce itens situacao", epistemic_status: documented, transformation: normalized, support_refs: []}
+      - {id: evidence.error.contract, source_ref: source.v3.create, locator: responses and ErrorDTO, excerpt: "400 ErrorDTO; 401 403 404 500 503; mensagem detalhes", epistemic_status: documented, transformation: normalized, support_refs: []}
+      - {id: evidence.resource.order, source_ref: source.v3.get, locator: ObterPedidoModelResponse, excerpt: "pedido has id numeroPedido ecommerce cliente itens", epistemic_status: documented, transformation: normalized, support_refs: []}
+      - {id: evidence.edge.external-number, source_ref: source.v3.list, locator: numeroPedidoEcommerce query and response, excerpt: "same external-number field exists in create list filter and list response", epistemic_status: inferred, transformation: normalized, support_refs: [evidence.create.fields, evidence.list.contract, evidence.list.response]}
+      - {id: evidence.edge.create-id, source_ref: source.v3.get, locator: idPedido compared with create id, excerpt: "create returns id and get accepts order identifier idPedido", epistemic_status: inferred, transformation: normalized, support_refs: [evidence.create.response, evidence.get.contract]}
+      - {id: evidence.edge.list-id, source_ref: source.v3.get, locator: idPedido compared with list id, excerpt: "list returns id and get accepts order identifier idPedido", epistemic_status: inferred, transformation: normalized, support_refs: [evidence.list.response, evidence.get.contract]}
+      - {id: evidence.write.order, source_ref: source.v3.create, locator: title and POST /pedidos, excerpt: Criar pedido, epistemic_status: documented, transformation: literal, support_refs: []}
+      - {id: evidence.example.create, source_ref: source.v3.create, locator: CriarPedidoModelRequest, excerpt: Schema fields composed into a non-runtime example., epistemic_status: inferred, transformation: composed, support_refs: [evidence.create.fields]}
+      - {id: evidence.v2.create, source_ref: source.v2.create, locator: examples of return, excerpt: "codigo_erro 30 Registro em duplicidade", epistemic_status: documented, transformation: normalized, support_refs: []}
+      - {id: evidence.v3.inventory, source_ref: source.v3.llms, locator: contacts and products entries, excerpt: "Listar contatos and Listar produtos", epistemic_status: documented, transformation: normalized, support_refs: []}
+      - {id: evidence.latest-changelog, source_ref: source.v3.changelog-3-1-7, locator: Versao 3.1.7, excerpt: "Agosto de 2026; novos endpoints de estorno de nota fiscal", epistemic_status: documented, transformation: normalized, support_refs: []}
+    divergences:
+      - {id: divergence.v2-v3.order-create, subject_ref: op.olist_erp_v3.orders.create, variants: [V2 token no body form-like e codigo 30 de duplicidade, V3 OAuth2 Bearer JSON e nenhuma semantica de duplicidade encontrada], impact: Nao transportar controles da V2 para V3., evidence_refs: [evidence.seed.v2-v3, evidence.v2.create, evidence.create.contract, evidence.auth.bearer]}
+      - {id: divergence.v3.version-label, subject_ref: api.olist_erp_v3, variants: [OpenAPI info.version 3.1, Changelog mais recente 3.1.7], impact: Core usa OpenAPI 3.1; changelog 3.1.7 nao altera pedidos., evidence_refs: [evidence.v3.version-base, evidence.latest-changelog]}
+    gap_evidence:
+      - {id: gap-evidence.olist_erp_v3.order-create-idempotency, gap_ref: gap.olist_erp_v3.order-create-idempotency, searched_source_refs: [source.v3.swagger, source.v3.llms, source.v3.create, source.v3.list, source.v3.get, source.v3.help], queries: [idempotencia OR Idempotency-Key pedidos, duplicidade criar pedido V3, retry resposta perdida POST pedidos], negative_result: Nenhuma chave de idempotencia sinal de duplicata ou semantica de repeticao encontrada., saturation_basis: Duas expansoes finais sem mudanca., missing_authority: Credencial OAuth2 e conta oficial nao produtiva autorizada., unlock_experiment: Criar com numero externo unico repetir o POST e simular perda da primeira resposta., pass_evidence: Contrato oficial ou trace autorizado prova idempotencia sinal de duplicata e retry seguro.}
+      - {id: gap-evidence.olist_erp_v3.external-number-reconciliation, gap_ref: gap.olist_erp_v3.external-number-reconciliation, searched_source_refs: [source.v3.swagger, source.v3.llms, source.v3.create, source.v3.list, source.v3.get], queries: [numeroPedidoEcommerce exact unique, numeroPedidoEcommerce unicidade match exato, read after write consistency], negative_result: Filtro existe sem garantia de exatidao unicidade ou consistencia imediata., saturation_basis: Duas expansoes finais sem garantia adicional., missing_authority: Credencial OAuth2 e conta oficial nao produtiva autorizada., unlock_experiment: Criar numeros iguais prefixos e variacoes e consultar imediatamente e depois paginando., pass_evidence: Trace ou documentacao estabelece filtro unicidade e janela de visibilidade.}
+      - {id: gap-evidence.olist_erp_v3.created-id-readback-binding, gap_ref: gap.olist_erp_v3.created-id-readback-binding, searched_source_refs: [source.v3.create, source.v3.list, source.v3.get, source.v3.swagger], queries: [CriarPedidoModelResponse id idPedido, ListagemPedidoModelResponse id GET idPedido], negative_result: Campos compativeis sem relacao explicita unica nem trace., saturation_basis: Duas passadas por create list get sem nova evidencia., missing_authority: Credencial OAuth2 e conta oficial nao produtiva autorizada., unlock_experiment: Criar usar id no GET listar e repetir GET com id listado., pass_evidence: Traces retornam o mesmo pedido ou documentacao declara ligacao.}
+      - {id: gap-evidence.olist_erp_v3.http-corrective-actions, gap_ref: gap.olist_erp_v3.http-corrective-actions, searched_source_refs: [source.v3.create, source.v3.list, source.v3.get, source.v3.auth, source.v3.limits], queries: [corrective action 400 403 404 500 503, tratamento de erros API V3 pedidos], negative_result: Status e ErrorDTO documentados sem acao corretiva completa., saturation_basis: Segunda expansao sem pagina de erros especifica., missing_authority: null, unlock_experiment: Publicar matriz oficial ou autorizar traces controlados., pass_evidence: Evidencia oficial separa sinal causa e acao.}
+    coverage: {operation_candidates_discovered: 10, classified: 10, pending: 0, modeled_deep: 3, stub_external: 0, excluded: 7, access_gap: 0}
