@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cli-agent-first.local/schemas/source-map.schema.json",
+  "title": "Agent-First Semantic Source Map",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "task_id", "decision_ir_sha256", "entries"],
+  "properties": {
+    "schema_version": {"const": "agent-first.source-map/0.1"},
+    "task_id": {"type": "string", "pattern": "^task\\.[a-z0-9][a-z0-9._-]*$"},
+    "decision_ir_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["decision_id", "goal_clause_refs", "fact_refs", "code_locations", "positive_test_refs", "adversarial_test_refs", "mutation_or_probe_refs", "evidence_refs"],
+        "properties": {
+          "decision_id": {"$ref": "#/$defs/id"},
+          "goal_clause_refs": {"$ref": "#/$defs/nonEmptyIds"},
+          "fact_refs": {"$ref": "#/$defs/nonEmptyIds"},
+          "code_locations": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+          "positive_test_refs": {"$ref": "#/$defs/nonEmptyIds"},
+          "adversarial_test_refs": {"$ref": "#/$defs/nonEmptyIds"},
+          "mutation_or_probe_refs": {"$ref": "#/$defs/nonEmptyIds"},
+          "evidence_refs": {"$ref": "#/$defs/nonEmptyIds"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9._-]+$"},
+    "nonEmptyIds": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/id"},
+      "uniqueItems": true
+    }
+  }
+}
+

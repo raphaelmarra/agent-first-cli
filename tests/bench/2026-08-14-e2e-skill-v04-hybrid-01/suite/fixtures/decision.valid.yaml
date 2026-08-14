@@ -1,0 +1,79 @@
+schema_version: "agent-first.decision-ir/0.1"
+task_id: "task.order-create"
+goal_contract_sha256: "1111111111111111111111111111111111111111111111111111111111111111"
+odg_sha256: "2222222222222222222222222222222222222222222222222222222222222222"
+risk_profile: "single_write"
+goal_clause_refs:
+  - "goal.create-order"
+operations:
+  - id: "step.create-order"
+    operation_ref: "op.order-create"
+    role: "pivot"
+    input_refs:
+      - "field.order.customer-id"
+    output_refs:
+      - "field.order.id"
+    preconditions:
+      - "customer identity is unique"
+    postconditions:
+      - "exactly one order exists with the run key"
+    prohibited_effects:
+      - "customer record remains unchanged"
+    observation_refs:
+      - "op.order-readback"
+    evidence_refs:
+      - "evidence.order-create"
+    authority_ref: "authority.write-one-order"
+resolvers: []
+decisions:
+  - id: "decision.can-send"
+    kind: "guard"
+    input_refs:
+      - "field.order.customer-id"
+    cases:
+      - when: "customer identity is unique and plan hash is approved"
+        then: "persist send_started and submit the order"
+        outcome: "continue"
+    goal_clause_refs:
+      - "goal.create-order"
+    fact_refs:
+      - "fact.order-create-supported"
+    evidence_refs:
+      - "evidence.order-create"
+workflow:
+  mode: "stateful"
+  initial_state: "prepared"
+  terminal_states:
+    - "verified"
+  states:
+    - "prepared"
+    - "sent"
+    - "verified"
+  transitions:
+    - from: "prepared"
+      guard_decision_id: "decision.can-send"
+      to: "sent"
+transactions:
+  - write_id: "write.order-create"
+    operation_id: "step.create-order"
+    idempotency_scope: "one key for this logical order write"
+    write_ahead_event: "send_started"
+    unknown_commit_outcome: "uncertain"
+    reconciliation:
+      strategy: "read_by_content"
+      operation_id: "step.create-order"
+      safe_on_inconclusive: "block without resending"
+    compensation:
+      kind: "irreversible"
+      operation_id: null
+      limitations: "the provider documents no safe delete"
+outcomes:
+  - "preview"
+  - "dry_run"
+  - "ok"
+  - "aborted"
+  - "blocked"
+  - "uncertain"
+  - "error"
+gaps: []
+

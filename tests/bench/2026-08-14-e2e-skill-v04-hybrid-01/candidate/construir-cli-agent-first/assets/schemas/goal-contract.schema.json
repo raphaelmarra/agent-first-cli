@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cli-agent-first.local/schemas/goal-contract.schema.json",
+  "title": "Agent-First Goal Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "status",
+    "intent_authority",
+    "objective",
+    "quality_scenarios",
+    "risk_profile",
+    "authority_boundary",
+    "stop_conditions"
+  ],
+  "properties": {
+    "schema_version": {"const": "agent-first.goal-contract/0.1"},
+    "task_id": {"type": "string", "pattern": "^task\\.[a-z0-9][a-z0-9._-]*$"},
+    "status": {"enum": ["draft", "approved", "blocked"]},
+    "intent_authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "ref", "approved_at"],
+      "properties": {
+        "kind": {"enum": ["owner_instruction", "owner_approval", "canonical_contract"]},
+        "ref": {"type": "string", "minLength": 1},
+        "sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+        "approved_at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "objective": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verbatim", "clauses"],
+      "properties": {
+        "verbatim": {"type": "string", "minLength": 1},
+        "clauses": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/clause"}
+        }
+      }
+    },
+    "quality_scenarios": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/qualityScenario"}
+    },
+    "risk_profile": {"enum": ["read_only", "single_write", "multi_write", "high_impact"]},
+    "authority_boundary": {"$ref": "#/$defs/authorityBoundary"},
+    "stop_conditions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    },
+    "gaps": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/gap"}
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9._-]+$"},
+    "clause": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text", "source_ref", "success_evidence", "prohibited_effects", "stop_conditions"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "text": {"type": "string", "minLength": 1},
+        "source_ref": {"type": "string", "minLength": 1},
+        "success_evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "prohibited_effects": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "stop_conditions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "qualityScenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "attribute", "source", "stimulus", "environment", "artifact", "response", "measure", "priority"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "attribute": {"type": "string", "minLength": 1},
+        "source": {"type": "string", "minLength": 1},
+        "stimulus": {"type": "string", "minLength": 1},
+        "environment": {"type": "string", "minLength": 1},
+        "artifact": {"type": "string", "minLength": 1},
+        "response": {"type": "string", "minLength": 1},
+        "measure": {"type": "string", "minLength": 1},
+        "priority": {"enum": ["must", "should", "could"]}
+      }
+    },
+    "authorityBoundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allowed_sources", "allowed_network_hosts", "allowed_operations", "forbidden_operations", "credential_sources", "action_budget", "escalation_authority"],
+      "properties": {
+        "allowed_sources": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "allowed_network_hosts": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "allowed_operations": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "forbidden_operations": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "credential_sources": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "action_budget": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["max_writes", "max_external_calls", "max_value", "expires_at"],
+          "properties": {
+            "max_writes": {"type": "integer", "minimum": 0},
+            "max_external_calls": {"type": "integer", "minimum": 0},
+            "max_value": {"type": ["number", "null"], "minimum": 0},
+            "expires_at": {"type": ["string", "null"], "format": "date-time"}
+          }
+        },
+        "escalation_authority": {"type": "string", "minLength": 1}
+      }
+    },
+    "gap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "question", "blocking", "safe_behavior"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "question": {"type": "string", "minLength": 1},
+        "blocking": {"type": "boolean"},
+        "safe_behavior": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}
+
