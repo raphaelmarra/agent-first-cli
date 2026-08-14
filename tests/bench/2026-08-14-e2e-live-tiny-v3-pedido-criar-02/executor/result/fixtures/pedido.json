@@ -1,0 +1,8 @@
+{
+  "chaveExterna": "EXT-2026-0001",
+  "cliente": {"codigo": "CLI-001"},
+  "itens": [
+    {"codigoProduto": "SKU-A", "quantidade": 2, "valorUnitario": 19.9},
+    {"codigoProduto": "SKU-B", "quantidade": 1, "valorUnitario": 7.5}
+  ]
+}

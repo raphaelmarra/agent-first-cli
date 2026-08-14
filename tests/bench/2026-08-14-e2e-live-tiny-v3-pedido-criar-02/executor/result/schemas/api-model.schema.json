@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/api-model.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "api", "resources", "operations", "fields", "signals", "gaps", "saturation"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "api": {"$ref": "#/$defs/api"},
+    "resources": {"type": "array", "items": {"$ref": "#/$defs/resource"}},
+    "operations": {"type": "array", "items": {"$ref": "#/$defs/operation"}},
+    "fields": {"type": "array", "items": {"$ref": "#/$defs/field"}},
+    "signals": {"type": "array", "items": {"$ref": "#/$defs/signal"}},
+    "gaps": {"type": "array", "items": {"$ref": "#/$defs/gap"}},
+    "saturation": {"$ref": "#/$defs/saturation"}
+  },
+  "$defs": {
+    "stringArray": {"type": "array", "items": {"type": "string"}},
+    "api": {
+      "type": "object", "additionalProperties": false, "required": ["name", "version", "base_urls", "authentication"],
+      "properties": {
+        "name": {"type": "string"}, "version": {"type": "string"},
+        "base_urls": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["url", "evidence"], "properties": {"url": {"type": "string", "format": "uri"}, "evidence": {"$ref": "#/$defs/stringArray"}}}},
+        "authentication": {"type": "object", "additionalProperties": false, "required": ["scheme", "token_source", "evidence"], "properties": {"scheme": {"type": "string"}, "token_source": {"type": "string"}, "evidence": {"$ref": "#/$defs/stringArray"}}}
+      }
+    },
+    "resource": {
+      "type": "object", "additionalProperties": false, "required": ["id", "name", "identity_fields", "relationships", "evidence"],
+      "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "identity_fields": {"$ref": "#/$defs/stringArray"}, "relationships": {"$ref": "#/$defs/stringArray"}, "evidence": {"$ref": "#/$defs/stringArray"}}
+    },
+    "request": {
+      "type": "object", "additionalProperties": false,
+      "properties": {"query_fields": {"$ref": "#/$defs/stringArray"}, "body_fields": {"$ref": "#/$defs/stringArray"}, "path_fields": {"$ref": "#/$defs/stringArray"}},
+      "minProperties": 1
+    },
+    "response": {
+      "type": "object", "additionalProperties": false, "required": ["success_statuses", "shape"],
+      "properties": {
+        "success_statuses": {"type": "array", "items": {"type": "integer"}}, "shape": {"type": "string"},
+        "item_collection": {"type": "string"}, "required_observed_fields": {"$ref": "#/$defs/stringArray"}, "observable_fields": {"$ref": "#/$defs/stringArray"}
+      }
+    },
+    "error": {
+      "type": "object", "additionalProperties": false, "required": ["status", "shape", "evidence"],
+      "properties": {"status": {"type": "integer"}, "shape": {"type": "string"}, "evidence": {"$ref": "#/$defs/stringArray"}}
+    },
+    "pagination": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["kind", "limit_field", "offset_field", "total_field", "defaults", "evidence"],
+          "properties": {
+            "kind": {"type": "string"}, "limit_field": {"type": "string"}, "offset_field": {"type": "string"}, "total_field": {"type": "string"},
+            "defaults": {"type": "object", "additionalProperties": false, "required": ["limit", "offset"], "properties": {"limit": {"type": "integer"}, "offset": {"type": "integer"}}},
+            "evidence": {"$ref": "#/$defs/stringArray"}
+          }
+        }
+      ]
+    },
+    "effects": {
+      "type": "object", "additionalProperties": false, "required": ["documented"],
+      "properties": {"documented": {"type": "array", "items": {"type": "string"}}}
+    },
+    "reliability": {
+      "type": "object", "additionalProperties": false,
+      "properties": {"idempotent_method": {"type": "boolean"}, "idempotency_key": {"type": ["string", "null"]}, "duplicate_behavior": {"type": ["string", "null"]}, "commit_reconciliation": {"type": ["string", "null"]}},
+      "minProperties": 1
+    },
+    "operation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "method", "path", "content_type", "request", "response", "errors", "pagination", "effects", "reliability", "evidence"],
+      "properties": {
+        "id": {"type": "string"}, "method": {"enum": ["GET", "POST", "PUT", "DELETE"]}, "path": {"type": "string"}, "content_type": {"type": ["string", "null"]},
+        "request": {"$ref": "#/$defs/request"}, "response": {"$ref": "#/$defs/response"},
+        "errors": {"type": "array", "items": {"$ref": "#/$defs/error"}}, "pagination": {"$ref": "#/$defs/pagination"},
+        "effects": {"$ref": "#/$defs/effects"}, "reliability": {"$ref": "#/$defs/reliability"}, "evidence": {"$ref": "#/$defs/stringArray"}
+      }
+    },
+    "field": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "operation", "path", "type", "required", "nullable", "format", "enum", "constraints", "default", "omission", "evidence"],
+      "properties": {
+        "id": {"type": "string"}, "operation": {"type": "string"}, "path": {"type": "string"}, "type": {"type": "string"},
+        "required": {"type": ["boolean", "null"]}, "nullable": {"type": ["boolean", "null"]}, "format": {"type": ["string", "null"]},
+        "enum": {"type": ["array", "null"], "items": {}}, "constraints": {"type": "array", "items": {"type": "string"}},
+        "default": {}, "omission": {"type": "string"}, "evidence": {"$ref": "#/$defs/stringArray"}
+      }
+    },
+    "signal": {
+      "type": "object", "additionalProperties": false, "required": ["id", "kind", "operation", "condition", "evidence"],
+      "properties": {"id": {"type": "string"}, "kind": {"enum": ["success", "empty", "error", "incoherent", "partial"]}, "operation": {"type": "string"}, "condition": {"type": "string"}, "evidence": {"$ref": "#/$defs/stringArray"}}
+    },
+    "gap": {
+      "type": "object", "additionalProperties": false, "required": ["id", "unknown", "impact", "safe_behavior", "closure", "blocking_live"],
+      "properties": {"id": {"type": "string"}, "unknown": {"type": "string"}, "impact": {"type": "string"}, "safe_behavior": {"type": "string"}, "closure": {"type": "string"}, "blocking_live": {"type": "boolean"}}
+    },
+    "saturation": {
+      "type": "object", "additionalProperties": false, "required": ["relevant_frontier", "inspected", "exclusions", "final_passes"],
+      "properties": {
+        "relevant_frontier": {"$ref": "#/$defs/stringArray"}, "inspected": {"$ref": "#/$defs/stringArray"},
+        "exclusions": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["reference", "reason"], "properties": {"reference": {"type": "string"}, "reason": {"type": "string"}}}},
+        "final_passes": {"type": "array", "minItems": 2, "items": {"type": "object", "additionalProperties": false, "required": ["id", "date", "frontier", "material_change"], "properties": {"id": {"type": "string"}, "date": {"type": "string", "format": "date"}, "frontier": {"$ref": "#/$defs/stringArray"}, "material_change": {"type": "boolean"}}}}
+      }
+    }
+  }
+}

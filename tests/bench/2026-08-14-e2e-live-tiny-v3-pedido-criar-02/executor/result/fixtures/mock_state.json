@@ -1,0 +1,13 @@
+{
+  "contacts": [
+    {"id": 10, "codigo": "CLI-001", "nome": "Cliente Um"},
+    {"id": 11, "codigo": "OUTRO", "nome": "Cliente Dois"}
+  ],
+  "products": [
+    {"id": 100, "sku": "SKU-A", "descricao": "Produto A"},
+    {"id": 101, "sku": "SKU-B", "descricao": "Produto B"}
+  ],
+  "orders": [],
+  "stock_movements": [{"marker": "unchanged-stock"}],
+  "accounts": [{"marker": "unchanged-account"}]
+}

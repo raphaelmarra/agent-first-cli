@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/envelope.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "run_id", "command", "outcome", "state", "code", "message", "writes", "data", "evidence", "retryable", "next_action"],
+  "properties": {
+    "schema_version": {"const": "1.0"}, "run_id": {"type": "string", "minLength": 1}, "command": {"const": "pedido criar"},
+    "outcome": {"enum": ["preview", "ok", "dry_run", "aborted", "blocked", "uncertain", "error"]},
+    "state": {"enum": ["validated", "resolved", "not_written", "written", "confirmed", "commit_unknown", "blocked", "error"]},
+    "code": {"type": "string", "minLength": 1}, "message": {"type": "string", "minLength": 1},
+    "writes": {"type": "integer", "minimum": 0, "maximum": 1},
+    "data": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/preview"}, {"$ref": "#/$defs/orderResult"}, {"$ref": "#/$defs/details"}, {"$ref": "#/$defs/candidates"}, {"$ref": "#/$defs/uncertainData"}]},
+    "evidence": {"type": "array", "items": {"oneOf": [{"$ref": "#/$defs/gapEvidence"}, {"$ref": "#/$defs/readEvidence"}, {"$ref": "#/$defs/journalEvidence"}]}},
+    "retryable": {"type": "boolean"}, "next_action": {"type": ["string", "null"]}
+  },
+  "$defs": {
+    "productRef": {"type": "object", "additionalProperties": false, "required": ["id"], "properties": {"id": {"type": "integer"}}},
+    "payloadItem": {"type": "object", "additionalProperties": false, "required": ["produto", "quantidade", "valorUnitario"], "properties": {"produto": {"$ref": "#/$defs/productRef"}, "quantidade": {"type": "number"}, "valorUnitario": {"type": "number"}}},
+    "payload": {"type": "object", "additionalProperties": false, "required": ["situacao", "idContato", "itens"], "properties": {"situacao": {"type": "integer"}, "idContato": {"type": "integer"}, "itens": {"type": "array", "items": {"$ref": "#/$defs/payloadItem"}}}},
+    "contact": {"type": "object", "additionalProperties": false, "required": ["codigo", "id"], "properties": {"codigo": {"type": "string"}, "id": {"type": "integer"}}},
+    "resolvedProduct": {"type": "object", "additionalProperties": false, "required": ["codigoProduto", "id", "sku"], "properties": {"codigoProduto": {"type": "string"}, "id": {"type": "integer"}, "sku": {"type": "string"}}},
+    "preview": {"type": "object", "additionalProperties": false, "required": ["chaveExterna", "contact", "products", "payload"], "properties": {"chaveExterna": {"type": "string"}, "contact": {"$ref": "#/$defs/contact"}, "products": {"type": "array", "items": {"$ref": "#/$defs/resolvedProduct"}}, "payload": {"$ref": "#/$defs/payload"}}},
+    "observedProduct": {"type": "object", "additionalProperties": false, "required": ["id", "sku"], "properties": {"id": {"type": "integer"}, "sku": {"type": "string"}}},
+    "observedItem": {"type": "object", "additionalProperties": false, "required": ["produto", "quantidade", "valorUnitario"], "properties": {"produto": {"$ref": "#/$defs/observedProduct"}, "quantidade": {"type": "number"}, "valorUnitario": {"type": "number"}}},
+    "order": {"type": "object", "additionalProperties": false, "required": ["id", "numeroPedido", "cliente", "itens", "situacao"], "properties": {"id": {"type": "integer"}, "numeroPedido": {"type": "string"}, "cliente": {"$ref": "#/$defs/contact"}, "itens": {"type": "array", "items": {"$ref": "#/$defs/observedItem"}}, "situacao": {"type": "integer"}}},
+    "orderResult": {"type": "object", "additionalProperties": false, "required": ["chaveExterna", "pedido"], "properties": {"chaveExterna": {"type": "string"}, "pedido": {"$ref": "#/$defs/order"}}},
+    "detailItem": {"type": "object", "additionalProperties": false, "required": ["campo", "mensagem"], "properties": {"campo": {"type": "string"}, "mensagem": {"type": "string"}}},
+    "details": {"type": "object", "additionalProperties": false, "required": ["details"], "properties": {"details": {"type": "array", "items": {"$ref": "#/$defs/detailItem"}}}},
+    "candidates": {"type": "object", "additionalProperties": false, "required": ["candidate_ids"], "properties": {"candidate_ids": {"type": "array", "items": {"type": "integer"}}}},
+    "uncertainData": {"type": "object", "additionalProperties": false, "required": ["chaveExterna", "intention"], "properties": {"chaveExterna": {"type": "string"}, "intention": {"$ref": "#/$defs/payload"}}},
+    "gapEvidence": {"type": "object", "additionalProperties": false, "required": ["gap_id"], "properties": {"gap_id": {"type": "string"}, "reason": {"type": "string"}, "journal_event": {"type": "string"}}},
+    "readEvidence": {"type": "object", "additionalProperties": false, "required": ["operation", "id"], "properties": {"operation": {"type": "string"}, "id": {"type": "integer"}}},
+    "journalEvidence": {"type": "object", "additionalProperties": false, "required": ["journal_event"], "properties": {"journal_event": {"type": "string"}}}
+  }
+}

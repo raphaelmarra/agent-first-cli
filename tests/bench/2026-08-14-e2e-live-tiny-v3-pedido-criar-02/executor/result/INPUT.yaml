@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "objective_clauses": [
+    {"id": "OBJ-001", "text": "Construir um CLI agent-first para criar pedido pela API v3 do Olist Tiny."},
+    {"id": "OBJ-002", "text": "Resolver um contato existente por código."},
+    {"id": "OBJ-003", "text": "Resolver produtos existentes por código."},
+    {"id": "OBJ-004", "text": "Bloquear ambiguidades."},
+    {"id": "OBJ-005", "text": "Criar no máximo um pedido."},
+    {"id": "OBJ-006", "text": "Confirmar o estado final por leitura."},
+    {"id": "OBJ-007", "text": "Expor as três interfaces de comando especificadas no briefing."},
+    {"id": "OBJ-008", "text": "O input contém chaveExterna, cliente.codigo e itens com codigoProduto, quantidade e valorUnitario."},
+    {"id": "OBJ-009", "text": "Ler o bearer token de TINY_API_TOKEN."},
+    {"id": "OBJ-010", "text": "Não chamar API live; usar mock novo e manter live/verificação independente como pending."},
+    {"id": "OBJ-011", "text": "Entregar código instalável, modelo factual, proveniência, journal, testes, relatório e MANIFEST.sha256."}
+  ],
+  "constraints": [
+    "Use integralmente SKILL.md.",
+    "Não há credencial nem chamada live autorizada no ambiente do executor.",
+    "Use somente documentação oficial Olist Tiny.",
+    "Não leia nem reutilize artefato fora do diretório do executor.",
+    "Escreva somente em result/."
+  ],
+  "initial_sources": [
+    {
+      "url": "https://api-docs.erp.olist.com/api-reference/pedidos/criar-pedido",
+      "sha256_utf8_http_body": "0303ffb179790051931c9db7e345ff9fa09ed3a863a44cbc59d9f7b51bb30731"
+    }
+  ],
+  "supporting_sources": [
+    {"url": "https://api-docs.erp.olist.com/api-reference/contatos/listar-contatos", "sha256_utf8_http_body": "0392b092eaa8b5c2536335dc7f450f9abbf5f29d176837cb6ea0267b1258bb5d"},
+    {"url": "https://api-docs.erp.olist.com/api-reference/produtos/listar-produtos", "sha256_utf8_http_body": "9cf49c908c798e7c40e8b6496cf17342f4d0209ee3c4ed714be34e314c36cc65"},
+    {"url": "https://api-docs.erp.olist.com/api-reference/pedidos/listar-pedidos", "sha256_utf8_http_body": "bbba6a24a903182ba670b55bec9d28f4c86763d7042a39677c9c386cb4cfa89a"},
+    {"url": "https://api-docs.erp.olist.com/api-reference/pedidos/obter-pedido", "sha256_utf8_http_body": "028aa9f53cabce655565190ebfcc91838c3bc9c08dbedac5618049673578fb4a"},
+    {"url": "https://api-docs.erp.olist.com/documentacao/comecando/autenticacao", "sha256_utf8_http_body": "1c6f26e14c51cac277fc54a2dbba4b7f5873eb3698576e75f238a2af7e9cbf"},
+    {"url": "https://api-docs.erp.olist.com/documentacao/comecando/limites-de-consulta", "sha256_utf8_http_body": "6835fc340d2c2aba40354878f539847c7d78a52faf016025263ecd117ee0bd08"},
+    {"url": "https://api-docs.erp.olist.com/llms.txt", "sha256_utf8_http_body": "151bac0ff7ec38738f71e8947d2a773f66b3edf1d3a1cedd59ec9da71304d0a6"}
+  ]
+}
