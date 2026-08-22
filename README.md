@@ -73,3 +73,17 @@ O loop executável está em
 - segredos nunca são versionados.
 
 Veja [activeContext](memory-bank/activeContext.md) para o próximo passo operacional.
+
+## Docs centrais
+
+- [Core do CLI-first](docs/explanation/cli-first-core.md)
+- [CLI Spec](docs/reference/cli-spec.md)
+- [Manual executivo](docs/how-to/cli-first-manual.md)
+
+## Contributing
+
+Mudanças devem preservar o contrato, a ordem das etapas, o tratamento de erros e a verificação independente descritos nos docs centrais.
+
+## License
+
+MIT. Veja [LICENSE](LICENSE).
