@@ -82,7 +82,6 @@ A CLI is done only when it passes 6 checks:
 
 - Distilled from about 25 production integration CLIs (ERP, banking, email, ads, analytics, marketplaces, social networks) operated daily by LLM agents. See [observed patterns](skills/agent-first-cli/references/observed-patterns.md).
 - Not yet applied from scratch to a new CLI and measured against its own target. That is the next step; reports are welcome.
-- The previous version of this repo (N1/N2/N3 methodology, ADRs, benches) lives in the git history, tag `v2-metodologia-n1n2n3`.
 
 ## Contributing
 

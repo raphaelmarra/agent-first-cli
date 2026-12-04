@@ -72,7 +72,6 @@ Um CLI só está pronto quando passa em 6 verificações:
 - O método nasceu do estudo de cerca de 25 CLIs de integração em produção, todos operados por agentes. Eles cobrem ERP, banco, e-mail, anúncios, analytics, marketplace e redes sociais.
 - O texto está em português.
 - Esta versão ainda não foi aplicada do zero num CLI novo e medido contra o alvo. Esse é o próximo passo.
-- A versão anterior deste repositório (metodologia N1/N2/N3, ADRs e bancadas) está no histórico do git.
 
 ## Licença
 
