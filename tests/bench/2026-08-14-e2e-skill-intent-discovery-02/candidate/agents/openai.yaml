@@ -1,4 +1,0 @@
-interface:
-  display_name: "Construir CLI Agent-First E2E"
-  short_description: "Da documentação ao pacote de CLI verificável"
-  default_prompt: "Use $construir-cli-agent-first-e2e para transformar esta tarefa e documentação de API em um CLI agent-first funcional, com testes próprios e pronto para verificação independente."

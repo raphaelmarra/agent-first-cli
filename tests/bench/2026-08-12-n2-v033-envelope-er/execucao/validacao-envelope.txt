@@ -1,8 +1,0 @@
-PLANO_HASH_COMPUTADO=49178814bbb7c3974a3ee2f9f6110cedb528efb0c2881d5d469754551b02a795
-[OK] sucesso: 0 violacoes
-[OK] erro_negocio: 0 violacoes
-[OK] erro_protocolo: 0 violacoes
-[OK] previa: 0 violacoes
-[OK] dry_run: 0 violacoes
-RESULTADO: PASS (0 violacoes)
-PARSE OK (pos-fix)

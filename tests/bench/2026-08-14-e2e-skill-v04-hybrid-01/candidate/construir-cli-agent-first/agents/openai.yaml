@@ -1,4 +1,0 @@
-interface:
-  display_name: "Construir CLI Agent-First"
-  short_description: "Compila intenção e API em CLI verificável"
-  default_prompt: "Use $construir-cli-agent-first para transformar esta tarefa e documentação oficial em um CLI agent-first seguro e verificável."

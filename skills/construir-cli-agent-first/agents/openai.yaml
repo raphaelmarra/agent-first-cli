@@ -1,4 +1,0 @@
-interface:
-  display_name: "Construir CLI agent-first"
-  short_description: "Executa o Núcleo 3 a partir dos contratos prontos"
-  default_prompt: "Use esta skill para transformar o ODG, o contrato da tarefa e o schema de envelope fornecidos em um CLI agent-first funcional e verificável."

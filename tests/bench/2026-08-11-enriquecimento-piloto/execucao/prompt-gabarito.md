@@ -1,5 +1,0 @@
-Tarefa somente-leitura de investigação (thorough). Derive o GABARITO de uma bancada a partir exclusivamente da fonte raw: C:/Users/gouve/Desktop/CLI AGENT-FIRST/tests/bench/2026-08-11-enriquecimento-piloto/baseline/fonte-raw.html (página HTML SSR ~830KB da doc v2 "Incluir Pedido" do Tiny/Olist ERP — conteúdo textual no HTML; navegue com python/grep).
-
-O questionário está em C:/Users/gouve/Desktop/CLI AGENT-FIRST/tests/bench/2026-08-11-enriquecimento-piloto/cenario.md (seção "Questionário operacional", 10 perguntas). Para CADA pergunta, responda com base APENAS na fonte raw, citando a evidência (nota de rodapé, tabela, exemplo). Se a fonte não responder, marque explicitamente "FONTE NÃO RESPONDE" — isso é dado, não falha.
-
-Escreva o gabarito em C:/Users/gouve/Desktop/CLI AGENT-FIRST/tests/bench/2026-08-11-enriquecimento-piloto/execucao/gabarito.md — estruturado por pergunta, cada uma com: (a) resposta correta segundo a fonte, (b) citação da evidência, (c) grau de certeza (explícita / implícita / fonte não responde). Não edite nenhum outro arquivo.

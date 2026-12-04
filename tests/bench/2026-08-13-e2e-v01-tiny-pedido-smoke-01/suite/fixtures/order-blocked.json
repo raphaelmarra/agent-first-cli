@@ -1,8 +1,0 @@
-{
-  "cliente": {
-    "codigo": "CLI-001",
-    "nome": "Nome usado no pedido",
-    "cpf_cnpj": "11111111111"
-  },
-  "itens": []
-}
