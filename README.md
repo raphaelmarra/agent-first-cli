@@ -1,5 +1,7 @@
 # Agent-First CLI
 
+![Agent-First CLI: human-first vs agent-first](assets/social-preview.png)
+
 **Design CLIs and API tools that LLM agents use correctly on the first try.**
 
 A method, packaged as an [Agent Skill](https://agentskills.io) (`SKILL.md`), for building command-line tools and API wrappers whose user is an AI agent — Claude Code, Codex, Cursor, MCP clients, or any LLM with a shell.
