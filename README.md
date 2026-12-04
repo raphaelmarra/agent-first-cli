@@ -1,79 +1,91 @@
-# CLI Agent-First
+# Agent-First CLI
 
-**Como construir um CLI que um LLM usa certo na primeira tentativa.**
+**Design CLIs and API tools that LLM agents use correctly on the first try.**
 
-Quase todo CLI de API foi feito para pessoas. Ele espelha os caminhos da API, devolve erro em texto livre e confia que alguém vai ler a documentação. Um agente LLM erra nesse terreno: escolhe o comando errado, inventa campo, repete uma escrita e duplica um pedido.
+A method, packaged as an [Agent Skill](https://agentskills.io) (`SKILL.md`), for building command-line tools and API wrappers whose user is an AI agent — Claude Code, Codex, Cursor, MCP clients, or any LLM with a shell.
 
-Este repositório é um método curto, em forma de skill para agentes, para construir CLIs onde o leitor é um LLM.
+[Português](i18n/pt-BR/README.md)
 
-## Antes e depois
+---
+
+## The problem
+
+Most API CLIs are built for humans. They mirror the API's URL tree, return free-text errors and assume someone reads the docs. An LLM agent fails on that ground: it picks the wrong command, invents fields, retries a write and creates a duplicate order.
+
+## Before and after
 
 ```text
-Antes (espelho da API)                      Depois (agent-first)
+Human-first (API mirror)                    Agent-first
 ──────────────────────────────────────────  ─────────────────────────────────────────
-accounts.v1.orders.lineItems.create         vendas.pedido-criar       ← fachada
-erro: "400 Bad Request"                     vendas.pedidos-criar.raw  ← API nativa
-cria na hora, sem volta                     { ok, dados, plano, proximo, erro{...} }
-"cliente acme" → pega o 1º resultado        exit 3 = plano; --execute = efeito; releitura
-                                            resolver: nenhum | um | varios + candidatos
+accounts.v1.orders.lineItems.create         sales.order-create        ← facade
+error: "400 Bad Request"                    sales.orders-create.raw   ← native API
+writes immediately, no way back             { ok, data, plan, next, error{...} }
+"customer acme" → takes the 1st hit         exit 3 = plan; --execute = effect; read back
+                                            resolver: none | one | many + candidates
 ```
 
-## As regras, em 30 segundos
+## The rules in 30 seconds
 
-1. **Até 2 níveis.** `<dominio>.<acao>`, com o domínio primeiro.
-2. **Toda a API nativa existe como `.raw`.** O `.raw` é marcador, não nível.
-3. **Fachadas por domínio** resolvem pedidos reais em ≤3 chamadas e compõem os `.raw`.
-4. **Resolvers com 3 estados:** `nenhum`, `um` ou `varios`. Com `varios`, nunca escolhem sozinhos.
-5. **Schema tipado** na entrada e na saída (JSON Schema 2020-12).
-6. **Envelope único** em toda saída: `ok`, `dados`, `plano`, `releitura`, `paginacao`, `proximo` e `erro`.
-7. **Exit codes fixos:** `0` ok · `1` falha · `2` erro de uso · `3` plano, nada enviado.
-8. **Erro acionável:** `code`, `causa`, `retryable` e `proximo` (o comando corrigido). Backoff em 429.
-9. **Escrita segura:** plano → `--execute` → releitura, com idempotency key.
-10. **Paginação limitada**, com o comando pronto da página seguinte.
-11. **Dado normalizado:** dinheiro em centavos, datas ISO com fuso.
-12. **Credencial invisível:** o CLI resolve sozinho e nunca mostra o valor.
-13. **Help e catálogo escritos para LLM.** Cada help tem até 2 KB e diz quando NÃO usar o comando.
+1. **At most 2 levels.** `<domain>.<action>`, domain first.
+2. **The whole native API exists as `.raw`.** `.raw` is a marker, not a level.
+3. **Per-domain facades** solve real requests in ≤3 calls by composing `.raw` commands.
+4. **Resolvers with 3 states:** `none`, `one`, `many`. On `many`, they never pick alone.
+5. **Typed schemas** for input and output (JSON Schema 2020-12).
+6. **One envelope** for every output: `ok`, `data`, `plan`, `readback`, `pagination`, `next`, `error`.
+7. **Fixed exit codes:** `0` ok · `1` failure · `2` usage error · `3` plan only, nothing sent.
+8. **Actionable errors:** `code`, `cause`, `retryable`, `next` (the corrected command). Backoff on 429.
+9. **Safe writes:** plan → `--execute` → read back, with an idempotency key.
+10. **Bounded pagination**, with the ready-to-run command for the next page.
+11. **Normalized data:** money in integer cents, ISO dates with time zone.
+12. **Invisible credentials:** resolved by the CLI, never printed.
+13. **Help and catalog written for LLMs.** Each help ≤2 KB and says when NOT to use the command.
 
-Os detalhes estão em [`SKILL.md`](skills/criando-cli-para-agente/SKILL.md).
+Full spec: [`skills/agent-first-cli/SKILL.md`](skills/agent-first-cli/SKILL.md).
 
-## Instalar
+## Install
 
-A skill funciona em qualquer agente que lê skills em Markdown (Claude Code, Codex e similares).
+Works with any agent that reads Markdown skills.
 
 ```bash
 git clone https://github.com/raphaelmarra/cli-agent-first
-cp -r cli-agent-first/skills/criando-cli-para-agente ~/.claude/skills/
+# Claude Code
+cp -r cli-agent-first/skills/agent-first-cli ~/.claude/skills/
+# Codex / other agents: copy into your skills folder or reference SKILL.md from AGENTS.md
 ```
 
-Depois peça ao agente: *"cria um CLI agent-first para a API X"*.
+Then ask your agent: *"build an agent-first CLI for the X API"*.
 
-## Conteúdo
+## What's inside
 
 ```text
-skills/criando-cli-para-agente/
-  SKILL.md                         o método: prioridades, restrições, alvo, spec, verificação
-  references/envelope.md           envelope, resolver, plano e catálogo de erros, com exemplos
-  references/padroes-observados.md o que CLIs reais acertaram e erraram
+skills/agent-first-cli/
+  SKILL.md                          the method: priorities, constraints, target, spec, verification
+  references/envelope.md            envelope, resolver, plan and error catalog, with examples
+  references/observed-patterns.md   what real integration CLIs got right and wrong
+i18n/pt-BR/                         Portuguese version
 ```
 
-## Como o método se valida
+## How a CLI built with this method is verified
 
-Um CLI só está pronto quando passa em 6 verificações:
+A CLI is done only when it passes 6 checks:
 
-1. Leitura com dados reais.
-2. Escrita real num registro de teste, com releitura e reversão.
-3. Cobertura contra a especificação oficial viva: faltando 0, extra 0.
-4. Fuzz de entradas: 0 traceback.
-5. **Agente cego:** um LLM que vê só o help e os pedidos reais, nunca o código, tenta resolver cada pedido. O ciclo se repete até não restar defeito acima de "menor".
-6. Regressão contra o CLI anterior, quando ele existe.
+1. Reads against real data.
+2. A real write on a test record, with read-back and rollback.
+3. Coverage against the live official spec: missing 0, extra 0.
+4. Input fuzzing: 0 tracebacks.
+5. **Blind agent:** an LLM that sees only the help and real requests — never the code — tries to solve each request. Repeat until nothing above "minor" remains.
+6. Regression against the previous CLI, when one exists.
 
-## Origem e limites
+## Where it comes from — and its limits
 
-- O método nasceu do estudo de cerca de 25 CLIs de integração em produção, todos operados por agentes. Eles cobrem ERP, banco, e-mail, anúncios, analytics, marketplace e redes sociais.
-- O texto está em português.
-- Esta versão ainda não foi aplicada do zero num CLI novo e medido contra o alvo. Esse é o próximo passo.
-- A versão anterior deste repositório (metodologia N1/N2/N3, ADRs e bancadas) está no histórico do git.
+- Distilled from about 25 production integration CLIs (ERP, banking, email, ads, analytics, marketplaces, social networks) operated daily by LLM agents. See [observed patterns](skills/agent-first-cli/references/observed-patterns.md).
+- Not yet applied from scratch to a new CLI and measured against its own target. That is the next step; reports are welcome.
+- The previous version of this repo (N1/N2/N3 methodology, ADRs, benches) lives in the git history, tag `v2-metodologia-n1n2n3`.
 
-## Licença
+## Contributing
 
-MIT. Veja [LICENSE](LICENSE).
+Issues and PRs are welcome — especially before/after examples from real CLIs and blind-agent reports.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
