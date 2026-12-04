@@ -47,9 +47,9 @@ Full spec: [`skills/agent-first-cli/SKILL.md`](skills/agent-first-cli/SKILL.md).
 Works with any agent that reads Markdown skills.
 
 ```bash
-git clone https://github.com/raphaelmarra/cli-agent-first
+git clone https://github.com/raphaelmarra/agent-first-cli
 # Claude Code
-cp -r cli-agent-first/skills/agent-first-cli ~/.claude/skills/
+cp -r agent-first-cli/skills/agent-first-cli ~/.claude/skills/
 # Codex / other agents: copy into your skills folder or reference SKILL.md from AGENTS.md
 ```
 

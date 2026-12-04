@@ -41,8 +41,8 @@ Os detalhes estão em [`SKILL.md`](criando-cli-para-agente/SKILL.md).
 A skill funciona em qualquer agente que lê skills em Markdown (Claude Code, Codex e similares).
 
 ```bash
-git clone https://github.com/raphaelmarra/cli-agent-first
-cp -r cli-agent-first/i18n/pt-BR/criando-cli-para-agente ~/.claude/skills/
+git clone https://github.com/raphaelmarra/agent-first-cli
+cp -r agent-first-cli/i18n/pt-BR/criando-cli-para-agente ~/.claude/skills/
 ```
 
 Depois peça ao agente: *"cria um CLI agent-first para a API X"*.
